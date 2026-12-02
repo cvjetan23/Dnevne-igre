@@ -1,0 +1,38 @@
+# Arhitektura
+
+## Granice dodataka
+
+`plugins.json` određuje koji direktorijumi mogu da se zapakuju. Verzija svakog dodatka ostaje u njegovom WordPress zaglavlju i odgovarajućoj konstanti; graditelj proverava da se poklapaju. Zajedničko izdanje repozitorijuma povezuje tačne verzije svih dodataka.
+
+`dnevne-igrice` održava katalog (`di_game`), privatni admin panel **Naše igre**, obrazac, statuse, analitiku, izgled mejlova i agregatne rezultate. `dnevne-igre-precica` iscrtava obaveznu vezu ka katalogu. Dodatak igre održava svoja pitanja, pravila bodovanja, dnevnu partiju, šablon, API i vizuelni identitet. Geografske igre ostaju zajedno jer dele veliki deo tih funkcija.
+
+## Registracija i vidljivost
+
+Igre se registruju filterom `dnevne_igre_native_games`; hub odvaja Srbiju na dlanu u pet igara. Proveri postojeći unos u `trag-krune/trag-krune.php` za primer metapodataka, REST namespace-a i `page_id`.
+
+**Neaktivna**, **U testiranju** i **Aktivna** su statusi igre u hub-u i razlikuju se od aktivacije WordPress dodatka. Nova igra mora da počne kao neaktivna. Test režim služi administratoru i ne sme ulaziti u javnu analitiku. Postojeće instalacije imaju kompatibilnost sa starim podešavanjima i zadržavaju prethodni status; zato posle prve instalacije ili selidbe obavezno pregledaj sve statuse u panelu.
+
+## Podaci i sadržaj
+
+| Dodatak | Izvorni početni sadržaj | Uređivanje i trajno stanje |
+|---|---|---|
+| Trag krune | `data/`, portreti u `assets/portreti/` | `includes/content.php`, admin `includes/admin-content.php`; vladari, pitanja i dnevne partije u WP bazi |
+| Vukov vez | `data/words.php` | uredničke reči, zaključani dnevni izbor i partije u tabelama dodatka |
+| Oko kustosa | podaci u `game.php`, lokalne umetnine | definicije u izvoru, partije i podešavanja u WP bazi; zaseban editor pitanja još nije uveden |
+| Srbija na dlanu | `data/`, geografski fond i izvori | podešavanja i rezultati u WP bazi; sam geografski fond se održava alatima i izvorom |
+
+Unosi iz živog editora ne ažuriraju Git automatski. U repozitorijum se mogu preneti samo pregledani izvozi pitanja bez korisnika, rezultata i pristupnih podataka. Automatski sadržaj svih igara kroz isti editor je sledeća faza, a ne završena funkcionalnost ovog izdanja.
+
+Aktivacija treba da bude idempotentna. Deaktivacija čuva trajne podatke. Promenu šeme baze verzionisati i testirati na kopiji baze. Povratak starog ZIP-a sam po sebi ne vraća staru šemu baze.
+
+## Analitika i rezultati
+
+Hub prikuplja početke i završetke, a `daily-scores.php` sastavlja dnevna poređenja iz potvrđenih rezultata. Histogram ima deset grupa: 0–9, 10–19, …, 80–89 i 90–100. Udeo grupe je broj završenih partija u grupi / ukupan broj završenih partija × 100. Korisnikova grupa ima naglašenu boju igre. Poređenje izuzima sopstveni rezultat i računa strogo manji broj poena, pa izjednačenje nije pobeda nad drugim igračem. Kada nema dovoljno drugih rezultata, prikazuje se odgovarajuća poruka.
+
+Admin dashboard ne sme biti javan. Javna dnevna statistika prikazuje zbirne podatke bez mejlova i drugih privatnih identifikatora. Probne partije i buduće demo podatke držati odvojeno od stvarnih rezultata.
+
+## Nalozi i spoljne usluge
+
+Nalozi i rang-lista pripadaju Srbiji na dlanu. Ostale igre ostaju dostupne bez registracije. Google dugme koristi zasebno instaliran **Nextend Social Login** i podešavanja u WP bazi. Njegov izvor i OAuth tajne nisu deo ovog repozitorijuma. Status stvarnog OAuth povratka opisan je u [STATUS.md](STATUS.md).
+
+Mejlovi koriste WordPress slanje i zajednički izgled u `mail-layout.php` i `mail.php`. SMTP kredencijali se unose u privatna podešavanja servera/dodatka. CI ne šalje stvarne korisničke mejlove i ne objavljuje na produkcioni WordPress.

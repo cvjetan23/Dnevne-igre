@@ -1,136 +1,121 @@
-name: WordPress checks and package
+name: Checks
 on:
   push:
-    branches: [main, feature/v4.2-interface]
+    branches: [main, 'chore/**', 'feat/**', 'fix/**']
+    tags: ['suite-*']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 concurrency:
-  group: wp-checks-${{ github.ref }}
-  cancel-in-progress: true
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 permissions:
   contents: read
 jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      WP_ROOT: /tmp/di-wp
     services:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: snd-ci-only
-          MYSQL_DATABASE: snd_test
+          # Disposable local CI database. No production credentials are used.
+          MYSQL_ROOT_PASSWORD: ci-only-database
+          MYSQL_DATABASE: di_test
         ports: ['3306:3306']
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -psnd-ci-only"
+          --health-cmd="mysqladmin ping -h localhost -pci-only-database"
           --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - name: Verify offline geography photographs
-        run: python3 tools/build-explore-assets.py
-      - name: Syntax and frontend regressions
-        run: |
-          find srbija-na-dlanu tests -name '*.php' -print0 | xargs -0 -n1 php -l
-          node --check srbija-na-dlanu/assets/game.js
-          node tests/frontend.js
-          node tests/v3-frontend.js
-          node tests/transport.js
-          if test -f tests/qa-frontend.js; then node tests/qa-frontend.js; fi
-      - name: Isolated WordPress
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /tmp/wp-cli.phar
-          mkdir -p /tmp/snd-wp
-          php /tmp/wp-cli.phar --path=/tmp/snd-wp core download
-          php /tmp/wp-cli.phar --path=/tmp/snd-wp config create --dbname=snd_test --dbuser=root --dbpass=snd-ci-only --dbhost=127.0.0.1
-          php /tmp/wp-cli.phar --path=/tmp/snd-wp config set WP_ENVIRONMENT_TYPE local
-          php /tmp/wp-cli.phar --path=/tmp/snd-wp core install --url=http://snd.test --title='SND isolated tests' --admin_user=snd-ci --admin_password='ephemeral-ci-test-only-password' --admin_email=ci@example.invalid --skip-email
-          ln -s "$GITHUB_WORKSPACE/srbija-na-dlanu" /tmp/snd-wp/wp-content/plugins/srbija-na-dlanu
-          php /tmp/wp-cli.phar --path=/tmp/snd-wp plugin activate srbija-na-dlanu
-      - name: Optimizer and SEO integration fixtures
-        run: |
-          php /tmp/wp-cli.phar --path=/tmp/snd-wp plugin install autoptimize slim-seo --activate
-      - name: WordPress regressions
-        env:
-          WP_ROOT: /tmp/snd-wp
-        run: |
-          php tests/game-flow.php
-          php tests/account-progress.php
-          php tests/asset-loading.php
-          if test -f tests/qa-regressions.php; then php tests/qa-regressions.php; fi
-          php tests/v3-features.php
-          php tests/atlas-flow.php
-          php tests/transport.php
-          php tests/presentation.php
-          php tests/belgrade.php
-          php tests/ranking.php
-          php tests/palette.php
-          php tests/explore.php
-          php tests/catalogue.php
-          php tests/interface42.php
-          php tests/update425.php
-          php tests/hints426.php
-          php tests/mountains-book.php
-      - name: Real Chromium map and preference flows
-        env:
-          WP_ROOT: /tmp/snd-wp
-          SND_TEST_URL: http://127.0.0.1:8899
-          SND_PLAYWRIGHT_PATH: /tmp/snd-browser/node_modules/playwright-core
-          SND_SCREENSHOTS: /tmp/snd-screenshots
-          CHROMIUM_BIN: /usr/bin/google-chrome
-        run: |
-          php /tmp/wp-cli.phar --path=/tmp/snd-wp config set WP_HOME 'getenv("SND_TEST_URL") ?: "http://snd.test"' --raw
-          php /tmp/wp-cli.phar --path=/tmp/snd-wp config set WP_SITEURL WP_HOME --raw
-          php /tmp/wp-cli.phar --path=/tmp/snd-wp rewrite structure '/%postname%/'
-          npm install --prefix /tmp/snd-browser playwright-core@1.65.0 --no-audit --no-fund
-          php -S 127.0.0.1:8899 -t /tmp/snd-wp tests/http-router.php >/tmp/snd-http.log 2>&1 &
-          snd_server_pid=$!
-          trap 'kill "$snd_server_pid"' EXIT
-          node tests/atlas-browser.cjs
-          node tests/polish-browser.cjs
-          node tests/presentation-browser.cjs
-          node tests/update34-browser.cjs
-          node tests/ranking-browser.cjs
-          node tests/sunrise-browser.cjs
-          node tests/header-browser.cjs
-          node tests/explore-browser.cjs
-          node tests/catalogue-browser.cjs
-          node tests/interface42-browser.cjs
-          node tests/feedback42-browser.cjs
-          node tests/update425-browser.cjs
-          node tests/hints426-browser.cjs
-          node tests/mountains-book-browser.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          name: atlas-chromium-previews
-          path: /tmp/snd-screenshots
-          if-no-files-found: ignore
-      - name: Build and inspect installable ZIP
-        run: python3 tools/build-package.py
-      - uses: actions/upload-artifact@v4
+          python-version: '3.12'
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          name: srbija-na-dlanu-package
+          php-version: '8.3'
+          extensions: mysqli, mbstring
+          tools: wp-cli:2.12.0
+          coverage: none
+      - name: Scan source and complete history for secrets
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz' | sha256sum --check
+          mkdir -p /tmp/di-gitleaks
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp/di-gitleaks gitleaks
+          /tmp/di-gitleaks/gitleaks git . --log-opts=--all --max-archive-depth=2 --redact --no-banner
+          /tmp/di-gitleaks/gitleaks dir . --max-archive-depth=2 --redact --no-banner
+      - name: Restore verified offline photographs
+        run: python3 tools/srbija-na-dlanu/build-explore-assets.py
+      - name: Install isolated WordPress
+        run: |
+          mkdir -p "$WP_ROOT"
+          wp --path="$WP_ROOT" core download --version=6.7.4
+          wp --path="$WP_ROOT" config create --dbname=di_test --dbuser=root --dbpass=ci-only-database --dbhost=127.0.0.1
+          wp --path="$WP_ROOT" config set WP_ENVIRONMENT_TYPE local
+          di_test_password=$(openssl rand -hex 24)
+          echo "::add-mask::$di_test_password"
+          wp --path="$WP_ROOT" core install --url=http://di.test --title='Dnevne igre isolated tests' --admin_user=di-ci --admin_password="$di_test_password" --admin_email=ci@example.invalid --skip-email
+          for plugin in dnevne-igrice dnevne-igre-precica srbija-na-dlanu oko-kustosa vukov-vez trag-krune; do
+            ln -s "$GITHUB_WORKSPACE/plugins/$plugin" "$WP_ROOT/wp-content/plugins/$plugin"
+            wp --path="$WP_ROOT" plugin activate "$plugin"
+          done
+          wp --path="$WP_ROOT" plugin install autoptimize slim-seo --activate
+      - name: Shared integration and WordPress regressions
+        run: python3 tools/check.py --wordpress
+      - name: Build and verify all installation packages
+        run: |
+          python3 tools/build.py --include-migration
+          cp dist/SHA256SUMS /tmp/di-first-build.sha256
+          python3 tools/build.py --include-migration
+          cmp dist/SHA256SUMS /tmp/di-first-build.sha256
+          cd dist
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wordpress-packages
           path: |
-            dist/srbija-na-dlanu.zip
+            dist/*.zip
             dist/SHA256SUMS
-  package:
-    if: github.ref == 'refs/heads/feature/v4.2-interface'
+          retention-days: 14
+  release:
+    if: startsWith(github.ref, 'refs/tags/suite-')
     needs: check
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          ref: ${{ github.sha }}
-      - name: Commit reproducible package to the tested branch
+          name: wordpress-packages
+          path: dist
+      - name: Publish verified WordPress packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          python3 tools/build-package.py
-          git add dist/srbija-na-dlanu.zip dist/SHA256SUMS
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Build verified WordPress installation package"
-            git push origin HEAD:feature/v4.2-interface
-          fi
+          cd dist
+          sha256sum --check SHA256SUMS
+          cd ..
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path('plugins.json').read_text())
+          text = ['Zasebni WordPress paketi iz istog proverenog commita.', '',
+                  'Instalacija: docs/INSTALLATION.md. Poznata ograničenja: docs/STATUS.md.', '',
+                  'Dva paketa za selidbu su opciona i nisu deo redovne instalacije.', '',
+                  'SHA256SUMS sadrži kontrolne sume svih ZIP-ova. Produkcioni podaci i pristupne tajne nisu uključeni.', '']
+          text.extend('- ' + name for name in manifest)
+          Path('/tmp/di-release-notes.md').write_text('\n'.join(text) + '\n')
+          PY
+          di_release_flags=()
+          if [[ "$RELEASE_TAG" == suite-test-* ]]; then di_release_flags+=(--prerelease); fi
+          gh release create "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS --verify-tag --title "Dnevne igre — $RELEASE_TAG" --notes-file /tmp/di-release-notes.md "${di_release_flags[@]}"

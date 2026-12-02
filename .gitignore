@@ -1,16 +1,50 @@
-.DS_Store
-Thumbs.db
-__pycache__/
-*.pyc
+# Local configuration and credentials
 .env
 .env.*
 !.env.example
-node_modules/
-vendor/
-work/
 wp-config.php
+wp-config-*.php
+*.pem
+*.key
+*.p12
+*.pfx
+auth.json
+credentials*.json
+*service-account*.json
+*.sql
+*.sql.gz
 *.sqlite
 *.sqlite3
+*.db
+*.log
+*.cookie
+*.cookies
+cookies*.json
+cookies*.txt
+storage-state*.json
+playwright/.auth/
 
-# Downloaded from pinned Wikimedia manifests for tests and the installable ZIP.
-srbija-na-dlanu/assets/photos/v4/
+# Generated output and local installations
+/dist/
+/build/
+/artifacts/
+/coverage/
+/test-results/
+/playwright-report/
+/wordpress/
+/wp-content/
+/.local/
+/work/
+node_modules/
+vendor/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Release packages live in GitHub Releases.
+*.zip
+# Immutable, checksummed upstream photographs are build inputs.
+!tools/srbija-na-dlanu/explore-photo-bundles/*.zip
+# Recreated offline from the checked-in source bundles.
+plugins/srbija-na-dlanu/assets/photos/v4/

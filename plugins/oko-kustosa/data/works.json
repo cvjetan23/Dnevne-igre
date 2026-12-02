@@ -1,0 +1,415 @@
+{
+  "works": [
+    {
+      "artist": "Kosta Miličević",
+      "source": "https://commons.wikimedia.org/wiki/File:Kosta_Mili%C4%8Devi%C4%87_-_View_of_Belgrade_-_Google_Art_Project.jpg",
+      "mark": true,
+      "title": "Pogled na Beograd",
+      "year": 1920,
+      "motif": "Gradski prizor",
+      "detail": "Zadrži pogled na ivicama krovova. Isprekidane linije i prelazi boja daju udaljenim oblicima mekše obrise.",
+      "id": "54bf1af9d609",
+      "style": "Impresionizam",
+      "styles": [
+        "Romantizam",
+        "Akademski realizam",
+        "Nadrealizam"
+      ]
+    },
+    {
+      "artist": "Nadežda Petrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Gracanica-1913.jpg",
+      "mark": true,
+      "title": "Gračanica",
+      "year": 1913,
+      "motif": "Sakralna arhitektura",
+      "detail": "Uporedi tople tonove zidova sa hladnim nebom. Snažni potezi četke ostaju vidljivi na fasadi i u oblacima.",
+      "id": "1c17a4ef1dac",
+      "style": "Ekspresivni modernizam",
+      "styles": [
+        "Romantizam",
+        "Nadrealizam",
+        "Akademski realizam"
+      ]
+    },
+    {
+      "artist": "Uroš Predić",
+      "source": "https://commons.wikimedia.org/wiki/File:Uro%C5%A1_Predi%C4%87_-_Vesela_bra%C4%87a,_1887.jpg",
+      "mark": true,
+      "title": "Vesela braća",
+      "year": 1887,
+      "motif": "Prizor iz svakodnevice",
+      "detail": "Potraži gde se susreću hladni i topli tonovi. Njihov kontrast dočarava jutarnje svetlo.",
+      "id": "0b41f45ffd38",
+      "style": "Realizam",
+      "styles": [
+        "Kubizam",
+        "Simbolizam",
+        "Nadrealizam"
+      ]
+    },
+    {
+      "artist": "Sava Šumanović",
+      "source": "https://commons.wikimedia.org/wiki/File:Sava_%C5%A0umanovi%C4%87_-_Pijana_la%C4%91a.jpg",
+      "mark": true,
+      "title": "Pijana lađa",
+      "year": 1927,
+      "motif": "Figuralna kompozicija",
+      "detail": "Potraži dijagonale. Njihov niz stvara utisak da se prizor pomera.",
+      "id": "d987b9894362"
+    },
+    {
+      "artist": "Milan Milovanović",
+      "source": "https://commons.wikimedia.org/wiki/File:Milan_Milovanovi%C4%87_-_Crvena_terasa_%281920%29.jpg",
+      "mark": true,
+      "title": "Crvena terasa",
+      "year": 1920,
+      "motif": "Arhitektura",
+      "detail": "Uporedi tople boje osunčanih površina sa hladnijim senkama. Svetlost se čita kroz promenu boje.",
+      "id": "c813ac934195",
+      "style": "Impresionizam",
+      "styles": [
+        "Romantizam",
+        "Kubizam",
+        "Akademski realizam"
+      ]
+    },
+    {
+      "artist": "Đura Jakšić",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%90ura_Jak%C5%A1i%C4%87_-_Devojka_u_plavom%2C_1856%2C_Narodni_muzej_u_Beogradu%2C_Zbirka_Joce_Vuji%C4%87a.jpg",
+      "mark": true,
+      "title": "Devojka u plavom",
+      "year": 1856,
+      "motif": "Portret",
+      "detail": "Svetlost na licu i plavoj odeći privlači pogled. Tamna pozadina usmerava pažnju na figuru.",
+      "id": "8edc9f4659d9",
+      "style": "Romantizam",
+      "styles": [
+        "Impresionizam",
+        "Kubizam",
+        "Nadrealizam"
+      ]
+    },
+    {
+      "artist": "Petar Dobrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Petar_Dobrovi%C4%87_-_Vile_na_Hvaru,_1933.jpg",
+      "mark": true,
+      "title": "Vile na Hvaru",
+      "year": 1933,
+      "motif": "Pejzaž",
+      "detail": "Pogledaj kako se svetli oblici kuća izdvajaju u okolnom predelu.",
+      "id": "4a43f1306b1a"
+    },
+    {
+      "artist": "Nadežda Petrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Jevrejska_mala_u_Beogradu_-_Nade%C5%BEda_Petrovi%C4%87.jpg",
+      "mark": true,
+      "title": "Jevrejska mala u Beogradu",
+      "year": 1903,
+      "motif": "Gradski prizor",
+      "detail": "Pogledaj kako su kuće raspoređene u dubinu. Njihove nepravilne linije daju ulici ritam.",
+      "id": "368063d63098"
+    },
+    {
+      "artist": "Petar Dobrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Petar_Dobrovi%C4%87_-_Breskve_u_cvtu,_1917.jpg",
+      "mark": true,
+      "title": "Breskve u cvetu",
+      "year": 1917,
+      "motif": "Pejzaž",
+      "detail": "Pogledaj gde su cvetovi najsvetliji i kako se razlikuju od pozadine.",
+      "id": "403ed46d2f47"
+    },
+    {
+      "artist": "Sava Šumanović",
+      "source": "https://commons.wikimedia.org/wiki/File:Sava_%C5%A0umanovi%C4%87_-_Na_bunaru,_1924.jpg",
+      "mark": true,
+      "title": "Na bunaru",
+      "year": 1924,
+      "motif": "Prizor iz svakodnevice",
+      "detail": "Uporedi koliko je prostora dato pokretu figure, a koliko okolini.",
+      "id": "cea18d5d268c"
+    },
+    {
+      "artist": "Stevan Todorović",
+      "source": "https://commons.wikimedia.org/wiki/File:Stevan_Todorovi%C4%87_-_Prvo_gimnasti%C4%8Dko_dru%C5%A1tvo,_1858.jpg",
+      "mark": true,
+      "title": "Prvo gimnastičko društvo",
+      "year": 1858,
+      "motif": "Grupni prizor",
+      "detail": "Pogledaj kako su ljudi raspoređeni po visini i dubini.",
+      "id": "49ce39adff09"
+    },
+    {
+      "artist": "Uroš Predić",
+      "source": "https://commons.wikimedia.org/wiki/File:Uro%C5%A1_Predi%C4%87_-_Deca_pod_dudom,_1887.jpg",
+      "mark": true,
+      "title": "Deca pod dudom",
+      "year": 1887,
+      "motif": "Prizor iz svakodnevice",
+      "detail": "Pogledaj kako položaji dece i senka stabla povezuju figure u jedan prizor.",
+      "id": "1dc4d831ff3c"
+    },
+    {
+      "artist": "Đorđe Krstić",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%90or%C4%91e_Krsti%C4%87_-_Utopljenica,_1879.jpg",
+      "mark": true,
+      "title": "Utopljenica",
+      "year": 1879,
+      "motif": "Figuralna kompozicija",
+      "detail": "Potraži osvetljene delove prizora i pogledaj šta ostaje u senci.",
+      "id": "a0a3a4739987"
+    },
+    {
+      "artist": "Nadežda Petrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Nade%C5%BEda_Petrovi%C4%87_-_Predeo_(1905).jpg",
+      "mark": true,
+      "title": "Predeo",
+      "year": 1905,
+      "motif": "Pejzaž",
+      "detail": "Uporedi kako je naslikano ono što je blizu i ono što nestaje u daljini.",
+      "id": "41a0144f9c6a"
+    },
+    {
+      "artist": "Petar Dobrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Petar_Dobrovi%C4%87_-_Olga_u_plavom_%C5%BEaketu,_1932,_Legat_Muzeja_savremene_umetnosti.jpg",
+      "mark": true,
+      "title": "Olga u plavom žaketu",
+      "year": 1932,
+      "motif": "Portret",
+      "detail": "Uporedi plavetnilo žaketa sa toplijim tonovima lica.",
+      "id": "2cd28a3b1be5"
+    },
+    {
+      "artist": "Sava Šumanović",
+      "source": "https://commons.wikimedia.org/wiki/File:Sava_%C5%A0umanovi%C4%87_-_Pastirica,_1924.jpg",
+      "mark": true,
+      "title": "Pastirica",
+      "year": 1924,
+      "motif": "Figuralna kompozicija",
+      "detail": "Primeti kako je ljudska figura izdvojena od predela u kome je naslikana.",
+      "id": "11375a20e8e9"
+    },
+    {
+      "artist": "Stevan Todorović",
+      "source": "https://commons.wikimedia.org/wiki/File:Ni%C4%87ifor_Du%C4%8Di%C4%87,_1874.jpg",
+      "mark": true,
+      "title": "Nićifor Dučić",
+      "year": 1874,
+      "motif": "Portret",
+      "detail": "Pogledaj koliko izraz lica i položaj tela zajedno oblikuju karakter portreta.",
+      "id": "1591d2675ff7"
+    },
+    {
+      "artist": "Uroš Predić",
+      "source": "https://commons.wikimedia.org/wiki/File:Uro%C5%A1_Predi%C4%87_-_Mali_filozof,_1888.jpg",
+      "mark": true,
+      "title": "Mali filozof",
+      "year": 1888,
+      "motif": "Portret",
+      "detail": "Pogledaj izraz lica i položaj glave. Naslov slike proizlazi iz držanja figure.",
+      "id": "e7c607745142"
+    },
+    {
+      "artist": "Đorđe Krstić",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%90or%C4%91e_Krsti%C4%87_-_Pod_jabukom,_1882.jpg",
+      "mark": true,
+      "title": "Pod jabukom",
+      "year": 1882,
+      "motif": "Prizor iz svakodnevice",
+      "detail": "Pogledaj gde pada najviše svetla i kako ono skuplja pažnju oko figure.",
+      "id": "314d2bda33cc"
+    },
+    {
+      "artist": "Nadežda Petrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Nade%C5%BEda_Petrovi%C4%87_-_%C5%A0ljivik_u_Resniku,_1905.jpg",
+      "mark": true,
+      "title": "Šljivik u Resniku",
+      "year": 1905,
+      "motif": "Pejzaž",
+      "detail": "Pogledaj raspored stabala. Njihovo ponavljanje vodi pogled dublje u sliku.",
+      "id": "57afa7fff8b8"
+    },
+    {
+      "artist": "Petar Dobrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Petar_Dobrovi%C4%87_-_Bele_ku%C4%87e_na_bre%C5%BEuljku,_1933.jpg",
+      "mark": true,
+      "title": "Bele kuće na brežuljku",
+      "year": 1933,
+      "motif": "Pejzaž",
+      "detail": "Posmatraj gde se svetli zidovi najviše izdvajaju od padine i okolnog rastinja.",
+      "id": "073081bed6bc"
+    },
+    {
+      "artist": "Sava Šumanović",
+      "source": "https://commons.wikimedia.org/wiki/File:Sava_%C5%A0umanovi%C4%87_-_Pariska_ljubav,_1927.jpg",
+      "mark": true,
+      "title": "Pariska ljubav",
+      "year": 1927,
+      "motif": "Figuralna kompozicija",
+      "detail": "Pogledaj kako se oblik ljudskog tela uklapa u ritam ostatka kompozicije.",
+      "id": "d5884d7326da"
+    },
+    {
+      "artist": "Stevan Todorović",
+      "source": "https://commons.wikimedia.org/wiki/File:Knez_Mihailo_Obrenovic.png",
+      "mark": true,
+      "title": "Knez Mihailo Obrenović",
+      "year": 1875,
+      "motif": "Portret",
+      "detail": "Uporedi detalje odeće i lica. Na koju stranu prvo odlazi pogled?",
+      "id": "2af14c928208"
+    },
+    {
+      "artist": "Uroš Predić",
+      "source": "https://commons.wikimedia.org/wiki/File:Uro%C5%A1_Predi%C4%87_-_Siro%C4%8De.jpg",
+      "mark": true,
+      "title": "Siroče",
+      "year": 1888,
+      "motif": "Portret",
+      "detail": "Pogledaj gde je lice postavljeno u odnosu na ivice slike i koliko prostora ostaje oko njega.",
+      "id": "1a6eec95b312"
+    },
+    {
+      "artist": "Đorđe Krstić",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%90.Krsti%C4%87_Babakaj_1892.jpg",
+      "mark": true,
+      "title": "Babakaj",
+      "year": 1892,
+      "motif": "Pejzaž",
+      "detail": "Uporedi robusni oblik stene i mirnije površine koje ga okružuju.",
+      "id": "6859f2f0c675"
+    },
+    {
+      "artist": "Nadežda Petrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Nade%C5%BEda_Petrovi%C4%87_-_Autoportret,_1907.jpg",
+      "mark": true,
+      "title": "Autoportret",
+      "year": 1907,
+      "motif": "Autoportret",
+      "detail": "Uporedi koliko su oštre konture lica i koliko je slobodno obrađena pozadina.",
+      "id": "300509364433"
+    },
+    {
+      "artist": "Petar Dobrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Petar_Dobrovi%C4%87_-_Miroslav_Krle%C5%BEa_(1938).jpg",
+      "mark": true,
+      "title": "Miroslav Krleža",
+      "year": 1938,
+      "motif": "Portret",
+      "detail": "Uporedi obradu lica sa obojenim površinama oko njega.",
+      "id": "8033f83569e3"
+    },
+    {
+      "artist": "Sava Šumanović",
+      "source": "https://commons.wikimedia.org/wiki/File:Sava_%C5%A0umanovi%C4%87_-_Bar_u_Parizu_(1929).jpg",
+      "mark": true,
+      "title": "Bar u Parizu",
+      "year": 1929,
+      "motif": "Enterijer",
+      "detail": "Pogledaj kako raspored likova i predmeta gradi osećaj prostora unutar bara.",
+      "id": "8f51614f424f"
+    },
+    {
+      "artist": "Uroš Predić",
+      "source": "https://commons.wikimedia.org/wiki/File:Hercegova%C4%8Dki_begunci,_Uro%C5%A1_Predi%C4%87.jpg",
+      "mark": true,
+      "title": "Hercegovački begunci",
+      "year": 1889,
+      "motif": "Grupni prizor",
+      "detail": "Pogledaj koliko priče prenose položaji figura pre nego što obratiš pažnju na lica.",
+      "id": "8cf7a87029b0"
+    },
+    {
+      "artist": "Nadežda Petrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Nade%C5%BEda_Petrovi%C4%87_-_%C5%BDena_sa_suncobranom,_1907.jpg",
+      "mark": true,
+      "title": "Žena sa suncobranom",
+      "year": 1907,
+      "motif": "Prizor iz svakodnevice",
+      "detail": "Pronađi obris suncobrana, pa pogledaj kako se boja figure razlikuje od okoline.",
+      "id": "20246c476877"
+    },
+    {
+      "artist": "Petar Dobrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Petar_Dobrovi%C4%87_-_Motiv_iz_Grocke,_1941.jpg",
+      "mark": true,
+      "title": "Motiv iz Grocke",
+      "year": 1941,
+      "motif": "Pejzaž",
+      "detail": "Pogledaj kako se slojevi boje smenjuju od bližih delova predela ka daljini.",
+      "id": "6ec5d79dd6ed"
+    },
+    {
+      "artist": "Sava Šumanović",
+      "source": "https://commons.wikimedia.org/wiki/File:Sava_%C5%A0umanovi%C4%87_-_Stara_ciglana,_1932.jpg",
+      "mark": true,
+      "title": "Stara ciglana",
+      "year": 1932,
+      "motif": "Arhitektura",
+      "detail": "Pogledaj kako pravougaoni oblici zgrada menjaju ritam pejzaža.",
+      "id": "e19373b309af"
+    },
+    {
+      "artist": "Nadežda Petrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Nade%C5%BEda_Petrovi%C4%87_-_Belgrade_Suburb_-_Google_Art_Project.jpg",
+      "mark": true,
+      "title": "Beogradsko predgrađe",
+      "year": 1908,
+      "motif": "Gradski prizor",
+      "detail": "Prati kako se pojedinačni oblici na obodu slike stapaju sa okolnom bojom.",
+      "id": "b760e47fabb0"
+    },
+    {
+      "artist": "Sava Šumanović",
+      "source": "https://commons.wikimedia.org/wiki/File:Sava_%C5%A0umanovi%C4%87_-_Zima_u_Sremu,_1933.jpg",
+      "mark": true,
+      "title": "Zima u Sremu",
+      "year": 1933,
+      "motif": "Pejzaž",
+      "detail": "Uporedi hladne tonove snega i nijanse koje se vide u senkama.",
+      "id": "7652eec5ba74"
+    },
+    {
+      "artist": "Nadežda Petrović",
+      "source": "https://commons.wikimedia.org/wiki/File:Kosovski_bo%C5%BEuri.jpg",
+      "mark": true,
+      "title": "Kosovski božuri",
+      "year": 1913,
+      "motif": "Pejzaž",
+      "detail": "Sitne mrlje boje u prvom planu privlače pažnju pre nego što pogled stigne do građevine u daljini.",
+      "id": "b86e1d91dc50"
+    },
+    {
+      "artist": "Sava Šumanović",
+      "source": "https://commons.wikimedia.org/wiki/File:Sava_%C5%A0umanovi%C4%87_-_Pejza%C5%BE_sa_tri_drveta,_1941.jpg",
+      "mark": true,
+      "title": "Pejzaž sa tri drveta",
+      "year": 1941,
+      "motif": "Pejzaž",
+      "detail": "Prebroj istaknuta stabla i pogledaj kako je raspoređen prostor između njih.",
+      "id": "0f48e25329b6"
+    },
+    {
+      "artist": "Nadežda Petrović",
+      "source": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D0%B4%D0%B5%D0%B6%D0%B4%D0%B0_%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B2%D0%B8%D1%9B_-_%D0%9C%D0%B0%D0%BD%D0%B0%D1%81%D1%82%D0%B8%D1%80_%D0%92%D0%B8%D1%81%D0%BE%D0%BA%D0%B8_%D0%94%D0%B5%D1%87%D0%B0%D0%BD%D0%B8,_%D1%83%D1%99%D0%B5_%D0%BD%D0%B0_%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D0%BD%D1%83,_%D0%9C%D0%A1%D0%A3.jpg",
+      "mark": true,
+      "title": "Manastir Visoki Dečani",
+      "year": 1913,
+      "motif": "Sakralna arhitektura",
+      "detail": "Obrati pažnju na odnos svetle građevine i tamnijih delova predela.",
+      "id": "4bfa8d1300b5"
+    },
+    {
+      "artist": "Sava Šumanović",
+      "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%B2%D0%B0_%D0%A8%D1%83%D0%BC%D0%B0%D0%BD%D0%BE%D0%B2%D0%B8%D1%9B_-_%D0%9B%D0%B8%D0%BF%D0%BE%D0%B2%D0%B0_%D0%B0%D0%BB%D0%B5%D1%98%D0%B0,_1941,_%D1%83%D1%99%D0%B5_%D0%BD%D0%B0_%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D1%83,_%D0%93%D0%A1%D0%A1%D0%A8.jpg",
+      "mark": true,
+      "title": "Lipova aleja",
+      "year": 1941,
+      "motif": "Pejzaž",
+      "detail": "Prati niz stabala od prvog plana ka daljini. Ponavljanje daje aleji dubinu.",
+      "id": "8c2150d6012e"
+    }
+  ],
+  "start": "2026-11-24"
+}

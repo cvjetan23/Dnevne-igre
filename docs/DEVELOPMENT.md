@@ -1,0 +1,41 @@
+# Lokalni razvoj
+
+## Alati
+
+- Python 3.10+ za proverljivo pakovanje i offline obnovu fotografija.
+- Node.js 22 za sintaksu i postojeće frontend regresije; nema obaveznog npm koraka za igre.
+- PHP 8.3, WordPress 6.4+ i MySQL/MariaDB za integraciju. Lokalno je proveren i PHP 8.4 sa SQLite test instalacijom. Minimalne verzije u zaglavljima dodataka nisu zasebno potvrđene ovom CI matricom.
+- Git i WP-CLI za lokalno povezivanje dodataka.
+
+```sh
+git clone https://github.com/cvjetan23/Dnevne-igre.git
+cd Dnevne-igre
+python3 tools/build.py
+```
+
+U zasebnom WordPressu postavi `WP_ENVIRONMENT_TYPE` na `local` ili `development`. Poveži šest direktorijuma iz `plugins/` sa njegovim `wp-content/plugins/` (simbolički link za svaki dodatak ili kopiranje). Aktiviraj oba zajednička dodatka i četiri dodatka igara. Na Windows-u možeš koristiti izgrađene ZIP-ove umesto linkova. Ne povezuj testove sa produkcionom bazom.
+
+Podesi test domen, lepe stalne veze i vremensku zonu **Europe/Belgrade**. SMTP i OAuth ostavi isključene za običan razvoj. Test korisnike napravi u lokalnoj bazi sa izmišljenim adresama pod `example.invalid`.
+
+## Provere
+
+```sh
+# PHP i JavaScript sintaksa i četiri frontend regresiona testa
+python3 tools/check.py
+# Zajednička integracija svih šest dodataka i server regresije
+WP_ROOT=/putanja/do/test-wordpressa python3 tools/check.py --wordpress
+# Jedan integracioni test
+WP_ROOT=/putanja/do/test-wordpressa php tests/integration.php
+# Paketi, provera svih fajlova i kontrolne sume
+python3 tools/build.py --include-migration
+```
+
+`PHP_BIN` može da izabere drugi PHP izvršni fajl. Testovi koriste lokalnu bazu, kreiraju probne partije i korisnike i nisu namenjeni živom sajtu. Zajednička integracija odbija instalaciju čiji tip nije `local`/`development`.
+
+`tests/srbija-na-dlanu/` sadrži i ranije Chromium scenarije za pojedinačne verzije. Oni su sačuvani kao regresiona građa; aktuelni spisak automatski pokretanih provera je u `tools/check.py` i GitHub workflow-u. Potpun pregled u browseru po [obrascu](NEW-GAME.md) radi se pre puštanja igre; sintaksna provera ne potvrđuje svaki ekran.
+
+## Fotografije i zavisnosti
+
+Srbija na dlanu koristi originalne, kontrolnim sumama proverene fotografske pakete u `tools/srbija-na-dlanu/explore-photo-bundles/`. Graditelj ih offline raspakuje u ignorisani `assets/photos/v4/`; izvor i licence ostaju uz podatke. Uvoznici iz istog direktorijuma mogu zahtevati mrežu kada se izričito pokrenu. Ne pokretati ih kao rutinski deo izmene UI-ja.
+
+Lokalne third-party biblioteke zadržavaju svoja obaveštenja o licenci. Ne kopirati čitav produkcioni `wp-content`, `uploads`, dodatke za prijavu ili servisne skripte u ovaj repozitorijum.

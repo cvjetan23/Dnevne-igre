@@ -1,0 +1,56 @@
+{
+  "home": {
+    "sr": ["Srbija na dlanu", "Srbija na dlanu – dnevne igre na mapi Srbije", "Pogodi okrug, opštinu, naselje, reku ili planinu na mapi Srbije. Pet geografskih igara donosi nove zadatke, tragove i pitanja svakog dana.", "Pet dnevnih igara na mapi Srbije"],
+    "en": ["Srbija na dlanu", "Srbija na dlanu – Daily Serbia Geography Quiz", "Explore Serbia with five daily geography games. Identify districts, municipalities, towns, rivers and mountains on a map, then test your knowledge.", "Five daily games on the map of Serbia"],
+    "de": ["Srbija na dlanu", "Srbija na dlanu – Tägliches Geografiequiz über Serbien", "Entdecke Serbien in fünf täglichen Geografiespielen. Erkenne Bezirke, Gemeinden, Orte, Flüsse und Berge auf der Karte und teste dein Wissen.", "Fünf tägliche Spiele auf der Karte Serbiens"],
+    "ru": ["Srbija na dlanu", "Srbija na dlanu — ежедневная викторина о Сербии", "Изучай географию Сербии в пяти ежедневных играх. Угадывай округа, общины, города, реки и горы на карте, а затем проверь свои знания.", "Пять ежедневных игр на карте Сербии"]
+  },
+  "district": {
+    "sr": ["Okruzi Srbije", "Okruzi Srbije – pogodi okrug po obrisu", "Prepoznaj okrug Srbije po njegovom obrisu. Iskoristi tragove na mapi i proveri koliko znaš o sedištu, stanovništvu i znamenitostima okruga.", "Prepoznaj okrug po obrisu"],
+    "en": ["Districts of Serbia", "Districts of Serbia – Guess the District by Its Outline", "Identify a Serbian district by its outline. Use distance and direction as clues, then answer questions about the district in the daily quiz.", "Identify the district by its outline"],
+    "de": ["Bezirke Serbiens", "Bezirke Serbiens – Errate den Bezirk am Umriss", "Erkenne einen serbischen Bezirk an seinem Umriss. Nutze Richtung und Entfernung als Hinweise und beantworte im Tagesquiz Fragen zum Bezirk.", "Erkenne den Bezirk am Umriss"],
+    "ru": ["Округа Сербии", "Округа Сербии — угадай округ по контуру", "Узнай округ Сербии по его контуру. Используй расстояние и направление как подсказки, а затем ответь на вопросы об округе.", "Узнай округ по контуру"]
+  },
+  "municipality": {
+    "sr": ["Opštine Srbije", "Opštine Srbije – prepoznaj opštinu na mapi", "Pogodi opštinu ili grad Srbije po obrisu. Posle pogotka slede pitanja o mestu, njegovim simbolima i znamenitostima. Zaigraj novi izazov svakog dana.", "Prepoznaj opštinu po obrisu"],
+    "en": ["Municipalities of Serbia", "Municipalities of Serbia – Daily Map Quiz", "Guess a Serbian municipality from its outline. Follow the distance and direction clues, then test what you know about it in the daily quiz.", "Identify the municipality by its outline"],
+    "de": ["Gemeinden Serbiens", "Gemeinden Serbiens – Tägliches Kartenquiz", "Errate eine serbische Gemeinde anhand ihres Umrisses. Folge den Hinweisen zu Richtung und Entfernung und beantworte Fragen zur Gemeinde.", "Erkenne die Gemeinde am Umriss"],
+    "ru": ["Общины Сербии", "Общины Сербии — угадай общину по контуру", "Угадай общину Сербии по её контуру. Следуй подсказкам о направлении и расстоянии, а затем проверь свои знания об общине.", "Узнай общину по контуру"]
+  },
+  "city": {
+    "sr": ["Gradovi i naselja", "Gradovi i naselja – pogodi mesto na mapi", "Prepoznaj grad, varoš ili selo označeno na mapi Srbije. Koristi tragove o položaju i odgovori na pitanja o naselju koje si otkrio.", "Pogodi mesto označeno na mapi"],
+    "en": ["Cities and towns", "Cities and Towns of Serbia – Daily Map Quiz", "Identify the city, town or village marked on a map of Serbia. Follow the clues in the daily game, then test what you know about the place.", "Guess the place marked on the map"],
+    "de": ["Städte und Orte", "Städte und Orte Serbiens – Tägliches Kartenquiz", "Erkenne die Stadt oder den Ort, der auf der Karte Serbiens markiert ist. Folge den Hinweisen im Tagesspiel und beantworte Fragen zum Ort.", "Errate den markierten Ort"],
+    "ru": ["Города и сёла", "Города и сёла Сербии — угадай место на карте", "Узнай город или село, отмеченное на карте Сербии. Следуй подсказкам в ежедневной игре и проверь, что ты знаешь об этом месте.", "Угадай отмеченное на карте место"]
+  },
+  "river": {
+    "sr": ["Reke Srbije", "Reke Srbije – prepoznaj reku po toku", "Pogodi reku po istaknutom toku na mapi Srbije. Zatim otkrij njen sliv, pritoke i mesta pored kojih protiče. Svakog dana te čeka nova reka.", "Prepoznaj reku po toku na mapi"],
+    "en": ["Rivers of Serbia", "Rivers of Serbia – Guess the River on the Map", "Identify a river by its highlighted course on a map of Serbia. Compare waterways and answer questions about the river in the daily geography quiz.", "Identify the highlighted river"],
+    "de": ["Flüsse Serbiens", "Flüsse Serbiens – Errate den Fluss auf der Karte", "Erkenne den Fluss an seinem markierten Verlauf auf der Karte Serbiens. Vergleiche Flussläufe und beantworte Fragen zum Fluss im Tagesquiz.", "Erkenne den markierten Fluss"],
+    "ru": ["Реки Сербии", "Реки Сербии — угадай реку на карте", "Угадай реку по выделенному руслу на карте Сербии. Сравнивай очертания рек и отвечай на вопросы в ежедневной викторине по географии.", "Узнай реку по её руслу"]
+  },
+  "mountain": {
+    "sr": ["Planine Srbije", "Planine Srbije – pogodi planinu po označenom vrhu", "Na mapi prepoznaj planinu Srbije prema položaju njenog vrha. Posle pogotka proveri znanje o visini, okolini i znamenitim vrhovima.", "Pogodi planinu po položaju vrha"],
+    "en": ["Mountains of Serbia", "Mountains of Serbia – Guess the Mountain on the Map", "Guess the mountain from the peak marked on a map of Serbia. Test what you know about the highest peaks and their elevations in the daily quiz.", "Guess the mountain from its peak"],
+    "de": ["Berge Serbiens", "Berge Serbiens – Errate den Berg auf der Karte", "Errate den Berg anhand des markierten Gipfels auf der Karte Serbiens. Teste im Tagesquiz dein Wissen über die höchsten Gipfel und ihre Höhe.", "Errate den Berg am markierten Gipfel"],
+    "ru": ["Горы Сербии", "Горы Сербии — угадай гору на карте", "Угадай гору по вершине, отмеченной на карте Сербии. Проверь в ежедневной викторине, знаешь ли ты названия и высоту самых высоких вершин.", "Угадай гору по отмеченной вершине"]
+  },
+  "library": {
+    "sr": ["Baza znanja", "Baza znanja – geografija Srbije na mapi", "Istraži okruge, opštine, naselja, reke i planine Srbije. Pronađi geografske podatke, mape i izvore na jednom mestu."],
+    "en": ["Knowledge base", "Geography of Serbia – Map and Knowledge Base", "Explore Serbia’s districts, municipalities, settlements, rivers and mountains. Browse maps, geographic facts and links to the sources."],
+    "de": ["Wissensdatenbank", "Geografie Serbiens – Karte und Wissensdatenbank", "Erkunde Bezirke, Gemeinden, Orte, Flüsse und Berge Serbiens. Entdecke Karten, geografische Daten und die dazugehörigen Quellen."],
+    "ru": ["База знаний", "География Сербии — карта и база знаний", "Изучи округа, общины, населённые пункты, реки и горы Сербии. Здесь собраны карты, географические данные и ссылки на источники."]
+  },
+  "ranking": {
+    "sr": ["Rang lista", "Rang lista dnevnih geografskih igara", "Pogledaj rezultate dnevnih izazova igre Srbija na dlanu. Izaberi okruge, opštine, gradove i naselja, reke ili planine."],
+    "en": ["Leaderboard", "Daily Geography Games Leaderboard", "See the daily results for Srbija na dlanu. Choose districts, municipalities, cities and towns, rivers or mountains."],
+    "de": ["Rangliste", "Rangliste der täglichen Geografiespiele", "Sieh dir die Tagesergebnisse von Srbija na dlanu an. Wähle zwischen Bezirken, Gemeinden, Städten und Orten, Flüssen und Bergen."],
+    "ru": ["Таблица лидеров", "Таблица лидеров ежедневных игр по географии", "Посмотри результаты ежедневных игр Srbija na dlanu. Выбери округа, общины, города и сёла, реки или горы."]
+  },
+  "privacy": {
+    "sr": ["Politika privatnosti", "Politika privatnosti Srbije na dlanu", "Pročitaj kako Srbija na dlanu koristi kolačiće, čuva partiju i rezultate na nalogu i kome možeš da se obratiš sa pitanjima o privatnosti."],
+    "en": ["Privacy policy", "Privacy policy", "How Srbija na dlanu stores game state, account data and scores, uses analytics, and handles privacy requests."],
+    "de": ["Datenschutzerklärung", "Datenschutzerklärung", "Wie Srbija na dlanu Spielstände, Kontodaten und Ergebnisse speichert, Analysen verwendet und Datenschutzanfragen bearbeitet."],
+    "ru": ["Политика конфиденциальности", "Политика конфиденциальности", "Как Srbija na dlanu хранит состояние игры, данные аккаунта и результаты, использует аналитику и обрабатывает запросы о конфиденциальности."]
+  }
+}
