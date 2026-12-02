@@ -1,5 +1,9 @@
 # Beleške repozitorijuma
 
+## Sledeće izdanje
+
+- GitHub Actions ažurirani na aktuelne stabilne verzije, uz pinovane commit-e i proveru u CI-ju.
+
 ## suite-2026.12.02
 
 - Prelazak sa pojedinačnog repozitorijuma Srbije na dlanu na zajednički izvor Dnevnih igara uz očuvanu istoriju.
