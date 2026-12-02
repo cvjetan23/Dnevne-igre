@@ -13,6 +13,9 @@ $retention = (int) SND_Settings::get('retention_days');
 
     <p>Na javnoj rang listi prikazuju se nadimak, zbir poena, broj partija i prosek. U podešavanjima naloga možeš da promeniš nadimak i sakriješ svoje rezultate sa liste.</p>
 
+    <h2>Google prijava</h2>
+    <p>Google prijava je opciona. Za povezivanje sa nalogom čuvamo potvrđenu adresu e-pošte i jedinstveni Google identifikator. Ne dobijamo tvoju Google lozinku i ne čuvamo Google token za prijavu. Na ekranu prijave učitava se Google Identity Services, a za zaštitu pokušaja koristi se kratkotrajan kolačić do deset minuta. Možeš koristiti i prijavu lozinkom. Google obradu podataka opisuje u <a href="https://policies.google.com/privacy">svojoj politici privatnosti</a>.</p>
+
     <h2>Kolačići i lokalni podaci</h2>
     <p>Kolačići pamte prijavu, jezik i temu. Nasumična oznaka pregledača pomaže u zaštiti od previše uzastopnih zahteva i povezivanju aktivnosti gosta. Pregledač lokalno čuva podešavanja, oznake partija i rezultate. Te podatke možeš da obrišeš u podešavanjima pregledača, čime možeš izgubiti lokalni napredak.</p>
 

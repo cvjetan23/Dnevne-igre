@@ -33,7 +33,7 @@ Prečica se više ne instalira kao zaseban dodatak. Postojeću instalaciju `Dnev
 
 Za Krunu koristi **Dnevne igre → Trag krune – pitanja**. Pregledaj vladara, portret, četiri dodatna pitanja, tragove, zanimljivost i izvore. Dnevni izbor već započete partije treba da ostane sačuvan. Vukov vez ima sopstveni urednički meni za reči i dnevne partije. Ostale banke još nemaju jednak editor; detalji su u [arhitekturi](ARCHITECTURE.md).
 
-Google prijava zahteva odvojenu instalaciju i OAuth podešavanja Nextend dodatka. Ne smatraj je završenom dok stvaran korisnik ne prođe prijavu i povratak na sajt bez 404; trenutno ograničenje je u [statusu](STATUS.md).
+Google Identity Services se uključuje u **Srbija na dlanu → Google prijava**. Koristi postojeći Web application Client ID i JavaScript origin bez putanje/završne kose crte. Nextend nije potreban za novi način. Prati [uputstvo](GOOGLE-IDENTITY.md) i proveri stvarnu Google prijavu pre potvrde produkcionog rada.
 
 ## Selidba i povratak
 

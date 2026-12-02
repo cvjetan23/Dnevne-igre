@@ -1,5 +1,12 @@
 # Beleške repozitorijuma
 
+## suite-2026.12.02.2 — Srbija na dlanu 4.3.0
+
+- Google Identity Services prijava preko same-origin POST-a, bez query callback-a na wp-login.php.
+- Provera Google RS256 potpisa, audience-a, issuer-a, isteka, potvrđene e-pošte i jednokratnog nonce-a vezanog za pregledač.
+- Posebna admin podešavanja, povezivanje već postojećih naloga nakon prijave lozinkom i očuvanje Nextend subject veza.
+- Bez automatskog spajanja po e-pošti; novi nalozi imaju ulogu subscriber. Prijava lozinkom i prenos gostujućih rezultata ostaju dostupni.
+
 ## suite-2026.12.02.1
 
 - Uklonjen zaseban dodatak Dnevne igre – prečica iz izvora, manifesta i novih instalacionih paketa. Stiker je planiran kao jedan globalni snippet za ceo sajt.

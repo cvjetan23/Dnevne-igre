@@ -130,6 +130,12 @@ final class SND_Accounts {
     }
 
     public static function google_button($mode) {
+        if (in_array($mode, array('login', 'register'), true) && !is_user_logged_in()
+            && class_exists('SND_Google_Identity') && SND_Google_Identity::enabled()) {
+            SND_Google_Identity::render();
+            echo '<p style="text-align:center">ili nastavi sa podacima naloga</p>';
+            return;
+        }
         if (!in_array($mode, array('login','register'), true) || is_user_logged_in()
             || !class_exists('NextendSocialLogin') || !isset(NextendSocialLogin::$enabledProviders['google'])) {
             return;

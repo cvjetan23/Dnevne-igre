@@ -33,6 +33,6 @@ Admin dashboard ne sme biti javan. Javna dnevna statistika prikazuje zbirne poda
 
 ## Nalozi i spoljne usluge
 
-Nalozi i rang-lista pripadaju Srbiji na dlanu. Ostale igre ostaju dostupne bez registracije. Google dugme koristi zasebno instaliran **Nextend Social Login** i podešavanja u WP bazi. Njegov izvor i OAuth tajne nisu deo ovog repozitorijuma. Status stvarnog OAuth povratka opisan je u [STATUS.md](STATUS.md).
+Nalozi i rang-lista pripadaju Srbiji na dlanu. Ostale igre ostaju dostupne bez registracije. Od verzije 4.3.0 Srbija na dlanu može koristiti **Google Identity Services** sa slanjem ID tokena kroz same-origin POST i serverskom proverom potpisa, issuer-a, audience-a, isteka i jednokratnog nonce-a. Podešava se u **Srbija na dlanu → Google prijava**. Potreban je PHP 8.0+ sa OpenSSL-om; regularne funkcije dodatka zadržavaju postojeći minimum. Za prethodni Nextend način zadržan je adapter, ali GIS ne zavisi od Nextend dodatka ni Client Secret-a. [Uputstvo i povezivanje naloga](GOOGLE-IDENTITY.md).
 
 Mejlovi koriste WordPress slanje i zajednički izgled u `mail-layout.php` i `mail.php`. SMTP kredencijali se unose u privatna podešavanja servera/dodatka. CI ne šalje stvarne korisničke mejlove i ne objavljuje na produkcioni WordPress.

@@ -305,6 +305,7 @@ final class SND_Site {
         }
         echo '</div>';
         if(SND_Settings::get('ranking_enabled')){SND_Ranking::profile_form();}
+        if (class_exists('SND_Google_Identity')) { SND_Google_Identity::render('link'); }
         echo '<form method="post" class="snd-logout" action="'.esc_url(self::url('login')).'">';wp_nonce_field('snd_auth_logout');echo '<input type="hidden" name="snd_action" value="logout"><button type="submit">Odjavi se</button></form></section>';
     }
 }
