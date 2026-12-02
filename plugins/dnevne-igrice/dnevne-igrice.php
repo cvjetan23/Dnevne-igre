@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Dnevne igre
  * Description: Katalog dnevnih igara, kvizova i logičkih izazova.
- * Version: 2.1.6
+ * Version: 2.1.7
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Text Domain: dnevne-igrice
@@ -19,7 +19,7 @@ require_once __DIR__ . '/game-stats.php';
 require_once __DIR__ . '/daily-scores.php';
 require_once __DIR__ . '/game-dashboard.php';
 
-define('DNEVNE_IGRICE_VERSION', '2.1.6');
+define('DNEVNE_IGRICE_VERSION', '2.1.7');
 
 function dnevne_igrice_is_legacy_site() {
     return wp_parse_url(home_url('/'), PHP_URL_HOST) === 'cvjetan.dev';

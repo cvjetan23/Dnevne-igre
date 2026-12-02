@@ -6,20 +6,21 @@ Pregled pripremljen 2. decembra 2026. za prelazak na zajednički repozitorijum. 
 
 | Dodatak | Verzija | Uključeni izvor |
 |---|---|---|
-| dnevne-igrice | 2.1.6 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
-| dnevne-igre-precica | 1.0.2 | zajednički stiker |
+| dnevne-igrice | 2.1.7 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
 | srbija-na-dlanu | 4.2.26 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
 | vukov-vez | 1.2.4 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.2.6 | lokalni izvor sa tamnom temom i prelazom tema |
-| trag-krune | 1.3.0 | lokalni izvor sa bankom vladara i pitanjima u adminu |
+| trag-krune | 1.3.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 
 Prethodna istorija i grane repozitorijuma su očuvane. Stari ZIP-ovi i ranije verzije ostaju u istoriji. Novi paketi dolaze iz manifesta i objavljuju se u Releases.
 
+Zaseban dodatak za prečicu uklonjen je iz aktuelnog izvora i novih paketa. Ostaje u istoriji prethodnog izdanja. Globalni stiker preko jednog site-wide snippeta planiran je za kasnije i nije implementiran ovim izdanjem.
+
 ## Šta proveravamo
 
-Automatske provere u `.github/workflows/checks.yml` obuhvataju tajne, PHP/JavaScript sintaksu, četiri frontend regresije, server regresije Srbije na dlanu, integraciju šest dodataka, fond Krune i pakete sa kontrolnim sumama. Integracija proverava ponovnu aktivaciju bez dupliranja stranica, registraciju osam igara, izvore portreta/zanimljivosti, različite odgovore i osnovnu logiku histograma.
+Automatske provere u `.github/workflows/checks.yml` obuhvataju tajne, PHP/JavaScript sintaksu, četiri frontend regresije, server regresije Srbije na dlanu, integraciju pet dodataka, fond Krune i pakete sa kontrolnim sumama. Integracija proverava ponovnu aktivaciju bez dupliranja stranica, registraciju osam igara, izvore portreta/zanimljivosti, različite odgovore i osnovnu logiku histograma.
 
 Provere su namenjene izolovanom WordPressu. Aktuelni CI rezultat vidi se uz konkretni commit/PR. Sačuvani stariji browser scenariji nisu dokaz da su ovom reorganizacijom ponovo ručno provereni svi ekrani.
 

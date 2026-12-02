@@ -63,7 +63,7 @@ jobs:
           di_test_password=$(openssl rand -hex 24)
           echo "::add-mask::$di_test_password"
           wp --path="$WP_ROOT" core install --url=http://di.test --title='Dnevne igre isolated tests' --admin_user=di-ci --admin_password="$di_test_password" --admin_email=ci@example.invalid --skip-email
-          for plugin in dnevne-igrice dnevne-igre-precica srbija-na-dlanu oko-kustosa vukov-vez trag-krune; do
+          for plugin in dnevne-igrice srbija-na-dlanu oko-kustosa vukov-vez trag-krune; do
             ln -s "$GITHUB_WORKSPACE/plugins/$plugin" "$WP_ROOT/wp-content/plugins/$plugin"
             wp --path="$WP_ROOT" plugin activate "$plugin"
           done

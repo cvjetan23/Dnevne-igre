@@ -1,6 +1,9 @@
 # Beleške repozitorijuma
 
-## Sledeće izdanje
+## suite-2026.12.02.1
+
+- Uklonjen zaseban dodatak Dnevne igre – prečica iz izvora, manifesta i novih instalacionih paketa. Stiker je planiran kao jedan globalni snippet za ceo sajt.
+- Usklađeni instalacija, CI i obrazac u adminu. Trag krune 1.3.1 koristi standardni footer hook bez zavisnosti od dodatka za prečicu; zajednički portal 2.1.7 ima dopunjeno pravilo.
 
 - GitHub Actions ažurirani na aktuelne stabilne verzije, uz pinovane commit-e i proveru u CI-ju.
 
