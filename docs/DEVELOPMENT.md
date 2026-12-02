@@ -13,7 +13,7 @@ cd Dnevne-igre
 python3 tools/build.py
 ```
 
-U zasebnom WordPressu postavi `WP_ENVIRONMENT_TYPE` na `local` ili `development`. Poveži šest direktorijuma iz `plugins/` sa njegovim `wp-content/plugins/` (simbolički link za svaki dodatak ili kopiranje). Aktiviraj oba zajednička dodatka i četiri dodatka igara. Na Windows-u možeš koristiti izgrađene ZIP-ove umesto linkova. Ne povezuj testove sa produkcionom bazom.
+U zasebnom WordPressu postavi `WP_ENVIRONMENT_TYPE` na `local` ili `development`. Poveži pet direktorijuma iz `plugins/` sa njegovim `wp-content/plugins/` (simbolički link za svaki dodatak ili kopiranje). Aktiviraj zajednički dodatak `dnevne-igrice` i četiri dodatka igara. Na Windows-u možeš koristiti izgrađene ZIP-ove umesto linkova. Ne povezuj testove sa produkcionom bazom.
 
 Podesi test domen, lepe stalne veze i vremensku zonu **Europe/Belgrade**. SMTP i OAuth ostavi isključene za običan razvoj. Test korisnike napravi u lokalnoj bazi sa izmišljenim adresama pod `example.invalid`.
 
@@ -22,7 +22,7 @@ Podesi test domen, lepe stalne veze i vremensku zonu **Europe/Belgrade**. SMTP i
 ```sh
 # PHP i JavaScript sintaksa i četiri frontend regresiona testa
 python3 tools/check.py
-# Zajednička integracija svih šest dodataka i server regresije
+# Zajednička integracija svih pet dodataka i server regresije
 WP_ROOT=/putanja/do/test-wordpressa python3 tools/check.py --wordpress
 # Jedan integracioni test
 WP_ROOT=/putanja/do/test-wordpressa php tests/integration.php

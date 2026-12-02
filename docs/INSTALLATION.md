@@ -17,14 +17,17 @@ Ako preuzimaš samo jedan ZIP, poredi njegov `sha256sum` sa odgovarajućim redom
 ## Redosled
 
 1. **Dodaci → Dodaj novi → Otpremi dodatak**: instaliraj i aktiviraj `dnevne-igrice`.
-2. Instaliraj i aktiviraj `dnevne-igre-precica`.
-3. Instaliraj potrebne dodatke igara. Svaki se otprema kao zaseban ZIP.
-4. U **Dnevne igre → Naše igre** pregledaj statuse. Za novu igru izaberi **U testiranju**, pregledaj je administratorskim nalogom i tek nakon provere postavi **Aktivna**. Proveri da neaktivna igra nije javno igriva direktnim linkom ili API-jem.
-5. Proveri katalog, redosled i kategorije. Unosi za tuđe igre vode na njihov originalni sajt.
-6. Proveri postojeće WordPress stranice i njihove putanje. Ne briši stranice da bi rešio konflikt; sačuvaj sadržaj i pregledaj poruku dodatka.
-7. Isprazni keš nakon ažuriranja statičkih fajlova. Dnevne partije, prijava i privatni odgovori API-ja ne smeju biti keširani za druge posetioce.
+2. Instaliraj potrebne dodatke igara. Svaki se otprema kao zaseban ZIP.
+3. U **Dnevne igre → Naše igre** pregledaj statuse. Za novu igru izaberi **U testiranju**, pregledaj je administratorskim nalogom i tek nakon provere postavi **Aktivna**. Proveri da neaktivna igra nije javno igriva direktnim linkom ili API-jem.
+4. Proveri katalog, redosled i kategorije. Unosi za tuđe igre vode na njihov originalni sajt.
+5. Proveri postojeće WordPress stranice i njihove putanje. Ne briši stranice da bi rešio konflikt; sačuvaj sadržaj i pregledaj poruku dodatka.
+6. Isprazni keš nakon ažuriranja statičkih fajlova. Dnevne partije, prijava i privatni odgovori API-ja ne smeju biti keširani za druge posetioce.
 
 Trag krune kreira `/trag-krune/`, Vukov vez `/vukov-vez/`, Oko kustosa `/oko-kustosa/`. Geografske putanje i stranice su pod kontrolom Srbije na dlanu; početni sajt i prefiks proveri u njenim podešavanjima, naročito na zajedničkom domenu.
+
+## Stiker na nivou sajta
+
+Prečica se više ne instalira kao zaseban dodatak. Postojeću instalaciju `Dnevne igre – prečica` administrator može deaktivirati kada pripremi i uključi budući globalni snippet, da se ne prikažu dve prečice. Ova izmena repozitorijuma sama ne menja dodatke na živom sajtu. Snippet će biti pripremljen naknadno prema [planu](SITE-SNIPPETS.md).
 
 ## Pitanja i podešavanja
 

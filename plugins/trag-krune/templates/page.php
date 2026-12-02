@@ -10,11 +10,7 @@ $css = add_query_arg('ver', TK_VERSION, tk_asset('game.css'));
 $js = add_query_arg('ver', TK_VERSION, tk_asset('game.js'));
 $endpoint = $preview ? admin_url('admin-ajax.php') : rest_url(TK_Daily::NS . '/round');
 $token = $preview ? wp_create_nonce('tk_preview_round') : TK_Daily::token();
-$load_shortcut = function_exists('di_shortcut_assets');
 $load_chart = class_exists('DI_Daily_Scores') && method_exists('DI_Daily_Scores', 'enqueue_chart');
-if ($load_shortcut) {
-    di_shortcut_assets();
-}
 if ($load_chart) {
     DI_Daily_Scores::enqueue_chart();
 }
@@ -50,7 +46,6 @@ remove_action('wp_footer', 'the_block_template_skip_link');
         } catch (error) {}
     </script>
     <link rel="stylesheet" href="<?php echo esc_url($css); ?>">
-    <?php if ($load_shortcut) { wp_print_styles('di-shortcut'); } ?>
     <?php if ($load_chart) { wp_print_styles('di-daily-scores'); } ?>
 </head>
 <body class="tk-page">
@@ -130,7 +125,7 @@ remove_action('wp_footer', 'the_block_template_skip_link');
     <?php if ($privacy_url) : ?><p><a href="<?php echo esc_url($privacy_url); ?>" data-tk-text="Politika privatnosti sajta Dnevne igre">Politika privatnosti sajta Dnevne igre</a></p><?php endif; ?>
     <form method="dialog"><button class="tk-primary" data-tk-text="Zatvori">Zatvori</button></form>
 </dialog>
-<?php if ($load_shortcut || $load_chart) { wp_footer(); } ?>
+<?php wp_footer(); ?>
 <script defer src="<?php echo esc_url($js); ?>"></script>
 </body>
 </html>

@@ -2,14 +2,14 @@
 /**
  * Plugin Name: Trag krune
  * Description: Dnevni kviz o srpskim vladarima, njihovim portretima i vladavini.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Requires at least: 6.4
  * Requires PHP: 7.4
  */
 
 defined('ABSPATH') || exit;
 
-const TK_VERSION = '1.3.0';
+const TK_VERSION = '1.3.1';
 const TK_SLUG = 'trag-krune';
 const TK_PAGE = 'trag_krune_page_id';
 const TK_STATUS = 'dnevne_igrice_native_game_status_trag-krune';

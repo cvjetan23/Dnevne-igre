@@ -1,10 +1,42 @@
 {
-  "dnevne-igrice": {"path": "plugins/dnevne-igrice", "entry": "dnevne-igrice.php", "version_constant": "DNEVNE_IGRICE_VERSION", "type": "shared"},
-  "dnevne-igre-precica": {"path": "plugins/dnevne-igre-precica", "entry": "dnevne-igre-precica.php", "type": "shared"},
-  "srbija-na-dlanu": {"path": "plugins/srbija-na-dlanu", "entry": "srbija-na-dlanu.php", "version_constant": "SND_VERSION", "type": "game"},
-  "oko-kustosa": {"path": "plugins/oko-kustosa", "entry": "oko-kustosa.php", "version_constant": "OKO_VERSION", "type": "game"},
-  "vukov-vez": {"path": "plugins/vukov-vez", "entry": "vukov-vez.php", "version_constant": "VV_VERSION", "type": "game"},
-  "trag-krune": {"path": "plugins/trag-krune", "entry": "trag-krune.php", "version_constant": "TK_VERSION", "type": "game"},
-  "dnevne-igre-preusmerenja": {"path": "tools/migration/plugins/dnevne-igre-preusmerenja", "entry": "dnevne-igre-preusmerenja.php", "type": "migration"},
-  "dnevne-igre-prenos": {"path": "tools/migration/plugins/dnevne-igre-prenos", "entry": "dnevne-igre-prenos.php", "type": "migration"}
+  "dnevne-igrice": {
+    "path": "plugins/dnevne-igrice",
+    "entry": "dnevne-igrice.php",
+    "version_constant": "DNEVNE_IGRICE_VERSION",
+    "type": "shared"
+  },
+  "srbija-na-dlanu": {
+    "path": "plugins/srbija-na-dlanu",
+    "entry": "srbija-na-dlanu.php",
+    "version_constant": "SND_VERSION",
+    "type": "game"
+  },
+  "oko-kustosa": {
+    "path": "plugins/oko-kustosa",
+    "entry": "oko-kustosa.php",
+    "version_constant": "OKO_VERSION",
+    "type": "game"
+  },
+  "vukov-vez": {
+    "path": "plugins/vukov-vez",
+    "entry": "vukov-vez.php",
+    "version_constant": "VV_VERSION",
+    "type": "game"
+  },
+  "trag-krune": {
+    "path": "plugins/trag-krune",
+    "entry": "trag-krune.php",
+    "version_constant": "TK_VERSION",
+    "type": "game"
+  },
+  "dnevne-igre-preusmerenja": {
+    "path": "tools/migration/plugins/dnevne-igre-preusmerenja",
+    "entry": "dnevne-igre-preusmerenja.php",
+    "type": "migration"
+  },
+  "dnevne-igre-prenos": {
+    "path": "tools/migration/plugins/dnevne-igre-prenos",
+    "entry": "dnevne-igre-prenos.php",
+    "type": "migration"
+  }
 }

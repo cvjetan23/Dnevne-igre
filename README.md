@@ -22,9 +22,8 @@ Pet geografskih igara deli podatke, naloge i rang-listu, pa ostaje u jednom doda
 ## Raspored
 
 ```text
-plugins/                         šest dodataka za redovnu instalaciju
+plugins/                         pet dodataka za redovnu instalaciju
   dnevne-igrice/                 katalog, admin panel, analitika, mejlovi, grafikoni
-  dnevne-igre-precica/            zajednički stiker
   srbija-na-dlanu/                pet geografskih igara i nalozi
   trag-krune/                    portreti vladara i pitanja
   vukov-vez/                     spajanje reči i značenja
@@ -36,6 +35,8 @@ tests/                          integracione i regresione provere
 docs/                           održavanje, objavljivanje i pravila
 .github/workflows/              automatske provere i izdavanje ZIP-ova
 ```
+
+Stiker Dnevnih igara ostaje obavezan deo svih igara, a dodavaće se kasnije jednim globalnim code snippetom na nivou sajta. Zaseban dodatak za stiker nije deo ove strukture. [Plan zajedničkog snippeta](docs/SITE-SNIPPETS.md).
 
 ## Brzi početak
 

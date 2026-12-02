@@ -33,7 +33,7 @@ defined('ABSPATH') || exit;
         <ul>
             <li>Logo u zaglavlju i podnožju, favicon, meni, kontakt i privatnost.</li>
             <li>U donjem desnom delu podnožja obavezno prikaži oznaku cvjetan.dev sa linkom na <a href="https://cvjetan.dev/">cvjetan.dev</a>.</li>
-            <li><strong>Obavezan je zajednički stiker Dnevne igre sa linkom na katalog.</strong> Prikazuje se uz desnu ivicu na računaru, a kao ikonica dole desno na telefonu. Po završetku partije ističe poziv „Zaigraj još igara“ i poštuje smanjeno kretanje.</li>
+            <li><strong>Obavezan je zajednički stiker Dnevne igre sa linkom na katalog.</strong> Dodaje se jednim globalnim code snippetom na nivou sajta, bez zasebnog dodatka ili kopiranja koda u svaku igru. Snippet će biti pripremljen naknadno. Prikazuje se uz desnu ivicu na računaru, a kao ikonica dole desno na telefonu. Po završetku partije ističe poziv „Zaigraj još igara“ i poštuje smanjeno kretanje.</li>
             <li>Slika za deljenje od 1200 × 630 px, pregled naslova, opisa i slike za deljenje.</li>
             <li>Naslov, glavni naslov, meta opis, ciljani izrazi za pretragu i kanonska adresa.</li>
             <li>Jasan sledeći korak na ekranima za uvod, učitavanje, odgovor, grešku i kraj partije.</li>

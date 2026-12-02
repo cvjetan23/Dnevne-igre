@@ -4,7 +4,7 @@
 
 `plugins.json` određuje koji direktorijumi mogu da se zapakuju. Verzija svakog dodatka ostaje u njegovom WordPress zaglavlju i odgovarajućoj konstanti; graditelj proverava da se poklapaju. Zajedničko izdanje repozitorijuma povezuje tačne verzije svih dodataka.
 
-`dnevne-igrice` održava katalog (`di_game`), privatni admin panel **Naše igre**, obrazac, statuse, analitiku, izgled mejlova i agregatne rezultate. `dnevne-igre-precica` iscrtava obaveznu vezu ka katalogu. Dodatak igre održava svoja pitanja, pravila bodovanja, dnevnu partiju, šablon, API i vizuelni identitet. Geografske igre ostaju zajedno jer dele veliki deo tih funkcija.
+`dnevne-igrice` održava katalog (`di_game`), privatni admin panel **Naše igre**, obrazac, statuse, analitiku, izgled mejlova i agregatne rezultate. Obavezna veza ka katalogu (stiker) dodavaće se jednim globalnim code snippetom na nivou sajta; zaseban dodatak za to je uklonjen. Snippet još nije implementiran. Dodatak igre održava svoja pitanja, pravila bodovanja, dnevnu partiju, šablon, API i vizuelni identitet. Geografske igre ostaju zajedno jer dele veliki deo tih funkcija.
 
 ## Registracija i vidljivost
 
