@@ -1,0 +1,52 @@
+.tk-content {
+    --tk-editor-ink: #29203a;
+    --tk-editor-muted: #62566f;
+    --tk-editor-line: #e5deed;
+    --tk-editor-purple: #5629b8;
+    max-width: 1080px;
+    color: var(--tk-editor-ink);
+}
+.tk-admin-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 18px 0 20px;
+    padding: clamp(1.1rem, 3vw, 2rem);
+    border-radius: 20px;
+    background: linear-gradient(110deg, #231649, #482345);
+    color: #fff;
+}
+.tk-admin-banner span { color: #e4d6f4; font-weight: 650; }
+.tk-content .tk-admin-banner h1 { color: #fff; font-size: clamp(1.55rem, 4vw, 2.25rem); margin: .3rem 0 0; padding: 0; }
+.wp-core-ui .tk-admin-banner .button { background: #f7f0ff; border-color: #e5deed; color: #43245d; }
+.wp-core-ui .tk-admin-banner .button:hover { background: #fff; color: #32183f; }
+.tk-admin-card { margin-bottom: 1rem; padding: clamp(.8rem, 2.6vw, 1.35rem); border: 1px solid var(--tk-editor-line); border-radius: 14px; background: #fff; }
+.tk-admin-card h2 { color: var(--tk-editor-ink); margin: 0; font-size: 1.2rem; }
+.tk-admin-card p { margin-block: .45rem .9rem; color: var(--tk-editor-muted); }
+.tk-admin-toolbar, .tk-admin-filters, .tk-admin-save { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; }
+.tk-admin-toolbar { justify-content: space-between; }
+.tk-admin-filters { margin: .65rem 0; }
+.tk-admin-table-wrap { overflow: auto; border: 1px solid var(--tk-editor-line); border-radius: 10px; }
+.tk-admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+.tk-admin-table thead { background: #f7f3fb; }
+.tk-admin-table :is(th,td) { padding: .55rem .8rem; border-bottom: 1px solid var(--tk-editor-line); }
+.tk-admin-table tr:last-child > * { border-bottom: 0; }
+.tk-admin-person { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; }
+.tk-admin-person img { border-radius: 5px; object-fit: cover; }
+.tk-admin-status { display: inline-block; padding: .15rem .5rem; border-radius: 6px; background: #f2edf8; color: #543d68; white-space: nowrap; }
+.tk-admin-status[data-active="1"] { background: #eaf5dc; color: #395521; }
+.wp-core-ui .tk-content .button-primary { background: var(--tk-editor-purple); border-color: var(--tk-editor-purple); color: #fff; }
+.wp-core-ui .tk-content .button-primary:hover { background: #432098; }
+.tk-admin-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .75rem 1rem; }
+.tk-admin-field { display: grid; gap: .3rem; align-content: start; min-width: 0; font-weight: 650; }
+.tk-admin-field :is(input, textarea, select) { width: 100%; max-width: 100%; font-weight: 400; }
+.tk-admin-state { min-width: 130px; }
+.tk-admin-portrait { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.tk-admin-portrait img { width: 64px; height: 76px; border-radius: 6px; object-fit: cover; }
+.tk-admin-portrait > div { display: grid; gap: .4rem; align-items: start; justify-items: start; }
+.tk-admin-question { min-width: 0; margin: 0 0 .8rem; padding: .75rem .85rem .6rem; border: 1px solid var(--tk-editor-line); border-radius: 10px; background: #faf8fc; }
+.tk-admin-question legend { padding: 0 .3rem; font-size: .9rem; font-weight: 700; color: var(--tk-editor-ink); }
+.tk-admin-remove { margin-top: .55rem; color: #8e3040; }
+.tk-admin-save { padding: .25rem 0 1rem; }

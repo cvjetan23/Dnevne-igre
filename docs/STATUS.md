@@ -1,0 +1,33 @@
+# Stanje izvora i granice provere
+
+Pregled pripremljen 2. decembra 2026. za prelazak na zajednički repozitorijum. Ovo je paket izvornog koda; sređivanje Git-a ne menja živi WordPress niti prenosi korisnike.
+
+## Poreklo
+
+| Dodatak | Verzija | Uključeni izvor |
+|---|---|---|
+| dnevne-igrice | 2.1.6 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
+| dnevne-igre-precica | 1.0.2 | zajednički stiker |
+| srbija-na-dlanu | 4.2.26 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
+| vukov-vez | 1.2.4 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
+| oko-kustosa | 1.2.6 | lokalni izvor sa tamnom temom i prelazom tema |
+| trag-krune | 1.3.0 | lokalni izvor sa bankom vladara i pitanjima u adminu |
+| dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
+| dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
+
+Prethodna istorija i grane repozitorijuma su očuvane. Stari ZIP-ovi i ranije verzije ostaju u istoriji. Novi paketi dolaze iz manifesta i objavljuju se u Releases.
+
+## Šta proveravamo
+
+Automatske provere u `.github/workflows/checks.yml` obuhvataju tajne, PHP/JavaScript sintaksu, četiri frontend regresije, server regresije Srbije na dlanu, integraciju šest dodataka, fond Krune i pakete sa kontrolnim sumama. Integracija proverava ponovnu aktivaciju bez dupliranja stranica, registraciju osam igara, izvore portreta/zanimljivosti, različite odgovore i osnovnu logiku histograma.
+
+Provere su namenjene izolovanom WordPressu. Aktuelni CI rezultat vidi se uz konkretni commit/PR. Sačuvani stariji browser scenariji nisu dokaz da su ovom reorganizacijom ponovo ručno provereni svi ekrani.
+
+## Otvoreno
+
+- **Google prijava:** kod adaptera/dugmeta postoji, ali stvarni OAuth povratak preko `wp-login.php?loginSocial=google` je vraćao 404. Potrebna je dalja provera posle odblokiranja pristupa hostingu. Ne označavati integraciju završenom samo zato što početni redirect radi. Nextend i OAuth podešavanja su spoljne zavisnosti.
+- **Živi sajt i baza:** administrativni pristup hostingu je ograničen. Nije potvrđeno potpuno poklapanje svih produkcionih fajlova sa lokalnim izvorima. Pitanja promenjena direktno u WP editoru, nalozi i konfiguracija nisu izvezeni u Git.
+- **Ujednačen editor pitanja:** Kruna i Vukov vez imaju uredničke celine. Oko kustosa i geografski fond još se delom uređuju kroz izvor/podatke. Ne predstavljati zajednički editor svih igara kao gotov.
+- **Verzije okruženja:** CI ne testira svaku kombinaciju minimalnog WordPress/PHP-a, teme, optimizatora i dodatka za prijavu. Produkciona provera, isporuka mejlova i stvarni OAuth tok zahtevaju dostupno okruženje i naloge.
+
+Stare potvrde ručnih provera pojedinačnih verzija nalaze se u `docs/archive/`; odvojene su od provera urađenih za ovo izdanje repozitorijuma.

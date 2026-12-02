@@ -1,0 +1,164 @@
+/* Shared action roles and a borderless interface. Geometry strokes stay intact. */
+html:not([data-snd-theme=dark]),html:not([data-snd-theme=dark]) .snd-app{--snd-highlight:var(--snd-brand,#2d6a4f);--snd-direction:var(--snd-brand,#2d6a4f);--snd-correct:var(--snd-brand,#2d6a4f)}
+.snd-app{--snd-button-font:16px;--snd-button-height:44px;--snd-button-radius:12px;--snd-primary-bg:color-mix(in srgb,var(--snd-edge,#95d5b2) 50%,var(--snd-white,#fff));--snd-primary-ink:var(--snd-deep,#102a26);--snd-secondary-bg:var(--snd-brand,#2d6a4f);--snd-secondary-ink:var(--snd-white,#fff);--snd-button-bg:var(--snd-primary-bg);--snd-button-ink:var(--snd-primary-ink)}
+html[data-snd-theme=dark] .snd-app{--snd-primary-bg:var(--snd-highlight,#FFD447);--snd-secondary-bg:var(--snd-dark-button,#2d6a4f);--snd-primary-ink:var(--snd-deep,#102a26);--snd-button-bg:var(--snd-primary-bg);--snd-button-ink:var(--snd-primary-ink)}
+.snd-app *,.snd-app *::before,.snd-app *::after{border:0!important;outline:0!important}
+.snd-app a,.snd-app button,.snd-app input,.snd-app select,.snd-app textarea,.snd-app [aria-current],.snd-app .is-active,.snd-app .is-correct,.snd-app .is-wrong{box-shadow:none!important;outline:none!important}
+.snd-app :focus-visible{outline:0!important;box-shadow:none!important}.snd-app a:focus-visible{text-decoration:underline!important;text-underline-offset:4px}.snd-app button:focus-visible{filter:brightness(.96)}.snd-app input:focus-visible{background:var(--snd-soft);caret-color:var(--snd-secondary)}
+.snd-app :is(.snd-app-button,.snd-card-action,.snd-primary,.snd-secondary,.snd-text-button,.snd-ranking nav a,.snd-mode button,.snd-tabs button,.snd-media-error button,.snd-error button,.snd-footer button,.snd-logout button){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;font-family:inherit;font-weight:650;letter-spacing:normal;text-align:center;text-decoration:none!important;vertical-align:middle;white-space:normal;cursor:pointer;padding:10px 16px;font-size:16px;line-height:24px;border-radius:12px;background:var(--snd-primary-bg);color:var(--snd-primary-ink)!important}
+.snd-app :is(.snd-app-button.snd-button-outline,.snd-game .snd-secondary,.snd-game .snd-text-button,.snd-game .snd-footer button,.snd-logout button){background:var(--snd-secondary-bg);color:var(--snd-secondary-ink)!important}
+.snd-app :is(.snd-card-action,.snd-primary,.snd-app-button,.snd-secondary,.snd-text-button) :is(svg,.snd-action-icon){width:18px;height:18px;flex:0 0 18px;color:inherit}
+.snd-app :is(.snd-button-outline,.snd-game .snd-secondary,.snd-game .snd-text-button) :is(svg,.snd-action-icon){color:var(--snd-secondary-ink)}
+.snd-app :is(.snd-app-button,.snd-card-action,.snd-game .snd-primary):hover:not(:disabled){background:var(--snd-primary-bg)!important;color:var(--snd-primary-ink)!important;filter:brightness(.96)}
+.snd-app :is(.snd-app-button.snd-button-outline,.snd-game .snd-secondary,.snd-game .snd-text-button,.snd-game .snd-footer button):hover:not(:disabled){background:var(--snd-secondary-bg)!important;color:var(--snd-secondary-ink)!important;filter:brightness(.96)}
+.snd-app .snd-theme-options{padding:4px;background:var(--snd-soft);gap:3px;border-radius:12px}
+.snd-app .snd-theme-options button{width:34px;height:34px;min-height:34px;padding:7px;background:transparent;color:var(--snd-secondary);border-radius:9px}
+.snd-app .snd-theme-options button[aria-pressed=true]{background:var(--snd-brand,#2d6a4f);color:var(--snd-white,#fff)}
+html[data-snd-theme=dark] .snd-app .snd-theme-options button[aria-pressed=true]{background:var(--snd-highlight,#FFD447);color:var(--snd-brand,#2d6a4f)}
+.snd-app .snd-theme-options button svg{color:inherit}
+.snd-app .snd-app-nav :is(a,summary)[aria-current=page]{font-weight:750}
+.snd-app .snd-games-menu>summary{padding:8px 0}.snd-app .snd-games-dropdown{padding:8px}
+.snd-app .snd-game-directory{max-width:980px}.snd-app .snd-game-directory .snd-home-game{min-height:190px;padding:24px}
+.snd-app .snd-directory-bottom{padding-top:16px}
+.snd-app .snd-home-description{max-width:980px;width:100%;box-sizing:border-box;margin:42px auto;padding:42px 36px;border-radius:14px;background:color-mix(in srgb,var(--snd-edge,#95d5b2) 48%,var(--snd-white,#fff));color:var(--snd-deep,#102a26)}
+.snd-app .snd-home-description h2{color:var(--snd-deep,#102a26)}.snd-app .snd-home-description p{color:var(--snd-deep,#102a26);line-height:1.8}
+.snd-app .snd-home-rules{max-width:980px;width:100%;margin:42px auto}.snd-app .snd-home-rules li{padding-bottom:22px}
+.snd-app .snd-home-links{max-width:980px;margin:54px auto 20px;display:block}
+.snd-app .snd-home-library{max-width:none;width:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:48px;padding:32px 46px 32px 24px;margin:0;background:var(--snd-surface);border-radius:24px;color:var(--snd-text)}
+.snd-app .snd-library-art{display:grid;place-items:center;min-width:0;max-height:340px;overflow:hidden;border-radius:0;background:transparent}
+.snd-app .snd-library-art svg{color:var(--snd-secondary);width:100%;height:330px;object-fit:contain;display:block}
+.snd-app .snd-library-invitation{min-width:0}.snd-app .snd-section-eyebrow{font-size:12px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--snd-secondary);margin:0 0 12px}
+.snd-app .snd-home-library h2,.snd-app .snd-home-signin h2{font-size:clamp(25px,3vw,34px);line-height:1.2;color:var(--snd-text);margin:0 0 16px;letter-spacing:-.025em}
+.snd-app .snd-library-invitation>p:not(.snd-section-eyebrow){font-size:17px;line-height:1.8;color:var(--snd-secondary);margin:0 0 24px;max-width:420px}
+.snd-app .snd-library-invitation .snd-app-button{margin:0}
+.snd-app .snd-home-signin{max-width:780px;margin:46px auto 0;padding:22px 20px 18px;background:transparent;color:var(--snd-text);text-align:center}
+.snd-app .snd-home-signin h2{font-size:27px;margin-bottom:12px}.snd-app .snd-home-signin>p:not(.snd-section-eyebrow){font-size:16px;line-height:1.7;color:var(--snd-secondary);margin:0}
+.snd-app .snd-account-benefits{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 24px;list-style:none;padding:0;margin:20px 0 24px}
+.snd-app .snd-account-benefits li{font-size:14px;display:flex;align-items:center;gap:7px;color:var(--snd-text)}.snd-app .snd-account-benefits li span{color:var(--snd-secondary);font-weight:750}
+.snd-app .snd-game input:not([type=checkbox]),.snd-app .snd-game .snd-guess-form .snd-primary,.snd-app .snd-catalogue-controls input,.snd-app .snd-catalogue-controls select,.snd-app .snd-catalogue-controls button{min-height:44px;height:44px}
+.snd-app .snd-game .snd-guess-form input{font-size:17px}.snd-app .snd-game .snd-secondary-actions{gap:10px}
+.snd-app .snd-game .snd-header .snd-icon-button{width:38px;height:38px;padding:8px;background:var(--snd-soft)}
+.snd-app .snd-game .snd-mode-label{display:inline-flex;gap:8px;align-items:center;font-size:15px;font-weight:650;color:var(--snd-secondary)}
+.snd-mode-label svg{width:18px;height:18px}.snd-app .snd-game .snd-daily-note{margin:8px 0 18px}
+.snd-app .snd-game .snd-practice-entry{max-width:650px;margin:35px auto 8px;text-align:center;padding:20px 0}
+.snd-app .snd-game .snd-practice-entry p{color:var(--snd-secondary);font-size:14px;margin:0 0 12px}.snd-app .snd-game .snd-practice-entry button{font-size:16px}
+.snd-app .snd-game .snd-hints{margin:18px 0;padding:16px;background:var(--snd-surface);border-radius:12px;text-align:center}
+.snd-app .snd-game .snd-hints p{font-size:16px;margin:0}.snd-app .snd-game .snd-name-pattern{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:5px;margin-top:12px}
+.snd-name-letter{display:inline-grid;place-items:center;position:relative;width:24px;height:34px;font-size:20px;font-weight:650}
+.snd-name-letter::after{content:"";position:absolute;bottom:0;left:2px;right:2px;height:2px;background:var(--snd-secondary)}
+.snd-name-separator{display:inline-block;width:12px;font-size:18px}.snd-app .snd-game .snd-hint-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.snd-app .snd-game .snd-hint-actions button{font-size:16px;min-height:44px;padding:10px 16px}.snd-hint-actions .snd-action-icon{width:18px;height:18px}
+.snd-app .snd-ranking nav a,.snd-app .snd-explore-library-tabs>a{background:var(--snd-soft);color:var(--snd-text)!important}
+.snd-app .snd-ranking nav a[aria-current=true],.snd-app .snd-explore-library-tabs>a[aria-current=page]{background:var(--snd-secondary-bg);color:var(--snd-secondary-ink)!important}
+.snd-app .snd-ranking-table tr:nth-child(even){background:var(--snd-soft)}.snd-app .snd-game .snd-points-result{background:var(--snd-surface)}
+html:not([data-snd-theme=dark]) .snd-app .snd-game :is(.snd-option.is-wrong,.snd-flag-card.is-wrong){background:var(--snd-soft);color:var(--snd-deep,#102a26)!important}
+html:not([data-snd-theme=dark]) .snd-app .snd-game .snd-flag-card.is-wrong .snd-flag-option{color:var(--snd-deep,#102a26)!important}
+@media(min-width:601px){.snd-app .snd-game-directory .snd-home-game:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - 18px)/2)}}
+@media(max-width:600px){.snd-app .snd-game-directory .snd-home-game{padding:20px;min-height:180px}.snd-app .snd-home-description{padding:30px 24px;margin:32px auto}.snd-app .snd-home-rules{margin:32px auto}.snd-app .snd-home-links{margin:38px auto 10px}.snd-app .snd-home-library{grid-template-columns:1fr;gap:22px;padding:22px;border-radius:20px}.snd-app .snd-library-art svg{color:var(--snd-secondary);height:245px}.snd-app .snd-library-invitation>p:not(.snd-section-eyebrow){font-size:16px}.snd-app .snd-home-signin{padding:12px 6px;margin-top:35px}.snd-app .snd-account-benefits{gap:10px 18px}.snd-app .snd-home-signin h2{font-size:25px}.snd-app .snd-game .snd-hints{padding:14px 10px}.snd-name-letter{width:21px;height:30px;font-size:18px}}
+
+.snd-app .snd-game .snd-option{min-height:44px;padding:10px 16px;font-size:16px}
+.snd-app .snd-game button:disabled{cursor:default}.snd-app .snd-game :is(.snd-option,.snd-flag-option):disabled{opacity:1!important;filter:none!important}.snd-app .snd-game :is(.snd-primary,.snd-secondary,.snd-text-button):disabled{opacity:.55}.snd-app .snd-game .snd-primary:disabled{background:var(--snd-primary-bg);color:var(--snd-primary-ink)!important}
+.snd-app .snd-theme-options{min-height:40px;padding:3px}.snd-app .snd-theme-options button{flex-basis:32px;width:32px;height:32px;min-width:32px;min-height:32px;padding:7px}
+@media(max-width:560px){.snd-app .snd-home-game .snd-card-action{width:100%;max-width:100%}.snd-app .snd-ranking nav a{font-size:16px!important;padding:10px 12px!important}}
+
+.snd-app .snd-landmark-attribution{max-width:650px;margin:16px auto 0;text-align:center;font-size:14px}.snd-app .snd-landmark-attribution summary{cursor:pointer;color:var(--snd-secondary);padding:9px 0}.snd-app .snd-landmark-attribution p{font-size:14px;line-height:1.7;margin-top:10px}
+.snd-app .snd-game .snd-suggestions>[aria-selected=true]{background:var(--snd-secondary-bg);color:var(--snd-secondary-ink)}.snd-app .snd-game .snd-suggestions>[aria-selected=true] span{color:inherit}
+
+.snd-app .snd-catalogue-controls{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto;gap:14px;padding:20px;align-items:end}
+.snd-app .snd-catalogue-controls label{display:grid;gap:8px;line-height:20px;margin:0;font-size:13px;min-width:0}
+.snd-app .snd-catalogue-controls :is(input:not([type=hidden]),select){height:44px;min-height:44px;max-width:100%;margin:0;padding:10px 13px;border-radius:10px;background:var(--snd-bg);font-size:16px;color:var(--snd-text)}
+.snd-app .snd-catalogue-controls button{height:44px;min-height:44px;margin:0;align-self:end}.snd-app .snd-landmark-attribution p{font-size:14px!important}
+@media(max-width:800px){.snd-app .snd-catalogue-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.snd-app .snd-catalogue-controls{grid-template-columns:minmax(0,1fr);padding:16px}.snd-app .snd-catalogue-controls button{width:100%}}
+
+/* Fields must remain distinct inside cards as well as on the page canvas. */
+.snd-app{--snd-field-bg:var(--snd-surface)}
+.snd-app :is(.snd-auth-card,.snd-rank-profile,.snd-ranking-filters,.snd-catalogue-controls,.snd-explore-detail,.snd-progress-card){--snd-field-bg:var(--snd-bg)}
+.snd-app :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=submit]):not([type=button]),select,textarea){background:var(--snd-field-bg)!important;color:var(--snd-text);border-radius:10px;min-height:44px;padding:10px 13px}
+.snd-app :is(input,select,textarea):focus-visible{filter:brightness(.96)}
+
+/* Explicit foreground roles prevent the magnifier from matching its button. */
+.snd-app .snd-game .snd-flag-zoom{background:var(--snd-secondary-bg);color:var(--snd-secondary-ink)}
+.snd-app .snd-game .snd-map-zoom{background:var(--snd-primary-bg);color:var(--snd-primary-ink)}
+.snd-app .snd-game :is(.snd-flag-zoom,.snd-map-zoom) svg{display:block;width:21px;height:21px;color:inherit;stroke:currentColor;fill:none;opacity:1}
+.snd-app .snd-game :is(.snd-flag-zoom,.snd-map-zoom):hover{filter:brightness(.96)}
+
+/* A quiet, solid dialog surface over a neutral veil, without blur. */
+.snd-app .snd-game .snd-modal-backdrop{background:color-mix(in srgb,var(--snd-deep,#102a26) 68%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none}
+.snd-app .snd-game .snd-modal{background:var(--snd-surface);color:var(--snd-text);box-shadow:none;border-radius:18px}
+.snd-app .snd-game .snd-flag-preview img{background:var(--snd-bg);border-radius:12px}
+
+/* Keep both actions visible without an empty hint card or a cramped form gap. */
+.snd-app .snd-game .snd-secondary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));align-items:stretch;justify-content:center;gap:12px;margin:18px 0 0}
+.snd-app .snd-game .snd-secondary-actions .snd-text-button{min-width:0;width:100%;height:auto;margin:0;line-height:22px;padding:10px 14px}
+.snd-app .snd-game .snd-hint-availability{font-size:13px;line-height:1.6;color:var(--snd-secondary);text-align:center;margin:10px 0 0}
+.snd-app .snd-game .snd-hints{margin:18px 0;padding:14px 16px}
+.snd-app .snd-game .snd-hint-spent{font-size:13px;color:var(--snd-secondary);margin-top:8px}
+@media(max-width:520px){.snd-app .snd-game .snd-secondary-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.snd-app .snd-game .snd-secondary-actions .snd-text-button{padding:10px;font-size:15px;gap:6px}.snd-app .snd-game .snd-secondary-actions .snd-action-icon{width:17px;height:17px;flex-basis:17px}}
+
+/* Equal instructional cards and an intentional final account action. */
+.snd-app .snd-home-rules ol{align-items:stretch;grid-auto-rows:1fr}
+.snd-app .snd-home-rules li{height:100%}
+html[data-snd-theme=dark] .snd-app .snd-home-signin .snd-app-button.snd-button-outline,html[data-snd-theme=dark] .snd-app .snd-home-signin .snd-app-button.snd-button-outline:hover{background:var(--snd-highlight,#FFD447)!important;color:var(--snd-deep,#102a26)!important}
+
+/* A compact sticky header; mobile uses the same navigation behind a labelled toggle. */
+html{scroll-padding-top:90px}
+.snd-app .snd-app-header{display:flex;flex-direction:row;position:sticky;top:8px;z-index:70;max-width:1180px;width:calc(100% - 24px);margin:8px auto 0;padding:8px 18px;min-height:60px;gap:18px;flex-wrap:nowrap;border-radius:18px;background:var(--snd-bg)}
+.snd-app .snd-app-header .snd-app-brand{font-size:20px;gap:9px;margin-right:auto;min-width:0}
+.snd-app .snd-app-header .snd-compass{width:32px;height:32px}
+.snd-app .snd-app-header .snd-app-nav{order:0;width:auto;flex-wrap:nowrap;justify-content:flex-end;gap:18px}
+.snd-app .snd-app-header .snd-app-nav :is(a,summary){font-size:15px}
+.snd-app .snd-app-header .snd-preferences{width:auto;order:0;gap:10px;padding-left:8px;flex-shrink:0}
+.snd-app .snd-app-header .snd-account-link{order:0;flex:0 0 44px;width:44px;height:44px}
+.snd-app .snd-header-panel{display:contents}
+.snd-app .snd-mobile-menu{display:none}
+.snd-app .snd-mobile-menu svg{width:20px;height:20px;flex:0 0 20px}
+.snd-app .snd-menu-close-icon{display:none}
+.snd-app [data-snd-menu-toggle][aria-expanded=true] .snd-menu-open-icon{display:none}
+.snd-app [data-snd-menu-toggle][aria-expanded=true] .snd-menu-close-icon{display:block}
+.snd-app summary:focus-visible{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1100px) and (min-width:961px){.snd-app .snd-app-header{gap:12px;padding:8px 12px}.snd-app .snd-app-header .snd-app-brand{font-size:18px}.snd-app .snd-app-header .snd-app-nav{gap:14px}.snd-app .snd-app-header .snd-app-nav :is(a,summary){font-size:14px}.snd-app .snd-app-header .snd-language-picker{min-width:98px}}
+@media(max-width:960px){
+ .snd-app .snd-app-header{display:grid;grid-template-columns:minmax(0,1fr) 44px 66px;align-items:center;gap:0 6px;padding:8px 10px;background:var(--snd-surface);border-radius:18px}
+ .snd-app .snd-app-header .snd-app-brand{grid-column:1;grid-row:1;margin:0;font-size:18px;gap:8px;min-width:0;overflow:hidden}
+ .snd-app .snd-app-header .snd-app-brand span{overflow:hidden;text-overflow:ellipsis}
+ .snd-app .snd-app-header .snd-compass{width:29px;height:29px}
+ .snd-app .snd-app-header .snd-account-link{grid-column:2;grid-row:1}
+ .snd-app .snd-app-header .snd-app-nav{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:12px;justify-content:stretch}
+ .snd-app .snd-app-header .snd-app-nav>a,.snd-app .snd-app-header .snd-games-menu>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:10px 12px;background:var(--snd-bg);border-radius:10px;white-space:normal}
+ .snd-app .snd-app-header .snd-games-menu[open]{grid-column:1/-1}
+ .snd-app .snd-app-header .snd-games-dropdown{position:static;width:100%;max-width:none;margin-top:8px;background:var(--snd-bg)}
+ .snd-app .snd-app-header .snd-preferences{grid-column:1/-1;grid-row:3;width:100%;padding:0;margin-top:12px;justify-content:space-between;align-items:flex-start}
+ .snd-app .snd-header-ready .snd-mobile-menu{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:8px 6px;background:var(--snd-bg);color:var(--snd-text);border-radius:11px;font-size:13px;font-weight:650}
+ .snd-app .snd-header-ready .snd-header-panel{position:absolute;top:calc(100% + 8px);left:0;right:0;display:block;padding:10px;background:var(--snd-surface);border-radius:18px;max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;box-shadow:0 12px 30px color-mix(in srgb,var(--snd-deep,#102a26) 12%,transparent)}
+ .snd-app .snd-header-ready .snd-header-panel .snd-app-nav{margin-top:0}
+ .snd-app .snd-header-ready[data-menu-open=false] .snd-header-panel{display:none}
+ .snd-app .snd-header-ready .snd-preferences:has(.snd-language-picker[open]){flex-wrap:wrap}
+ .snd-app .snd-header-ready .snd-preference-group:has(.snd-language-picker[open]){width:100%}
+ .snd-app .snd-header-ready .snd-preferences:has(.snd-language-picker[open])>.snd-preference-group:last-child{margin-left:auto}
+ .snd-app .snd-header-ready .snd-language-options{position:static;width:100%;margin-top:8px}
+ .snd-app .snd-app-header .snd-language-options{left:0;right:auto}
+}
+@media(max-width:380px){.snd-app .snd-app-header .snd-app-brand{font-size:16px}.snd-app .snd-app-header .snd-compass{width:27px;height:27px}}
+@media(max-height:500px){.snd-app .snd-app-header{position:relative;top:auto}}
+
+@media(max-width:600px){.snd-app .snd-game .snd-name-pattern{gap:4px}.snd-app .snd-game .snd-name-letter{width:clamp(15px,4.4vw,21px)}}
+
+/* Keep the next action in reach while the player reads feedback. */
+.snd-app .snd-game .snd-footer .snd-map-attribution{margin:0}
+.snd-app .snd-game .snd-practice-entry{margin-top:28px}
+.snd-app .snd-game .snd-header{margin-bottom:16px}
+
+@media(max-width:960px){
+ .snd-app .snd-app-header .snd-games-menu{grid-column:1/-1}
+ .snd-app .snd-header-ready .snd-games-menu{position:relative}
+ .snd-app .snd-header-ready .snd-header-panel:has(.snd-games-menu[open]){overflow:visible}
+ .snd-app .snd-header-ready .snd-games-dropdown{
+  position:absolute;inset:calc(100% + 8px) 0 auto;margin:0;
+  max-height:calc(100vh - 152px);max-height:calc(100dvh - 152px);
+  overflow-y:auto;overscroll-behavior:contain;background:var(--snd-surface)
+ }
+}
+@media(max-width:700px){
+ .snd-app .snd-game:has(.snd-quiz-continue){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}

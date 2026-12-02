@@ -1,0 +1,103 @@
+.di-score-card {
+    --di-score-surface: #f9f5ff;
+    --di-score-text: #281d40;
+    --di-score-muted: #584c65;
+    --di-score-border: #ded3ed;
+    --di-score-accent: #673ab0;
+    --di-score-bar: #b99ece;
+    margin: 1.15rem 0;
+    padding: clamp(.85rem, 3vw, 1.35rem);
+    min-width: 0;
+    border: 1px solid var(--di-score-border);
+    border-radius: .95rem;
+    background: var(--di-score-surface);
+    color: var(--di-score-text);
+    text-align: start;
+}
+.snd-app .di-score-card {
+    --di-score-surface: var(--snd-soft);
+    --di-score-text: var(--snd-text);
+    --di-score-muted: var(--snd-secondary);
+    --di-score-border: var(--snd-border);
+    --di-score-accent: var(--snd-secondary);
+    --di-score-bar: color-mix(in srgb, var(--snd-secondary) 55%, var(--snd-soft));
+}
+.vv-page .di-score-card {
+    --di-score-surface: var(--vv-surface, #fffbf5);
+    --di-score-text: var(--vv-text, #27221f);
+    --di-score-muted: var(--vv-muted, #695d52);
+    --di-score-border: var(--vv-border, #d6c8b0);
+    --di-score-accent: var(--vv-primary, #823a3f);
+    --di-score-bar: color-mix(in srgb, var(--vv-gold, #c89336) 68%, var(--di-score-surface));
+}
+#oko-kustosa .di-score-card {
+    --di-score-surface: var(--option, var(--paper));
+    --di-score-text: var(--ink);
+    --di-score-muted: var(--muted);
+    --di-score-border: var(--line);
+    --di-score-accent: var(--wine);
+    --di-score-bar: color-mix(in srgb, var(--green) 48%, var(--di-score-surface));
+}
+.di-score-card :is(h2,h3,p) { margin: 0; }
+.di-score-card h3 { font-size: 1.1em; color: inherit; }
+.di-score-card p { color: var(--di-score-muted); font-size: .88em; }
+.di-score-figure {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: .4rem;
+    margin: 1rem 0 .65rem;
+}
+.di-score-figure figcaption { grid-column: 1 / -1; margin: 0 0 .85rem; font-size: .8em; font-weight: 700; }
+.di-score-percentage-axis {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-block: -.5em;
+    color: var(--di-score-muted);
+    font-size: .66em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+}
+.di-score-plot {
+    block-size: 5.6rem;
+    border-block: 1px solid var(--di-score-border);
+    background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--di-score-border) calc(25% - 1px) 25%);
+}
+.di-score-bars { display: grid; grid-template-columns: repeat(10, minmax(0,1fr)); margin: 0; padding: 0; height: 100%; list-style: none; }
+.di-score-bars li { min-width: 0; }
+.di-score-bin {
+    display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%;
+    border: 0; background: transparent; padding: 0; cursor: pointer;
+}
+.di-score-bin:focus-visible { outline: 2px solid var(--di-score-accent); outline-offset: -2px; }
+.di-score-bar { width: 76%; border-radius: .25rem .25rem 0 0; background: var(--di-score-bar, #b99ece); }
+.di-score-bin:is(:hover,[aria-pressed="true"]):not(:disabled) .di-score-bar { box-shadow: inset 0 0 0 1px var(--di-score-accent); }
+.di-score-bars .is-mine .di-score-bar { background: var(--di-score-accent); }
+.di-score-axis,.di-score-axis-title { grid-column: 2; color: var(--di-score-muted); font-size: .68em; }
+.di-score-axis {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr)) 0;
+    margin-top: .35rem;
+    font-variant-numeric: tabular-nums;
+}
+.di-score-axis span { justify-self: start; transform: translateX(-50%); }
+.di-score-axis span:first-child { transform: none; }
+.di-score-axis span:last-child { transform: translateX(-100%); }
+.di-score-axis-title { text-align: center; }
+@media (max-width: 380px) {
+    .di-score-axis span:nth-child(even) { visibility: hidden; }
+}
+.di-score-card .di-score-percent { color: var(--di-score-accent); font-weight: 750; }
+#oko-kustosa .di-score-card h3 { margin: 0; }
+#oko-kustosa .di-score-card .di-score-percent { color: var(--di-score-accent); }
+#oko-kustosa .di-score-figure figcaption { display: block; padding: 0; border: 0; color: inherit; }
+.di-score-card .di-score-note { margin-top: .6rem; }
+.di-score-retry { border: 1px solid var(--di-score-border); color: inherit; background: transparent; padding: .38rem .65rem; border-radius: .5rem; margin-top: .45rem; }
+.di-score-demo { max-width: 100%; }
+.di-score-demo p { margin-top: .5rem; }
+.di-score-demo table { border-collapse: collapse; width: 100%; margin: .8rem 0 .65rem; font-size: .9em; }
+.di-score-demo th,.di-score-demo td { border-bottom: 1px solid var(--di-score-border); padding: .35rem .5rem; text-align: start; }
+.di-score-demo :is(th,td):last-child { white-space: nowrap; }
+.di-score-demo a { display: inline-block; margin-top: .7rem; }
