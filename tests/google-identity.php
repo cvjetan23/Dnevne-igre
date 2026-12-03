@@ -7,6 +7,10 @@ $_SERVER['REQUEST_URI']='/';$_SERVER['REQUEST_METHOD']='POST';$_SERVER['SERVER_P
 require $root.'/wp-load.php';
 if(!in_array(wp_get_environment_type(),array('local','development'),true)){exit(1);}
 require_once ABSPATH.'wp-admin/includes/user.php';
+$original_https=$_SERVER['HTTPS']??null;
+$fixture_home=static function(){return 'https://gis.example.invalid';};
+add_filter('pre_option_home',$fixture_home);
+$_SERVER['HTTPS']='on';
 $origin=untrailingslashit(home_url('/'));
 $client='1234567890-localtest.apps.googleusercontent.com';
 $saved=array();foreach(array(SND_Google_Identity::OPTION,SND_Google_Identity::CERTS,SND_Google_Identity::CERT_TIME,'snd_settings','default_role') as $key){$saved[$key]=strpos($key,'snd_gis_')===0?get_transient($key):get_option($key,null);}
@@ -50,6 +54,9 @@ try{
     $s=SND_Settings::all();$s['registration_enabled']=true;update_option('snd_settings',$s);SND_Settings::reset();
     delete_transient(SND_Google_Identity::CERTS);delete_transient(SND_Google_Identity::CERT_TIME);
     wp_set_current_user(0);$_COOKIE['snd_client']=bin2hex(random_bytes(16));
+    unset($_SERVER['HTTPS']);
+    gis_check(gis_api('/challenge',array())->get_status()===503,'Non-HTTPS requests on a public origin are denied');
+    $_SERVER['HTTPS']='on';
     gis_check(gis_api('/challenge',array(),'https://attacker.invalid')->get_status()===403,'Cross-site challenge denied');
     gis_check(gis_api('/challenge',array(),'')->get_status()===403,'Missing Origin denied');
     gis_check(gis_api('/challenge',array(),null,'text/plain')->get_status()===400,'Non-JSON form denied');
@@ -99,7 +106,7 @@ try{
     gis_check($r->get_status()===403,'Closed registration enforced');
     $nonce=gis_start();$r=gis_api('',array('credential'=>gis_jwt(gis_claims($nonce,'existing-subject','gis-existing@example.invalid'),$private)));
     gis_check($r->get_status()===200&&get_current_user_id()===$other,'Existing identity can sign in when registration closed');
-    wp_set_current_user(0);$nonce=gis_start();$cookie=$_COOKIE['snd_google_identity_local'];$key='snd_gis_'.hash_hmac('sha256',$cookie,wp_salt('auth'));
+    wp_set_current_user(0);$nonce=gis_start();$cookie=$_COOKIE['__Host-snd_google_identity'];$key='snd_gis_'.hash_hmac('sha256',$cookie,wp_salt('auth'));
     $lease=SND_Lock::acquire($key.'_lock');$r=gis_api('',array('credential'=>gis_jwt(gis_claims($nonce),$private)));SND_Lock::release($key.'_lock',$lease);
     gis_check($r->get_status()===409,'Concurrent attempt cannot consume a locked challenge');
     $attempt=get_transient($key);$attempt['created']=time()-SND_Google_Identity::CHALLENGE_TTL-1;set_transient($key,$attempt,60);
@@ -134,4 +141,6 @@ try{
         elseif($value===null){delete_option($key);}else{update_option($key,$value);}
     }
     SND_Settings::reset();$_COOKIE=$original_cookies;wp_set_current_user($original_user);
+    remove_filter('pre_option_home',$fixture_home);
+    if($original_https===null){unset($_SERVER['HTTPS']);}else{$_SERVER['HTTPS']=$original_https;}
 }

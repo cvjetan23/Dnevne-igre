@@ -1,6 +1,6 @@
 # Beleške repozitorijuma
 
-## suite-2026.12.02.2 — Srbija na dlanu 4.3.0
+## suite-2026.12.03 — Srbija na dlanu 4.3.0
 
 - Google Identity Services prijava preko same-origin POST-a, bez query callback-a na wp-login.php.
 - Provera Google RS256 potpisa, audience-a, issuer-a, isteka, potvrđene e-pošte i jednokratnog nonce-a vezanog za pregledač.
