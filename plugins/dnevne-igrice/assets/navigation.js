@@ -23,6 +23,13 @@
         setOpen(false);
         header.classList.add('di-header-ready');
         toggle.hidden = false;
+        const stickyHeader = header.closest('.site-header,.oko-top') || header;
+        const updateScrollOffset = () => {
+            const top = parseFloat(getComputedStyle(stickyHeader).top) || 0;
+            document.documentElement.style.setProperty('--di-sticky-offset', Math.ceil(stickyHeader.getBoundingClientRect().height + top + 12) + 'px');
+        };
+        new ResizeObserver(() => { updateScrollOffset(); if (toggle.getAttribute('aria-expanded') === 'true') fitPanel(); }).observe(stickyHeader);
+        updateScrollOffset();
         toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
         header.addEventListener('keydown', event => {
             if (event.key === 'Escape' && mobile.matches && toggle.getAttribute('aria-expanded') === 'true') {
