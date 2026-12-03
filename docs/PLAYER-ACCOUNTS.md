@@ -1,6 +1,6 @@
 # Zajednički nalozi i privatni profili
 
-Dnevne igre 3.0.0 dodaje jedan WordPress nalog za osam naših igara. Prijava je opciona. Ne kreiraju se javni profili niti posebni nalozi po dodatku. Spoljne igre ostaju u katalogu i omiljenima; njihov napredak se ne izmišlja niti preuzima bez integracije autora.
+Dnevne igre 3.1.0 koristi jedan WordPress nalog za osam naših igara. Prijava je opciona. Ne kreiraju se javni profili niti posebni nalozi po dodatku. Spoljne igre ostaju u katalogu i omiljenima; njihov napredak se ne izmišlja niti preuzima bez integracije autora.
 
 ## Korisnički tok
 
@@ -8,7 +8,7 @@ Dnevne igre 3.0.0 dodaje jedan WordPress nalog za osam naših igara. Prijava je 
 - WordPress čuva identitet, lozinku, sesije i korisničke uloge. Novi nalozi su isključivo `subscriber`. Registracija šalje jednokratni WordPress link za postavljanje lozinke; odgovori ne otkrivaju da li nalog postoji.
 - Google Identity Services koristi provereni POST tok, iste Client ID/postavke i sačuvane Google subject veze. Zajednički deo je u portalu i ne zavisi od aktivacije Srbije na dlanu. Samostalna Srbija zadržava prethodni adapter.
 - Posle prijave igra se osvežava na istoj adresi. Gostujuće partije iz ovog pregledača povezuju se pre osvežavanja; postojeći zvanični pokušaj ima prednost. Prazno rezervisano mesto bez stvarno započete partije može prihvatiti potvrđenu gostujuću partiju.
-- Stranica **Moj dan** prikazuje omiljene, status današnjih izazova, statistiku, istoriju sa filterom i paginacijom, nadimak i skrivanje sa rang-lista. Uvek koristi trenutno prijavljenog korisnika; argument `user_id` ne bira profil.
+- Stranica **Moj nalog** prikazuje omiljene, status današnjih izazova, statistiku, istoriju sa filterom i paginacijom po deset partija, nadimak i skrivanje sa rang-lista. Uvek koristi trenutno prijavljenog korisnika; argument `user_id` ne bira profil.
 - Omiljene gosta ostaju lokalne. Prenos na nalog se nudi jednom i zahteva izbor korisnika; kasnije nalog određuje stanje na svim uređajima. Odjava vraća gostujući izbor, a drugi nalog ne nasleđuje prethodni izbor.
 
 ## Podešavanje i postojeća instalacija
@@ -40,3 +40,17 @@ WordPress alati za izvoz i brisanje ličnih podataka uključuju profil, omiljene
 Dodatno su na lokalnoj kopiji provereni popup, tastatura, registracija/mejl/reset, omiljene, dva pregledača, dva naloga, svih osam zaglavlja na 320 px i tamna tema. Google odgovori u browser proverama su simulirani; stvarna Google autorizacija proverava se korisnikovim nalogom.
 
 Za povratak vratiti prethodne pakete zajedno. Nove tabele i profile ne brisati pri deaktivaciji. Povratak izvora ne vraća šemu baze niti već primljene nove partije; rezervnu kopiju baze ne vraćati preko novih stvarnih rezultata bez plana očuvanja podataka.
+
+## Dorada naloga 3.1.0
+
+- Podešavanja nadimka, javnog prikaza i Google veze nalaze se odmah ispod naslova. Istraživanje Srbije i oznaka „Privatni nalog“ uklonjeni su samo iz ovog prikaza; postojeći podaci nisu obrisani.
+- Migracija koristi postojeći označeni ID stranice i menja naslov u „Moj nalog“. Putanja je `/moj-nalog/` kada je slobodna; `/moj-dan/` ostaje kompatibilno preusmerenje. Ako novu putanju koristi tuđa stranica, ostaje postojeća putanja.
+- Firefox uz privatnu stranicu sa `Referrer-Policy: no-referrer` može poslati `Origin: null` za POST u režimu `same-origin`. Google transport zato izričito postavlja `referrerPolicy: 'same-origin'`. Adresa odredišta prethodno mora imati isti origin kao stranica. Zahtev sa `Origin: null`, bez Origin-a ili sa tuđim Origin-om server i dalje odbija. Obe Google skripte koriste istu ispravku.
+- Politika privatnosti iz `accounts/privacy.php` prenosi se jednom u postojeću WordPress privacy stranicu pri administratorskoj migraciji (`di_privacy_version=2026-12-03`). Pre upisa se čuva WP revizija. Posle toga sadržaj se uređuje kroz WordPress; dodatak ga ne prepisuje pri narednim zahtevima. Stariji automatski dodatak teksta o analitici ne duplira kompletan novi sadržaj.
+- Politika obuhvata stvarno uključeni Google Analytics, servisne poruke, interne rezultate i rokove, Google vezu, javne rang-liste, prava i kontakt. Izmena teksta ne menja podešavanja analitike ili uvodi novi mehanizam saglasnosti.
+
+### Browser regresija Google toka
+
+`tests/player-google-browser.cjs` koristi loopback WordPress i privatni fixture JSON (`DI_GOOGLE_BROWSER_CONFIG`). Potrebni su Chromium i Firefox iz Playwright-a. SDK se zamenjuje lokalnim dugmetom, a potpisani JWT proverava stvarni WordPress backend; javni sertifikat probnog ključa mora biti unapred ubačen samo u izolovanu bazu. Probni privatni ključ, lozinke i fixture JSON ne ulaze u Git. Test ne koristi pravi Google nalog.
+
+Proveravaju se prijava sa anonimne stranice naloga, prijava sa stranice prijave, povezivanje postojećeg naloga, ponovna Google prijava na isti ID, tri strane istorije bez ponavljanja, svetla/tamna tema na 320/390/768/1360 px, katalog, razmak hero bloka i očuvanje naknadnih izmena politike. U okviru PHP testova potvrđeni su strogi Origin i izolacija vlasnika istorije.

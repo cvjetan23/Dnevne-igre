@@ -435,3 +435,7 @@ html:not(.di-loading) .hero-copy { animation: settle-in .43s ease-out both; }
     .site-loader { display: none; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* Anchor regions receive programmatic focus without a frame around their contents. */
+#katalog:focus{outline:none}
+.hero{margin-top:24px}
+@media(max-width:640px){.hero{margin-top:18px}}

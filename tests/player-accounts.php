@@ -52,6 +52,15 @@ try{
     player_check(DI_Players::favorites($users[0])===array(),'Favorites stay private to their owner');
     wp_set_current_user($users[0]);$GLOBALS['wp_query']=new WP_Query(array('page_id'=>get_option('di_account_pages')['day']));$GLOBALS['wp_the_query']=$GLOBALS['wp_query'];$_GET['user_id']=$users[1];
     ob_start();DI_Player_Views::content();$html=ob_get_clean();player_check(strpos($html,'Zdravo, Prvi Igrač.')!==false&&strpos($html,'Zdravo, Drugi Igrač.')===false,'Profile ignores another user ID in the URL');unset($_GET['user_id']);
+    player_check(strpos($html,'<h1>Moj nalog')!==false && strpos($html,'Privatni nalog')===false && strpos($html,'Tvoje istraživanje Srbije')===false,'Account uses the new title without removed sections');
+    $dom=new DOMDocument();@$dom->loadHTML('<?xml encoding="UTF-8">'.$html);$xp=new DOMXPath($dom);
+    player_check($xp->query('//header[contains(@class,"di-player-greeting")]/following-sibling::*[1][@id="di-profile-settings"]')->length===1,'Settings immediately follow the account greeting');
+    for($n=1;$n<=12;$n++)$wpdb->insert(DI_Players::table(),array('user_id'=>$users[0],'game_key'=>'vukov-vez','played_on'=>(new DateTimeImmutable($day))->modify('-'.$n.' days')->format('Y-m-d'),'identity_key'=>hash('sha256','history-fixture-'.$users[0].'-'.$n),'progress'=>5,'total'=>5,'points'=>50,'completed_at'=>gmdate('Y-m-d H:i:s')));
+    $_GET['igra']='vukov-vez';$_GET['istorija']=1;ob_start();DI_Player_Views::content();$first_page=ob_get_clean();
+    $dom=new DOMDocument();@$dom->loadHTML($first_page);$xp=new DOMXPath($dom);$first_dates=array();foreach($xp->query('//section[@aria-labelledby="di-history-title"]//tbody/tr/td[1]')as $node)$first_dates[]=$node->textContent;
+    player_check(count($first_dates)===10&&strpos($first_page,'Starije →')!==false,'History shows ten rows and the next-page control');
+    $_GET['istorija']=2;ob_start();DI_Player_Views::content();$second_page=ob_get_clean();$dom=new DOMDocument();@$dom->loadHTML($second_page);$xp=new DOMXPath($dom);$second_dates=array();foreach($xp->query('//section[@aria-labelledby="di-history-title"]//tbody/tr/td[1]')as $node)$second_dates[]=$node->textContent;
+    player_check(count($second_dates)===3&&!array_intersect($first_dates,$second_dates)&&strpos($second_page,'Starije →')===false,'Filtered last history page has no duplicates or unnecessary next control');unset($_GET['igra'],$_GET['istorija']);
     player_check(!is_wp_error(DI_Google_Identity::settings())&&DI_Google_Identity::OPTION===SND_Google_Identity::OPTION,'Google settings remain compatible with existing accounts');
     $rank_table=SND_Ranking::table();$migration_day=(new DateTimeImmutable($day))->modify('-1 day')->format('Y-m-d');$migration_game=bin2hex(random_bytes(16));
     $wpdb->insert($rank_table,array('slot_key'=>hash('sha256',$migration_game),'game_id'=>$migration_game,'user_id'=>$users[1],'kind'=>'district','mode'=>'daily','season'=>SND_Scoring::rules()['season'],'played_on'=>$migration_day,'points'=>55,'territory_points'=>25,'quiz_points'=>30,'penalty'=>0,'hidden'=>0,'policy'=>'{}','completed_at'=>gmdate('Y-m-d H:i:s')));

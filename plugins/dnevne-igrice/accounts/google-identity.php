@@ -314,7 +314,7 @@ final class DI_Google_Identity {
     public static function render($intent = 'login') {
         if (!self::enabled()) { return; }
         if ($intent === 'link' && get_user_meta(get_current_user_id(), self::SUBJECT_META, true)) {
-            echo '<p class="snd-google-linked">Google nalog je povezan.</p>';
+            echo '<h3>Google nalog</h3><p class="snd-google-linked">Google nalog je povezan.</p>';
             return;
         }
         $config = array('clientId' => self::settings()['client_id'], 'intent' => $intent,
@@ -322,7 +322,7 @@ final class DI_Google_Identity {
             'loginUrl' => rest_url('dnevne-igre/v1/google-identity'),
             'restNonce' => is_user_logged_in() ? wp_create_nonce('wp_rest') : '');
         echo '<div class="snd-google-identity" data-snd-google-identity data-di-google data-config="' . esc_attr(wp_json_encode($config)) . '">';
-        if ($intent === 'link') { echo '<h2>Poveži Google nalog</h2><p>Posle povezivanja možeš da se prijaviš i preko Google-a.</p>'; }
+        if ($intent === 'link') { echo '<h3>Poveži Google nalog</h3><p>Posle povezivanja možeš da se prijaviš i preko Google-a.</p>'; }
         echo '<div data-google-button></div><p data-google-status role="status" aria-live="polite">Učitavanje Google prijave…</p>';
         echo '<button type="button" class="snd-google-retry" data-google-retry hidden>Pokušaj ponovo</button></div>';
         self::enqueue();

@@ -60,6 +60,8 @@ try{
     unset($_SERVER['HTTPS']);
     gis_check(gis_api('/challenge',array())->get_status()===503,'Non-HTTPS requests on a public origin are denied');
     $_SERVER['HTTPS']='on';
+    gis_check(gis_api('/challenge',array(), 'null')->get_status()===403,'Opaque browser origins stay rejected after the client referrer fix');
+
     gis_check(gis_api('/challenge',array(),'https://attacker.invalid')->get_status()===403,'Cross-site challenge denied');
     gis_check(gis_api('/challenge',array(),'')->get_status()===403,'Missing Origin denied');
     gis_check(gis_api('/challenge',array(),null,'text/plain')->get_status()===400,'Non-JSON form denied');

@@ -41,7 +41,7 @@
         form.querySelector('[data-di-mode="register"]').hidden=!data.registration;
         document.querySelectorAll('[data-di-account]').forEach(link => {
             link.href = data.authenticated ? config.account : config.login;
-            link.querySelector('span').textContent = data.authenticated ? 'Moj dan' : 'Prijavi se';
+            link.querySelector('span').textContent = data.authenticated ? 'Moj nalog' : 'Prijavi se';
         });
         if (data.authenticated) {
             const owner = stored('di-favorite-owner');

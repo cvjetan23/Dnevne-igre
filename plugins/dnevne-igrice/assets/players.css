@@ -32,3 +32,16 @@
 .di-account-settings-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:35px;align-items:start;margin-top:24px}.di-account-settings-grid>form:only-child{grid-column:1/-1}.di-google-settings{min-width:0;padding-left:30px;border-left:1px solid var(--di-line)}.di-google-settings .snd-google-identity{border:0;margin:0;padding:0}.di-google-settings [data-google-button]{justify-content:start}.di-google-settings h2{margin-top:0}.di-google-settings .snd-google-linked{font-size:14px;color:var(--di-muted)}
 @media(max-width:720px){.di-account-settings-grid{grid-template-columns:1fr;gap:25px}.di-google-settings{border-left:0;border-top:1px solid var(--di-line);padding:24px 0 0}.di-player-settings form{max-width:none}}
 @media(max-width:520px){.di-ranking-panel .di-player-table :is(th,td):first-child{width:52px;min-width:52px;padding-inline:9px;white-space:nowrap;overflow-wrap:normal}.di-ranking-panel .di-player-table :is(th,td):nth-child(3){text-align:right}}
+/* Account settings sit directly below the greeting, with balanced independent panels. */
+.di-player-settings{background:var(--di-panel);padding:24px;border-radius:20px}
+.di-account-settings-grid{gap:20px;margin-top:20px;align-items:stretch}
+.di-account-settings-grid>form,.di-google-settings{box-sizing:border-box;min-width:0;max-width:none;padding:22px;background:var(--di-bg);border:1px solid var(--di-line);border-radius:14px}
+.di-account-settings-grid h3,.di-player-settings .snd-google-identity h3{font-size:18px;line-height:1.3;margin:0 0 12px}
+.di-player-settings form>label:first-of-type{margin-top:0}
+.di-player-settings [data-di-profile-status]:empty{display:none}
+.di-player-settings .snd-google-identity{margin:0;padding:0;border:0}
+.di-google-settings .snd-google-identity p{margin:10px 0 16px}
+.di-player-pagination{align-items:center;flex-wrap:wrap;color:var(--di-muted)}
+.di-player-pagination a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:720px){.di-player-settings{padding:18px}.di-account-settings-grid{gap:14px}.di-account-settings-grid>form,.di-google-settings{padding:18px}.di-player-settings form>.di-primary{width:100%}.di-player-pagination{gap:12px}}
+.di-player-settings+.di-player-stats{margin-top:24px}
