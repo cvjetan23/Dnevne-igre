@@ -1,5 +1,11 @@
 # Beleške repozitorijuma
 
+## suite-2026.12.03.2 — mobilni meni preko sadržaja
+
+- Portal 3.0.3: zajednički mobilni meni svih naših igara otvara se apsolutno preko sadržaja, bez promene visine zaglavlja ili pomeranja stranice.
+- Puna pozadina u bojama igre, ograničena visina i skrol unutar menija; zadržani Escape, fokus i postojeće kontrole.
+- Browser regresije proveravaju nepomeranje sadržaja, slojeve i uske/niske ekrane.
+
 ## suite-2026.12.03.1 — zajednički nalozi
 
 - Jedan WordPress popup za prijavu/registraciju/reset i privatni Moj dan za osam naših igara.

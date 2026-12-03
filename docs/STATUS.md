@@ -6,7 +6,7 @@ Pregled dopunjen 3. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 
 | Dodatak | Verzija | Uključeni izvor |
 |---|---|---|
-| dnevne-igrice | 3.0.2 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
+| dnevne-igrice | 3.0.3 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
 | srbija-na-dlanu | 4.4.1 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
 | vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
@@ -39,6 +39,8 @@ Pripremljen je zajednički popup, privatni Moj dan, omiljene na nalogu, trajni r
 
 ## Zajednički prikaz i navigacija
 
-Profil i rang-lista prate automatsku i ručno izabranu temu. Zajednički meni grupiše nalog i temu na razmaku od 12 px; kontrole su visoke 44 px, sa poluprečnikom od 12 px. Na ekranima do 1100 px otvara se kroz dugme Meni. Isti obrazac važi za portal, Krunu, Oko kustosa, Vukov vez i pet geografskih igara. Bez JavaScript-a navigacija ostaje vidljiva. WordPress administrativna traka prikazuje se u adminu, a uklonjena je sa javnog dela portala/igara i za administratore. Mobilne forme i podnožje su usklađeni. Browser scenariji: `tests/player-design.cjs` i `tests/player-navigation.cjs`; zahtevi za lokalnu privatnu test konfiguraciju su u DEVELOPMENT.md.
+Profil i rang-lista prate automatsku i ručno izabranu temu. Zajednički meni grupiše nalog i temu na razmaku od 12 px; kontrole su visoke 44 px, sa poluprečnikom od 12 px. Na ekranima do 1100 px otvara se kroz dugme Meni, apsolutno preko sadržaja, sa punom pozadinom i skrolom unutar menija. Otvaranje ne menja visinu zaglavlja ili položaj glavnog sadržaja. Isti obrazac važi za portal, Krunu, Oko kustosa, Vukov vez i pet geografskih igara. Bez JavaScript-a navigacija ostaje vidljiva. WordPress administrativna traka prikazuje se u adminu, a uklonjena je sa javnog dela portala/igara i za administratore. Mobilne forme i podnožje su usklađeni. Browser scenariji: `tests/player-design.cjs` i `tests/player-navigation.cjs`; zahtevi za lokalnu privatnu test konfiguraciju su u DEVELOPMENT.md.
 
 Završna provera 3. decembra: prošlo je 479 stvarnih Chromium provera menija, 36 provera tema/kontrasta i ceo skup WordPress/PHP/JS regresija. Dodatno su provereni promena pisma Krune i mobilni meni prijavljenog naloga. Navigacija je postavljena na živi WordPress; potvrđeni su svih osam ekrana igara, sinhronizacija postojećeg naloga, privatni profil i poklapanje preuzetih stilova/skripti sa pregledanim izvorom. Privremeni instalacioni dodatak je uklonjen. Vizuelne provere urađene su na izolovanom lokalnom WordPressu; Chromium ovog okruženja nije prihvatio HTTPS lanac sertifikata produkcije, pa je produkcija proverena zasebnim HTTPS klijentom sa uključenom proverom TLS-a.
+
+Portal 3.0.3: mobilni meni je promenjen u apsolutni sloj preko sadržaja. Prošlo je 560 Chromium provera zajedničke navigacije, uključujući položaj sadržaja i slojeve na sve četiri širine, plus 19 provera na visini od 360 px (skrol menija i izbor teme). PHP/JS sintaksa i postojeće četiri frontend regresije su prošle. Promena je postavljena uz privatnu rezervnu kopiju tri fajla; postojeći nalog, privatni profil i svih osam igara prošli su HTTPS proveru. Granica vizuelne produkcione provere iz prethodnog pasusa i dalje važi.
