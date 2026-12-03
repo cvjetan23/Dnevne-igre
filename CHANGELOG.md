@@ -6,7 +6,8 @@
 - Omiljene na nalogu, današnji napredak, trajna istorija i posebne dnevne/mesečne/sezonske rang-liste.
 - Prenos potvrđenih gostujućih partija, odvojeni nalozi i uređaji, očuvanje postojećih Google veza i bodovanja Srbije.
 - Oko kustosa dobija serverski tok sa nepromenljivim dnevnim pitanjima i zaključavanjem odgovora.
-- Portal 3.0.0, Srbija 4.4.0, Kruna 1.4.0, Vukov vez 1.3.0 i Oko kustosa 1.3.0. Podešavanje: [zajednički nalozi](docs/PLAYER-ACCOUNTS.md).
+- Ispravljena automatska tamna tema; profil i rang-lista imaju ujednačene panele, ikone, mobilni raspored i browser provere kontrasta.
+- Portal 3.0.1, Srbija 4.4.0, Kruna 1.4.0, Vukov vez 1.3.0 i Oko kustosa 1.3.0. Podešavanje: [zajednički nalozi](docs/PLAYER-ACCOUNTS.md).
 
 ## suite-2026.12.03 — Srbija na dlanu 4.3.0
 

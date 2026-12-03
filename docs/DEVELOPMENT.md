@@ -39,3 +39,7 @@ python3 tools/build.py --include-migration
 Srbija na dlanu koristi originalne, kontrolnim sumama proverene fotografske pakete u `tools/srbija-na-dlanu/explore-photo-bundles/`. Graditelj ih offline raspakuje u ignorisani `assets/photos/v4/`; izvor i licence ostaju uz podatke. Uvoznici iz istog direktorijuma mogu zahtevati mrežu kada se izričito pokrenu. Ne pokretati ih kao rutinski deo izmene UI-ja.
 
 Lokalne third-party biblioteke zadržavaju svoja obaveštenja o licenci. Ne kopirati čitav produkcioni `wp-content`, `uploads`, dodatke za prijavu ili servisne skripte u ovaj repozitorijum.
+
+## Vizuelna regresija profila
+
+`tests/player-design.cjs` proverava automatsku svetlu/tamnu temu, ručni izbor suprotan sistemu, stvarni kontrast teksta i prikaz profila/rang-liste na 320/390 px. Zahteva lokalni WordPress, Playwright i Chromium. Privatni `DI_BROWSER_CONFIG` JSON sadrži `routes` (`login`, `account`, `ranking`) i `users.one` (`login`, `password`) za isključivo test nalog. Ne stavljati ga u Git. Pokretanje: `DI_BROWSER_CONFIG=/tmp/private-fixture.json PLAYWRIGHT_MODULE=/path/to/playwright-core node tests/player-design.cjs`. Test odbija adrese van localhost/127.0.0.1. Google dugme je simulirano.
