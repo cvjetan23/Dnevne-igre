@@ -84,7 +84,7 @@
                 });
                 button.replaceChildren();
                 api.renderButton(button, {type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
-                    shape: 'pill', locale: 'sr', width: Math.floor(Math.max(200, Math.min(360, widget.clientWidth)))});
+                    shape: 'pill', locale: 'sr', width: Math.floor(Math.max(200, Math.min(360, button.clientWidth || button.parentElement.clientWidth || widget.clientWidth)))});
                 status.textContent = '';
             } catch (error) { fail(error); }
         }

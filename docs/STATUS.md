@@ -6,7 +6,7 @@ Pregled dopunjen 3. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 
 | Dodatak | Verzija | Uključeni izvor |
 |---|---|---|
-| dnevne-igrice | 3.1.0 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
+| dnevne-igrice | 3.1.1 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
 | srbija-na-dlanu | 4.4.2 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
 | vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
