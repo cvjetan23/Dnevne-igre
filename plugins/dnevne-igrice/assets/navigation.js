@@ -6,7 +6,13 @@
         const toggle = header.querySelector('[data-di-menu-toggle]');
         const panel = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
         if (!toggle || !panel) return;
+        function fitPanel() {
+            const viewport = window.visualViewport;
+            const bottom = (viewport?.height ?? innerHeight) + (viewport?.offsetTop ?? 0);
+            panel.style.setProperty('--di-menu-max-height', Math.max(44, Math.floor(bottom - header.getBoundingClientRect().bottom - 20)) + 'px');
+        }
         function setOpen(open, focus = false) {
+            if (open && mobile.matches) fitPanel();
             header.dataset.diMenuOpen = String(open);
             toggle.setAttribute('aria-expanded', String(open));
             toggle.setAttribute('aria-label', open ? 'Zatvori meni' : 'Otvori meni');
@@ -32,6 +38,10 @@
             if (!header.contains(document.activeElement)) setOpen(false);
         }, 0));
         mobile.addEventListener('change', () => setOpen(false));
+        const fitOpenPanel = () => { if (mobile.matches && toggle.getAttribute('aria-expanded') === 'true') fitPanel(); };
+        window.addEventListener('resize', fitOpenPanel);
+        window.visualViewport?.addEventListener('resize', fitOpenPanel);
+        window.addEventListener('scroll', fitOpenPanel, {passive:true});
         panel.querySelectorAll('.di-theme-picker').forEach(picker => {
             picker.addEventListener('keydown', event => {
                 if (event.key === 'Escape' && picker.open) {
