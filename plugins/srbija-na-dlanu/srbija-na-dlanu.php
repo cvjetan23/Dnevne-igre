@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Srbija na dlanu
  * Description: Dnevna geografska igra i vežbanje za okruge, opštine, naselja, reke i planine. Shortcode: [srbija_na_dlanu]
- * Version: 4.2.26
+ * Version: 4.3.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Srbija na dlanu
@@ -11,7 +11,7 @@
  */
 
 defined('ABSPATH') || exit;
-define('SND_VERSION', '4.2.26');
+define('SND_VERSION', '4.3.0');
 define('SND_DIR', plugin_dir_path(__FILE__));
 define('SND_URL', plugin_dir_url(__FILE__));
 
@@ -33,6 +33,8 @@ require_once SND_DIR . 'includes/class-hints.php';
 require_once SND_DIR . 'includes/class-game.php';
 require_once SND_DIR . 'includes/class-progress.php';
 require_once SND_DIR . 'includes/class-accounts.php';
+require_once SND_DIR . 'includes/class-google-identity.php';
+if (is_admin()) { require_once SND_DIR . 'includes/class-google-identity-admin.php'; }
 require_once SND_DIR . 'includes/class-site.php';
 require_once SND_DIR . 'includes/class-seo.php';
 require_once SND_DIR . 'includes/class-atlas.php';

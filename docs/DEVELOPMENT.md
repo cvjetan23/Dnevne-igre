@@ -30,7 +30,7 @@ WP_ROOT=/putanja/do/test-wordpressa php tests/integration.php
 python3 tools/build.py --include-migration
 ```
 
-`PHP_BIN` može da izabere drugi PHP izvršni fajl. Testovi koriste lokalnu bazu, kreiraju probne partije i korisnike i nisu namenjeni živom sajtu. Zajednička integracija odbija instalaciju čiji tip nije `local`/`development`.
+`PHP_BIN` može da izabere drugi PHP izvršni fajl. Testovi koriste lokalnu bazu, kreiraju probne partije i korisnike i nisu namenjeni živom sajtu. Zajednička integracija odbija instalaciju čiji tip nije `local`/`development`. Google Identity testovi u `tests/google-identity.php` generišu sopstvene RSA ključeve i simuliraju samo odgovor zvaničnog cert endpointa; nema pravih Google kredencijala niti test prečice u produkcionoj proveri.
 
 `tests/srbija-na-dlanu/` sadrži i ranije Chromium scenarije za pojedinačne verzije. Oni su sačuvani kao regresiona građa; aktuelni spisak automatski pokretanih provera je u `tools/check.py` i GitHub workflow-u. Potpun pregled u browseru po [obrascu](NEW-GAME.md) radi se pre puštanja igre; sintaksna provera ne potvrđuje svaki ekran.
 

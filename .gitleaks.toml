@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public upstream Key.php SHA-256 in the JWT provenance manifest; not an access key"
+condition = "AND"
+paths = ['''srbija-na-dlanu/includes/lib/google-jwt/UPSTREAM\.json$''']
+regexTarget = "secret"
+regexes = ['''^458bc77981ae49a8fd15dee7781d5b69e88e701536901488a90241134d522e07$''']

@@ -1,13 +1,13 @@
 # Stanje izvora i granice provere
 
-Pregled pripremljen 2. decembra 2026. za prelazak na zajednički repozitorijum. Ovo je paket izvornog koda; sređivanje Git-a ne menja živi WordPress niti prenosi korisnike.
+Pregled dopunjen 3. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne prenosi produkcione korisnike ili konfiguraciju. Google Identity Services 4.3.0 je zasebno postavljen na živi WordPress 3. decembra, uz proveru i rezervnu kopiju postojećih izmenjenih fajlova.
 
 ## Poreklo
 
 | Dodatak | Verzija | Uključeni izvor |
 |---|---|---|
 | dnevne-igrice | 2.1.7 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
-| srbija-na-dlanu | 4.2.26 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
+| srbija-na-dlanu | 4.3.0 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
 | vukov-vez | 1.2.4 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.2.6 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.3.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
@@ -26,7 +26,7 @@ Provere su namenjene izolovanom WordPressu. Aktuelni CI rezultat vidi se uz konk
 
 ## Otvoreno
 
-- **Google prijava:** kod adaptera/dugmeta postoji, ali stvarni OAuth povratak preko `wp-login.php?loginSocial=google` je vraćao 404. Potrebna je dalja provera posle odblokiranja pristupa hostingu. Ne označavati integraciju završenom samo zato što početni redirect radi. Nextend i OAuth podešavanja su spoljne zavisnosti.
+- **Google prijava:** raniji Nextend callback sa `iss=https://accounts.google.com` vraćao je 404 na živom okruženju. Verzija 4.3.0 uvodi zaseban Google Identity Services tok kroz POST, sa potpisanim ID tokenom i nonce-om vezanim za pregledač. Provere su prošle: 62 bezbednosne/nalog provere u izolovanoj instalaciji i 13 provera u pregledaču, uključujući prenos gostujućeg rezultata. Google odgovori su simulirani; to nije stvarna Google autorizacija. Modul je uključen na živom sajtu 3. decembra. Potvrđeni su prikaz novog dugmeta i fajlova, uspešan POST challenge sa Secure/HttpOnly kolačićem, odbijanje pogrešnog Origin-a i lažnog RS256 potpisa bez izdavanja prijavne sesije. Privremeni instalacioni dodatak je uklonjen. Stvarnu Google autorizaciju još mora potvrditi korisnik izborom svog Google naloga.
 - **Živi sajt i baza:** administrativni pristup hostingu je ograničen. Nije potvrđeno potpuno poklapanje svih produkcionih fajlova sa lokalnim izvorima. Pitanja promenjena direktno u WP editoru, nalozi i konfiguracija nisu izvezeni u Git.
 - **Ujednačen editor pitanja:** Kruna i Vukov vez imaju uredničke celine. Oko kustosa i geografski fond još se delom uređuju kroz izvor/podatke. Ne predstavljati zajednički editor svih igara kao gotov.
 - **Verzije okruženja:** CI ne testira svaku kombinaciju minimalnog WordPress/PHP-a, teme, optimizatora i dodatka za prijavu. Produkciona provera, isporuka mejlova i stvarni OAuth tok zahtevaju dostupno okruženje i naloge.
