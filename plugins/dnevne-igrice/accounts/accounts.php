@@ -2,10 +2,10 @@
 defined('ABSPATH') || exit;
 
 final class DI_Accounts {
-    const VERSION = 1;
+    const VERSION = 2;
     public static function url($view = 'day') {
         $ids = (array) get_option('di_account_pages', array());
-        $slugs = array('day'=>'moj-dan','login'=>'prijava','ranking'=>'rang-lista');
+        $slugs = array('day'=>'moj-nalog','login'=>'prijava','ranking'=>'rang-lista');
         return isset($ids[$view]) && get_post_status($ids[$view]) === 'publish' ? get_permalink($ids[$view]) : home_url('/'.$slugs[$view].'/');
     }
     public static function view() {
@@ -23,10 +23,18 @@ final class DI_Accounts {
     public static function install() {
         if (dnevne_igrice_is_legacy_site()) return;
         DI_Players::install();
+        self::update_privacy_policy();
         if(class_exists('SND_Ranking')&&SND_Ranking::ready()&&!get_option('di_snd_history_migration_started')){update_option('di_snd_history_migration_started',true,false);wp_schedule_single_event(time()+10,'di_player_history_migrate');}
         if ((int)get_option('di_account_pages_version') === self::VERSION) return;
         $ids=(array)get_option('di_account_pages', array());
-        foreach (array('day'=>array('moj-dan','Moj dan'),'login'=>array('prijava','Prijava'),'ranking'=>array('rang-lista','Rang-lista')) as $view=>$page) {
+        foreach (array('day'=>array('moj-nalog','Moj nalog'),'login'=>array('prijava','Prijava'),'ranking'=>array('rang-lista','Rang-lista')) as $view=>$page) {
+            $owned=isset($ids[$view]) ? get_post($ids[$view]) : null;
+            if ($owned && get_post_meta($owned->ID,'_di_account_page',true)===$view) {
+                $collision=get_page_by_path($page[0],OBJECT,'page');
+                $change=array('ID'=>$owned->ID,'post_title'=>$page[1]);
+                if (!$collision || $collision->ID===$owned->ID) $change['post_name']=$page[0];
+                wp_update_post($change);continue;
+            }
             $existing=get_page_by_path($page[0],OBJECT,'page');
             if ($existing && !get_post_meta($existing->ID,'_di_account_page',true)) { $page[0]='dnevne-igre-'.$page[0];$existing=get_page_by_path($page[0],OBJECT,'page');if($existing&&!get_post_meta($existing->ID,'_di_account_page',true))$existing=null; }
             $id=$existing ? $existing->ID : wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_name'=>$page[0],'post_title'=>$page[1],'meta_input'=>array('_di_account_page'=>$view)),true);
@@ -35,8 +43,26 @@ final class DI_Accounts {
         update_option('di_account_pages',$ids,false);
         if (count($ids)===3) update_option('di_account_pages_version',self::VERSION,false);
     }
+    public static function update_privacy_policy() {
+        if (!current_user_can('manage_options') || get_option('di_privacy_version')==='2026-12-03') return;
+        $id=(int)get_option('wp_page_for_privacy_policy');
+        $page=$id?get_post($id):null;
+        if (!$page || $page->post_type!=='page') return;
+        ob_start();require __DIR__.'/privacy.php';$content=ob_get_clean();
+        // Keep the previous text in WordPress revisions; later admin edits remain editable.
+        wp_save_post_revision($id);
+        $result=wp_update_post(array('ID'=>$id,'post_content'=>$content),true);
+        if (!is_wp_error($result)) update_option('di_privacy_version','2026-12-03',false);
+    }
     public static function prepare() {
         if (!self::surface()) return;
+        $old_account_path=untrailingslashit(wp_parse_url(home_url('/moj-dan/'),PHP_URL_PATH));
+        if (untrailingslashit(wp_parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH))===$old_account_path
+            && untrailingslashit(wp_parse_url(self::url(),PHP_URL_PATH))!==$old_account_path) {
+            $target=self::url();
+            foreach(array('igra','istorija') as $name)if(isset($_GET[$name])&&is_string($_GET[$name]))$target=add_query_arg($name,sanitize_text_field(wp_unslash($_GET[$name])),$target);
+            wp_safe_redirect($target,301);exit;
+        }
         if (is_user_logged_in() || self::view()) { if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE',true); nocache_headers(); }
         if (in_array(self::view(),array('day','login'),true)) { header('X-Robots-Tag: noindex, nofollow',true); header('Referrer-Policy: no-referrer'); }
         if (self::view()==='login' && isset($_GET['key'],$_GET['login']) && is_string($_GET['key']) && is_string($_GET['login'])) {
@@ -66,7 +92,7 @@ final class DI_Accounts {
         if (!self::surface()) return;
         $slug='';foreach(DI_Players::games() as $key=>$game){if((int)$game['page_id']===get_queried_object_id()){$slug=$key;break;}}
         if($slug)echo '<a class="di-game-ranking-link" href="'.esc_url(add_query_arg('igra',$slug,self::url('ranking'))).'" aria-label="Rang-lista ove igre" title="Rang-lista ove igre"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 14v6m-5 1h10"/></svg></a>';
-        echo '<nav class="di-player-nav" aria-label="Nalog igrača"><a href="'.esc_url(self::url()).'" data-di-account><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span>'.(is_user_logged_in()?'Moj dan':'Prijavi se').'</span></a></nav>';
+        echo '<nav class="di-player-nav" aria-label="Nalog igrača"><a href="'.esc_url(self::url()).'" data-di-account><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span>'.(is_user_logged_in()?'Moj nalog':'Prijavi se').'</span></a></nav>';
     }
     public static function form() {
         echo '<form data-di-auth-form><div class="di-auth-tabs" role="group" aria-label="Pristup nalogu"><button type="button" data-di-mode="login" aria-pressed="true">Prijava</button><button type="button" data-di-mode="register" aria-pressed="false">Napravi nalog</button></div><p data-di-auth-copy>Jedan nalog za sve naše dnevne igre.</p><label for="di-login">Korisničko ime ili imejl</label><input id="di-login" name="login" autocomplete="username" maxlength="254" required><div data-di-register hidden><label for="di-email">Imejl adresa</label><input id="di-email" name="email" type="email" autocomplete="email" maxlength="254" disabled></div><div data-di-password><label for="di-password">Lozinka</label><input id="di-password" name="password" type="password" autocomplete="current-password" maxlength="512" required><label class="di-check"><input name="remember" type="checkbox" value="1"> Zapamti me</label></div><button class="di-primary" type="submit" data-di-submit>Prijavi se</button><button type="button" class="di-text" data-di-mode="lost">Zaboravljena lozinka?</button><p role="status" aria-live="polite" data-di-auth-status></p></form>';
@@ -182,5 +208,3 @@ add_action('wp_logout',array('DI_Accounts','clear_guest_cookies'));
 
 add_filter('show_admin_bar',static function($show){return DI_Accounts::surface()?false:$show;});
 add_filter('wp_robots',static function($robots){if(in_array(DI_Accounts::view(),array('login','day'),true)){$robots['noindex']=true;$robots['nofollow']=true;unset($robots['index']);}return $robots;});
-
-add_filter('the_content',static function($content){if(is_privacy_policy()&&in_the_loop()&&is_main_query())$content.='<h2>Nalog za Dnevne igre</h2><p>Jedan WordPress nalog povezuje naše igre. Profil, omiljene igre i istoriju vidi samo vlasnik naloga. Javno se prikazuju nadimak i bodovi na rang-listi, ako prikaz nije sakriven u podešavanjima. Završene dnevne rezultate čuvamo dok postoji nalog ili do zahteva za brisanje. Podaci potvrđenih gostujućih partija iz ovog pregledača mogu se povezati posle prijave; nepotvrđeni skor iz pregledača ne ulazi u rang-listu. Omiljene možeš preneti sa pregledača na nalog. Lične podatke možeš zatražiti kroz WordPress izvoz ili brisanje.</p>';return $content;});

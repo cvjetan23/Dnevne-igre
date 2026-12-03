@@ -43,4 +43,4 @@ Ako ažuriranje zakaže, vrati prethodni poznati ZIP i proceni da li migracija z
 
 ## Zajednički nalozi
 
-Od portala 3.0.0 koristi se jedan popup i privatni Moj dan za naše igre. Ažurirati svih pet javnih dodataka zajedno i otvoriti admin za migracije. Podešavanja: **Dnevne igre → Nalozi**. Postojeći korisnici i Google veze ostaju isti. [Tokovi, podaci i povratak](PLAYER-ACCOUNTS.md).
+Od portala 3.0.0 koristi se jedan popup i privatni Moj nalog za naše igre. Ažurirati svih pet javnih dodataka zajedno i otvoriti admin za migracije. Podešavanja: **Dnevne igre → Nalozi**. Postojeći korisnici i Google veze ostaju isti. [Tokovi, podaci i povratak](PLAYER-ACCOUNTS.md).

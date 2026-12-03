@@ -13,7 +13,7 @@ function dnevne_igrice_seo_defaults() {
     if (is_privacy_policy()) {
         return array(
             'title' => 'Politika privatnosti | Dnevne igre',
-            'description' => 'Saznaj gde se čuvaju omiljene igre i izbor teme, kako se koriste podaci iz kontakt forme i kako da postaviš pitanje o privatnosti.',
+            'description' => 'Podaci naloga, Google prijava, rang-liste, omiljene igre, kolačići, analitika i tvoja prava na sajtu Dnevne igre.',
             'image' => 'share-privatnost.jpg',
         );
     }

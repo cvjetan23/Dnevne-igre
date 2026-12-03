@@ -196,7 +196,7 @@ add_action('dnevne_igrice_rounds_cleanup', array('DI_Game_Stats','cleanup'));
 add_filter('rest_request_after_callbacks', array('DI_Game_Stats','record_oko'), 10, 3);
 
 add_filter('the_content', static function ($content) {
-    if (is_privacy_policy() && in_the_loop() && is_main_query() && isset(DI_Game_Hub::games()['oko-kustosa'])) {
+    if (strpos($content,'di-privacy-version:')===false && is_privacy_policy() && in_the_loop() && is_main_query() && isset(DI_Game_Hub::games()['oko-kustosa'])) {
         $content .= '<h2>Analitika igre Oko kustosa</h2><p>Nasumična oznaka pregledača omogućava nastavak partije do 31 dan. Server čuva odgovore partije do 30 dana, a datum, status i skor za zbirnu analitiku do 90 dana. Rezultati povezani sa nalogom čuvaju se u privatnoj istoriji dok ne zatražiš brisanje. Poređenje rezultata prikazuje zbirne podatke bez imena igrača.</p>';
     }
     return $content;

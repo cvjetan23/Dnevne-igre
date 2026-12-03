@@ -34,8 +34,10 @@
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 20000);
             try {
+                // Firefox otherwise sends an opaque Origin from no-referrer account pages.
+                // Only this already-validated same-origin request may send its referrer.
                 const response = await fetch(url, {
-                    method: 'POST', credentials: 'same-origin', mode: 'same-origin', cache: 'no-store',
+                    method: 'POST', credentials: 'same-origin', mode: 'same-origin', cache: 'no-store', referrerPolicy: 'same-origin',
                     headers: {'Content-Type': 'application/json', 'Accept': 'application/json', ...(config.restNonce ? {'X-WP-Nonce': config.restNonce} : {})},
                     body: JSON.stringify(payload), signal: controller.signal,
                 });

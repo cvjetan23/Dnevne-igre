@@ -6,8 +6,8 @@ Pregled dopunjen 3. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 
 | Dodatak | Verzija | Uključeni izvor |
 |---|---|---|
-| dnevne-igrice | 3.0.5 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
-| srbija-na-dlanu | 4.4.1 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
+| dnevne-igrice | 3.1.0 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
+| srbija-na-dlanu | 4.4.2 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
 | vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
@@ -53,3 +53,7 @@ Zaglavlje 3.0.4: prošlo je 266 lokalnih browser provera skrolovanja, preklapanj
 
 
 Naknadna dorada po zahtevu korisnika: portal 3.0.5 blago smanjuje visinu zaglavlja posle početka skrolovanja (64–80 px, prema šablonu), vraća punu visinu na vrhu i zadržava kontrole visine 44 px. Prošlo je 390 provera za 12 ekrana i četiri širine, kao i zasebna provera animiranog smanjivanja/povratka u svih pet vizuelnih stilova. Produkcioni fajlovi su postavljeni uz rezervnu kopiju i proveru postojećeg naloga/osam igara.
+
+## Moj nalog i Google transport (3.1.0 / 4.4.2)
+
+Lokalno je reprodukovan Firefox odgovor 403 `snd_google_origin` sa privatne stranice: bez eksplicitne politike referrera Google POST se odbija, a sa `referrerPolicy: same-origin` dobija 200. Chromium nije pokazivao taj problem. Prošle su 64 browser provere u Firefoxu i Chromiumu, koristeći pravi lokalni WordPress, lažni Google SDK i lokalno potpisane RSA potvrde. Prošlo je 46 provera zajedničkih naloga i po 63 bezbednosne provere oba Google adaptera; kompletna WordPress regresija završena je na izolovanoj kopiji baze bez prethodnih probnih rang-lista. Nova politika prenosi se u WP stranicu sa revizijom i dopušta kasnije uređivanje u adminu. Stvarni izbor Google naloga i ekran Google saglasnosti nisu automatizovani.

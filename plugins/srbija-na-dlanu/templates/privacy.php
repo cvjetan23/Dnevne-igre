@@ -5,6 +5,9 @@ $retention = (int) SND_Settings::get('retention_days');
 ?>
 <article class="snd-privacy" aria-labelledby="snd-privacy-title">
     <h1 id="snd-privacy-title">Politika privatnosti</h1>
+    <?php if (class_exists('DI_Accounts') && !dnevne_igrice_is_legacy_site() && get_privacy_policy_url()) : ?>
+        <p>Za ovu igru i zajednički nalog važi <a href="<?php echo esc_url(get_privacy_policy_url()); ?>">Politika privatnosti sajta Dnevne igre</a>, koja obuhvata Google prijavu, rang-liste, istoriju i omiljene igre.</p>
+    <?php endif; ?>
     <p>Ova politika opisuje kako Đorđe Cvjetan obrađuje podatke pri korišćenju igre Srbija na dlanu na sajtu dnevneigre.rs.</p>
 
     <h2>Partije i rezultati</h2>
