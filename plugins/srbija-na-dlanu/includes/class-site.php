@@ -109,7 +109,9 @@ final class SND_Site {
                 foreach(SND_Kinds::available() as $kind=>$label){echo '<a data-menu-game="'.esc_attr($kind).'" href="'.esc_url(self::url($kind)).'"'.($view===$kind?' aria-current="page"':'').'><span>'.esc_html($label).'</span><small>'.esc_html(self::game_description($kind)).'</small></a>';}
                 echo '</div></details>';continue;
             }
-            echo '<a href="'.esc_url(self::url($key)).'" '.($key===$view?'aria-current="page"':'').'>'.esc_html($name).'</a>';
+            $destination=self::url($key);
+            if($key==='ranking' && class_exists('DI_Accounts') && !dnevne_igrice_is_legacy_site()){$geographic=DI_Game_Hub::geographic_games();$rank_kind=isset($geographic[$view])?$view:'district';$destination=add_query_arg('igra',$geographic[$rank_kind][0],DI_Accounts::url('ranking'));}
+            echo '<a href="'.esc_url($destination).'" '.($key===$view?'aria-current="page"':'').'>'.esc_html($name).'</a>';
         }
         echo '</nav>';self::preferences();echo '</div>';
         $account = is_user_logged_in() ? 'account' : 'login';

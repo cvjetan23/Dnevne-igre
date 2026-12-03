@@ -61,6 +61,7 @@ try{
     player_check(DI_Players::native('vukov-vez',$guest,$day)===null&&DI_Players::native('oko-kustosa',$actor,$day)===null,'Erased source rounds cannot restore private data');
     player_check((int)DI_Players::row($users[1],'vukov-vez',$day)['points']===70,'Erasing one account keeps the other account intact');
     update_option(DI_Google_Identity::OPTION,array('enabled'=>true,'client_id'=>'1234567890-localtest.apps.googleusercontent.com'));ob_start();DI_Google_Identity::render();$google_html=ob_get_clean();$dom=new DOMDocument();@$dom->loadHTML($google_html);$xpath=new DOMXPath($dom);$node=$xpath->query('//*[@data-config]')->item(0);$google_config=$node?json_decode($node->getAttribute('data-config'),true):array();player_check(strpos(urldecode($google_config['loginUrl']??''),'dnevne-igre/v1/google-identity')!==false,'Shared Google widget uses the independent portal endpoint');
+    $GLOBALS['wp_query']=new WP_Query(array('page_id'=>get_option('snd_pages')['river']));$GLOBALS['wp_the_query']=$GLOBALS['wp_query'];ob_start();SND_Site::header();$river_header=html_entity_decode(ob_get_clean());player_check(strpos($river_header,DI_Accounts::url('ranking'))!==false&&strpos($river_header,'igra=srbija-reke')!==false,'Serbia menu opens the same per-game daily leaderboard as the shared header');
     $output=ob_get_clean();if($output)throw new RuntimeException('Unexpected output in player checks: '.substr($output,0,300));
     echo 'PASS '.$checks." shared player ownership, privacy, ranking and authoritative round checks.\n";
 }finally{
