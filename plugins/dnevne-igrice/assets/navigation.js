@@ -23,6 +23,18 @@
         setOpen(false);
         header.classList.add('di-header-ready');
         toggle.hidden = false;
+        const stickyHeader = header.closest('.site-header,.oko-top') || header;
+        const updateScrollState = () => {
+            if (scrollY > 24) stickyHeader.classList.add('di-is-scrolled');
+            else if (scrollY < 4) stickyHeader.classList.remove('di-is-scrolled');
+        };
+        updateScrollState();
+        const updateScrollOffset = () => {
+            const top = parseFloat(getComputedStyle(stickyHeader).top) || 0;
+            document.documentElement.style.setProperty('--di-sticky-offset', Math.ceil(stickyHeader.getBoundingClientRect().height + top + 12) + 'px');
+        };
+        new ResizeObserver(() => { updateScrollOffset(); if (toggle.getAttribute('aria-expanded') === 'true') fitPanel(); }).observe(stickyHeader);
+        updateScrollOffset();
         toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
         header.addEventListener('keydown', event => {
             if (event.key === 'Escape' && mobile.matches && toggle.getAttribute('aria-expanded') === 'true') {
@@ -41,7 +53,7 @@
         const fitOpenPanel = () => { if (mobile.matches && toggle.getAttribute('aria-expanded') === 'true') fitPanel(); };
         window.addEventListener('resize', fitOpenPanel);
         window.visualViewport?.addEventListener('resize', fitOpenPanel);
-        window.addEventListener('scroll', fitOpenPanel, {passive:true});
+        window.addEventListener('scroll', () => { updateScrollState(); fitOpenPanel(); }, {passive:true});
         panel.querySelectorAll('.di-theme-picker').forEach(picker => {
             picker.addEventListener('keydown', event => {
                 if (event.key === 'Escape' && picker.open) {

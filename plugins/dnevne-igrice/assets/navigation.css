@@ -109,3 +109,29 @@
   background:var(--di-nav-panel);box-shadow:0 16px 40px #0003;
  }
 }
+
+/* Keep the existing header available throughout every public page. */
+html:has([data-di-header]){scroll-padding-top:var(--di-sticky-offset,110px)}
+.site-header:has([data-di-header]),#oko-kustosa .oko-top:has([data-di-header]){position:sticky;top:0;z-index:80;isolation:isolate}
+.site-header:has([data-di-header]){background:var(--background);border-bottom:1px solid var(--line)}
+#oko-kustosa .oko-top:has([data-di-header]){background:var(--paper)}
+.tk-header[data-di-header].di-header-ready{position:sticky;top:0;z-index:80;background:var(--tk-bg)}
+.vv-app .vv-header[data-di-header].di-header-ready{position:sticky;top:0;z-index:80;background:var(--vv-bg);border-bottom:1px solid var(--vv-border)}
+.snd-app .snd-app-header[data-di-header].di-header-ready{z-index:80}
+@media(max-width:1100px){
+ .snd-app .snd-app-header[data-di-header] .snd-app-brand{flex:1;min-width:0}
+ .snd-app .snd-app-header[data-di-header] .snd-app-brand span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* Slightly lower after scrolling; keep every interactive control at 44 px. */
+.site-header.di-is-scrolled .header-inner[data-di-header]{min-height:72px;padding-block:8px}
+.tk-header[data-di-header].di-header-ready.di-is-scrolled{min-height:80px;padding-block:8px}
+#oko-kustosa .oko-top.di-is-scrolled [data-di-header]{min-height:72px;padding-block:8px}
+.vv-app .vv-header[data-di-header].di-header-ready.di-is-scrolled{min-height:72px;padding-block:8px}
+.snd-app .snd-app-header[data-di-header].di-header-ready.di-is-scrolled{min-height:64px;padding-block:8px}
+@media(max-width:1100px){
+ .site-header.di-is-scrolled .header-inner[data-di-header],.tk-header[data-di-header].di-header-ready.di-is-scrolled,#oko-kustosa .oko-top.di-is-scrolled [data-di-header],.vv-app .vv-header[data-di-header].di-header-ready.di-is-scrolled{min-height:64px;padding-block:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .site-header .header-inner[data-di-header],.tk-header[data-di-header],#oko-kustosa .oko-top [data-di-header],.vv-app .vv-header[data-di-header],.snd-app .snd-app-header[data-di-header]{transition:min-height .18s ease,padding .18s ease,background-color .25s ease}
+}

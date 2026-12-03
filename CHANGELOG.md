@@ -1,5 +1,12 @@
 # Beleške repozitorijuma
 
+## suite-2026.12.03.3 — UX provera i zaglavlje pri vrhu
+
+- Portal 3.0.5: postojeće zaglavlje ostaje pri vrhu na portalu i svim našim igrama; mobilni panel ostaje preko sadržaja.
+- Zaglavlje se pri skrolovanju blago spušta na 64–80 px, vraća punu visinu na vrhu i zadržava kontrole visine 44 px.
+- Sidra prate stvarnu visinu zaglavlja, a logotip Srbije na dlanu zadržava mesto uz Meni i na 320 px.
+- Dodat pregled UX/UI scenarija, nalaza i granica provere u `docs/qa/2026-12-03-ux-ui.md`; osam nalaza ostaje otvoreno.
+
 ## suite-2026.12.03.2 — mobilni meni preko sadržaja
 
 - Portal 3.0.3: zajednički mobilni meni svih naših igara otvara se apsolutno preko sadržaja, bez promene visine zaglavlja ili pomeranja stranice.
