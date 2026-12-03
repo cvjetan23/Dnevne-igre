@@ -1,5 +1,9 @@
 # Beleške repozitorijuma
 
+## Portal 3.1.2
+
+- Uklonjen link „Srbija na dlanu“ iz zajedničkog zaglavlja portala, na računaru i u mobilnom meniju.
+
 ## suite-2026.12.03.4 — Moj nalog i Google prijava u Firefoxu
 
 - Portal 3.1.1: „Moj nalog“, podešavanja odmah ispod uvoda, istorija po deset partija sa filterom i paginacijom; uklonjeni istraživanje Srbije i oznaka privatnog naloga. Profil ostaje privatan.

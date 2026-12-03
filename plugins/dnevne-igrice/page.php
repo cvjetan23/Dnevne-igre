@@ -126,7 +126,6 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         <nav class="di-main-links" aria-label="Glavni meni">
             <a class="nav-catalogue" href="<?php echo esc_url(($catalogue_page ? '' : $home) . '#katalog'); ?>">Katalog</a>
             <?php if ($contact_available) : ?><a href="<?php echo esc_url(($catalogue_page ? '' : $home) . '#kontakt'); ?>">Kontakt</a><?php endif; ?>
-            <a href="<?php echo esc_url(dnevne_igrice_game_link('/srbija-na-dlanu/?lang=sr')); ?>" target="_blank" rel="noopener">Srbija na dlanu</a>
         </nav>
         <div class="di-header-actions">
         <?php do_action('dnevne_igre_account_navigation'); ?>
