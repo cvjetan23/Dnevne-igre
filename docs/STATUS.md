@@ -1,6 +1,6 @@
 # Stanje izvora i granice provere
 
-Pregled pripremljen 2. decembra 2026. za prelazak na zajednički repozitorijum. Ovo je paket izvornog koda; sređivanje Git-a ne menja živi WordPress niti prenosi korisnike.
+Pregled dopunjen 3. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne prenosi produkcione korisnike ili konfiguraciju. Google Identity Services 4.3.0 je zasebno postavljen na živi WordPress 3. decembra, uz proveru i rezervnu kopiju postojećih izmenjenih fajlova.
 
 ## Poreklo
 
@@ -26,7 +26,7 @@ Provere su namenjene izolovanom WordPressu. Aktuelni CI rezultat vidi se uz konk
 
 ## Otvoreno
 
-- **Google prijava:** raniji Nextend callback sa `iss=https://accounts.google.com` vraćao je 404 na živom okruženju. Verzija 4.3.0 uvodi zaseban Google Identity Services tok kroz POST, sa potpisanim ID tokenom i nonce-om vezanim za pregledač. Provere su prošle: 62 bezbednosne/nalog provere u izolovanoj instalaciji i 13 provera u pregledaču, uključujući prenos gostujućeg rezultata. Google odgovori su simulirani; to nije stvarna Google autorizacija. Postavljanje na živi sajt nije potvrđeno: tokom aktivacije hosting je počeo da vraća Anti-Bot stranicu. Konačna produkciona potvrda zahteva aktivaciju/podešavanje modula i izbor Google naloga u korisnikovom pregledaču.
+- **Google prijava:** raniji Nextend callback sa `iss=https://accounts.google.com` vraćao je 404 na živom okruženju. Verzija 4.3.0 uvodi zaseban Google Identity Services tok kroz POST, sa potpisanim ID tokenom i nonce-om vezanim za pregledač. Provere su prošle: 62 bezbednosne/nalog provere u izolovanoj instalaciji i 13 provera u pregledaču, uključujući prenos gostujućeg rezultata. Google odgovori su simulirani; to nije stvarna Google autorizacija. Modul je uključen na živom sajtu 3. decembra. Potvrđeni su prikaz novog dugmeta i fajlova, uspešan POST challenge sa Secure/HttpOnly kolačićem, odbijanje pogrešnog Origin-a i lažnog RS256 potpisa bez izdavanja prijavne sesije. Privremeni instalacioni dodatak je uklonjen. Stvarnu Google autorizaciju još mora potvrditi korisnik izborom svog Google naloga.
 - **Živi sajt i baza:** administrativni pristup hostingu je ograničen. Nije potvrđeno potpuno poklapanje svih produkcionih fajlova sa lokalnim izvorima. Pitanja promenjena direktno u WP editoru, nalozi i konfiguracija nisu izvezeni u Git.
 - **Ujednačen editor pitanja:** Kruna i Vukov vez imaju uredničke celine. Oko kustosa i geografski fond još se delom uređuju kroz izvor/podatke. Ne predstavljati zajednički editor svih igara kao gotov.
 - **Verzije okruženja:** CI ne testira svaku kombinaciju minimalnog WordPress/PHP-a, teme, optimizatora i dodatka za prijavu. Produkciona provera, isporuka mejlova i stvarni OAuth tok zahtevaju dostupno okruženje i naloge.
