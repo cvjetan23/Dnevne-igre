@@ -2,9 +2,10 @@
 
 ## suite-2026.12.03.4 — Moj nalog i Google prijava u Firefoxu
 
-- Portal 3.1.0: „Moj nalog“, podešavanja odmah ispod uvoda, istorija po deset partija sa filterom i paginacijom; uklonjeni istraživanje Srbije i oznaka privatnog naloga. Profil ostaje privatan.
+- Portal 3.1.1: „Moj nalog“, podešavanja odmah ispod uvoda, istorija po deset partija sa filterom i paginacijom; uklonjeni istraživanje Srbije i oznaka privatnog naloga. Profil ostaje privatan.
 - Postojeća stranica zadržava ID, novu putanju dobija ako je slobodna, a `/moj-dan/` preusmerava na nalog. Tuđe stranice se ne prepisuju.
 - Ispravljen Firefox Google POST pod `Referrer-Policy: no-referrer` eksplicitnom politikom `same-origin` samo za zahteve prema našem serveru. Stroga provera Origin-a, potpis i jednokratni nonce ostaju obavezni. Ista ispravka u samostalnoj Srbiji 4.4.2.
+- Podešavanja su dodatno sabijena u jedan panel: nadimak/vidljivost/čuvanje, pa nizak red za Google povezivanje. Zvanično Google dugme prilagođava se stvarnoj širini akcije; povezano stanje ima jasan status bez prazne kartice.
 - Katalog nema okvir oko celog regiona pri navigaciji na sidro; fokus kontrola ostaje vidljiv. Hero dobija razmak od zaglavlja.
 - Proširena politika privatnosti objavljuje se jednom u WordPress stranici uz reviziju starog sadržaja; kasnije ručne izmene ostaju sačuvane.
 - Dodate regresije za paginaciju i dve stvarne implementacije pregledača uz lokalno potpisane Google probne potvrde. Google ekran saglasnosti ne automatizuje se.

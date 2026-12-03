@@ -36,7 +36,7 @@ final class DI_Player_Views {
     }
     private static function settings($user) {
         $profile=DI_Players::profile($user);
-        echo '<section class="di-player-settings" id="di-profile-settings"><h2>Podešavanja naloga</h2><p>Profil i istoriju vidiš samo ti. Na rang-listama koristi se tvoj nadimak.</p><div class="di-account-settings-grid"><form data-di-profile><h3>Tvoj prikaz na rang-listama</h3><label for="di-nickname">Nadimak na rang-listama</label><input id="di-nickname" name="nickname" minlength="2" maxlength="32" value="'.esc_attr(DI_Players::alias($user)).'" required><label class="di-check"><input type="checkbox" name="hidden" value="1" '.checked(!empty($profile['hidden']),true,false).'> Sakrij me sa javnih rang-lista</label><button class="di-primary">Sačuvaj podešavanja</button><p role="status" data-di-profile-status></p></form>';
+        echo '<section class="di-player-settings" id="di-profile-settings"><h2>Podešavanja naloga</h2><p>Profil i istoriju vidiš samo ti. Na rang-listama koristi se tvoj nadimak.</p><div class="di-account-settings-grid"><form data-di-profile><div class="di-profile-name"><label for="di-nickname">Nadimak na rang-listama</label><input id="di-nickname" name="nickname" minlength="2" maxlength="32" value="'.esc_attr(DI_Players::alias($user)).'" required></div><label class="di-check"><input type="checkbox" name="hidden" value="1" '.checked(!empty($profile['hidden']),true,false).'> Sakrij me sa javnih rang-lista</label><button class="di-primary">Sačuvaj podešavanja</button><p role="status" data-di-profile-status></p></form>';
         if(DI_Google_Identity::enabled()){echo '<div class="di-google-settings">';DI_Google_Identity::render('link');echo '</div>';}
         echo '</div></section>';
     }
