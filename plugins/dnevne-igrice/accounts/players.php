@@ -129,7 +129,7 @@ final class DI_Players {
         elseif ($period==='month') $where.=$wpdb->prepare(' AND r.played_on >= %s',substr(self::today(),0,7).'-01');
         $base='SELECT r.user_id,SUM(r.points) points,COUNT(*) days,AVG(r.points) average FROM '.self::table()." r INNER JOIN {$wpdb->users} u ON u.ID=r.user_id WHERE $where GROUP BY r.user_id";
         // Only public nicknames; private profiles have no public detail route. Hide preference covers old SND users too.
-        $all=$wpdb->get_results($base.' ORDER BY points DESC,r.user_id ASC',ARRAY_A);$rows=array();$rank=0;$last=null;
+        $all=$wpdb->get_results($base.' ORDER BY points DESC,r.user_id ASC',ARRAY_A);update_meta_cache('user',array_column($all,'user_id'));$rows=array();$rank=0;$last=null;
         foreach ($all as $row) {if (!empty(self::profile((int)$row['user_id'])['hidden'])) continue;$position=count($rows)+1;if ($last!==(int)$row['points']) $rank=$position;$last=(int)$row['points'];$rows[]=array('rank'=>$rank,'nickname'=>self::alias($row['user_id']),'points'=>(int)$row['points'],'days'=>(int)$row['days'],'average'=>(float)$row['average'],'me'=>(int)$row['user_id']===get_current_user_id());}
         $mine=array_values(array_filter($rows,static function($r){return $r['me'];}));
         return array('rows'=>array_slice($rows,($page-1)*25,25),'count'=>count($rows),'mine'=>$mine[0]??null);

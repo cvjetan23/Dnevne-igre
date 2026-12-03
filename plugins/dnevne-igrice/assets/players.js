@@ -99,7 +99,8 @@
         if(!trigger)return;
         const href=trigger instanceof HTMLAnchorElement?new URL(trigger.href):null;
         const oldLogin=href?.origin===location.origin && /\/srbija-na-dlanu\/prijava\/?$/.test(href.pathname);
-        const sharedLogin=href?.href===new URL(config.login).href;
+        const sharedURL=new URL(config.login);
+        const sharedLogin=href?.origin===sharedURL.origin && href.pathname.replace(/\/$/,'')===sharedURL.pathname.replace(/\/$/,'') && href.searchParams.get('page_id')===sharedURL.searchParams.get('page_id') && !href.searchParams.has('key');
         if(!trigger.matches('[data-di-open], [data-di-account]')&&!oldLogin&&!sharedLogin)return;
         if(trigger.matches('[data-di-account]')&&session?.authenticated)return;
         event.preventDefault();open();
