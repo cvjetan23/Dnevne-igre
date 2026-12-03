@@ -53,9 +53,14 @@ final class DI_Accounts {
     }
     public static function assets() {
         if (!self::surface()) return;
+        wp_enqueue_style('di-navigation',plugins_url('../assets/navigation.css',__FILE__),array(),DNEVNE_IGRICE_VERSION);
+        wp_enqueue_script('di-navigation',plugins_url('../assets/navigation.js',__FILE__),array(),DNEVNE_IGRICE_VERSION,true);
         wp_enqueue_style('di-players',plugins_url('../assets/players.css',__FILE__),array(),DNEVNE_IGRICE_VERSION);
         wp_enqueue_script('di-players',plugins_url('../assets/players.js',__FILE__),array(),DNEVNE_IGRICE_VERSION,true);
         wp_add_inline_script('di-players','window.diPlayers='.wp_json_encode(array('ajax'=>admin_url('admin-ajax.php'),'account'=>self::url(),'login'=>self::url('login'),'ranking'=>self::url('ranking'),'view'=>self::view(),'day'=>DI_Players::today(),'sndAjax'=>class_exists('SND_Site')?admin_url('admin-ajax.php'):''),JSON_HEX_TAG|JSON_HEX_AMP).';','before');
+    }
+    public static function menu_toggle($id) {
+        echo '<button type="button" class="di-menu-toggle" data-di-menu-toggle aria-controls="'.esc_attr($id).'" aria-expanded="false" aria-label="Otvori meni" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path class="di-menu-open" d="M4 6h16M4 12h16M4 18h16"/><path class="di-menu-close" d="m6 6 12 12M18 6 6 18"/></svg><span>Meni</span></button>';
     }
     public static function nav() {
         if (!self::surface()) return;
@@ -175,7 +180,7 @@ add_filter('retrieve_password_notification_email',static function($mail,$key,$lo
 
 add_action('wp_logout',array('DI_Accounts','clear_guest_cookies'));
 
-add_filter('show_admin_bar',static function($show){return DI_Accounts::surface()&&!current_user_can('manage_options')?false:$show;});
+add_filter('show_admin_bar',static function($show){return DI_Accounts::surface()?false:$show;});
 add_filter('wp_robots',static function($robots){if(in_array(DI_Accounts::view(),array('login','day'),true)){$robots['noindex']=true;$robots['nofollow']=true;unset($robots['index']);}return $robots;});
 
 add_filter('the_content',static function($content){if(is_privacy_policy()&&in_the_loop()&&is_main_query())$content.='<h2>Nalog za Dnevne igre</h2><p>Jedan WordPress nalog povezuje naše igre. Profil, omiljene igre i istoriju vidi samo vlasnik naloga. Javno se prikazuju nadimak i bodovi na rang-listi, ako prikaz nije sakriven u podešavanjima. Završene dnevne rezultate čuvamo dok postoji nalog ili do zahteva za brisanje. Podaci potvrđenih gostujućih partija iz ovog pregledača mogu se povezati posle prijave; nepotvrđeni skor iz pregledača ne ulazi u rang-listu. Omiljene možeš preneti sa pregledača na nalog. Lične podatke možeš zatražiti kroz WordPress izvoz ili brisanje.</p>';return $content;});

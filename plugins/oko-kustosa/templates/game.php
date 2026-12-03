@@ -41,8 +41,10 @@ $date = strtr($today->format('j. F Y.'), $months);
 <?php wp_body_open(); ?>
 <div id="oko-kustosa">
     <header class="oko-top">
-        <div class="oko-wrap">
+        <div class="oko-wrap"<?php if(class_exists('DI_Accounts')) echo ' data-di-header'; ?>>
             <a class="oko-brand" href="<?php echo esc_url(get_permalink()); ?>"><?php oko_logo(); ?></a>
+            <?php if(class_exists('DI_Accounts')) DI_Accounts::menu_toggle('di-oko-menu'); ?>
+            <div id="di-oko-menu" class="di-menu-panel"><div class="di-header-actions">
             <?php do_action('dnevne_igre_account_navigation'); ?>
             <button class="oko-theme" type="button" data-oko="theme" aria-label="Uključi tamnu temu" hidden>
                 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
@@ -50,6 +52,7 @@ $date = strtr($today->format('j. F Y.'), $months);
                     <g class="oko-sun"><circle cx="12" cy="12" r="4"/><path d="M12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.2 2.2m10.4 10.4 2.2 2.2m0-14.8-2.2 2.2M6.8 17.2l-2.2 2.2"/></g>
                 </svg>
             </button>
+            </div></div>
         </div>
     </header>
     <main class="oko-wrap" id="oko-sadrzaj">

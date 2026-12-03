@@ -27,7 +27,7 @@ async function run(){
  let request;global.fetch=async(url,options)=>{request={url,options};return {ok:true,json:async()=>({ok:true})};};
  const game=Object.create(Game.prototype);game.api='https://example.test/wp-json/srbija-na-dlanu/v1/';game.root={dataset:{lang:'en'}};game.account={authenticated:true,nonce:'test-nonce'};
  await game.request('resume',{token:'opaque'});check(new URL(request.url).searchParams.get('lang')==='en','Locale propagated to API');check(request.options.headers['X-SND-Theme']==='dark'&&request.options.headers['X-WP-Nonce']==='test-nonce','Theme and WP nonce propagated');
- const events={},buttons=['light','dark','auto'].map(choice=>({dataset:{sndThemeChoice:choice},attrs:{},setAttribute(k,v){this.attrs[k]=v;},addEventListener(type,fn){this[type]=fn;}}));
+ const events={},buttons=['light','dark','auto'].map(choice=>({dataset:{sndThemeChoice:choice},attrs:{},closest(){return null;},setAttribute(k,v){this.attrs[k]=v;},addEventListener(type,fn){this[type]=fn;}}));
  const summary={focus(){this.focused=true;}},picker={open:true,addEventListener(type,fn){this[type]=fn;},querySelector:()=>summary,contains(target){return target===this;}};
  const document={getElementById:()=>null,documentElement:{dataset:{sndPreference:'auto'},classList:{add(){},remove(){}}},visibilityState:'visible',hasFocus:()=>true,cookie:'',referrer:'',addEventListener(type,fn){(events[type]??=[]).push(fn);},querySelector:()=>null,querySelectorAll:s=>s==='[data-snd-theme-choice]'?buttons:s==='.snd-language-picker'?[picker]:[]};
  let mediaChange;const media={matches:true,addEventListener(type,fn){mediaChange=fn;}};const stored=new Map();let interval;

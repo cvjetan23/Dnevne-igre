@@ -46,29 +46,31 @@ remove_action('wp_footer', 'the_block_template_skip_link');
         } catch (error) {}
     </script>
     <link rel="stylesheet" href="<?php echo esc_url($css); ?>">
-    <?php if(class_exists('DI_Accounts')){ DI_Accounts::assets();DI_Google_Identity::assets();wp_print_styles(array('di-players','di-google-identity')); } ?>
+    <?php if(class_exists('DI_Accounts')){ DI_Accounts::assets();DI_Google_Identity::assets();wp_print_styles(array('di-players','di-google-identity','di-navigation')); } ?>
     <?php if($load_chart)wp_print_styles('di-daily-scores'); ?>
 </head>
 <body class="tk-page">
 <a class="tk-skip" href="#tk-main" data-tk-text="Pređi na igru">Pređi na igru</a>
 <div class="tk-eagle-outline" aria-hidden="true"></div>
 <div class="tk-frame" data-tk-game data-nonce="<?php echo esc_attr(is_user_logged_in()?wp_create_nonce('wp_rest'):''); ?>" data-preview="<?php echo $preview ? 'true' : 'false'; ?>" data-url="<?php echo esc_url($permalink); ?>" data-endpoint="<?php echo esc_url($endpoint); ?>" data-token="<?php echo esc_attr($token); ?>">
-    <header class="tk-header">
+    <header class="tk-header"<?php if(class_exists('DI_Accounts')) echo ' data-di-header'; ?>>
         <div class="tk-wordmark">
             <span class="tk-mark" aria-hidden="true"></span>
             <h1 data-tk-text="Trag krune">Trag krune</h1>
         </div>
-        <?php if (!$preview) do_action('dnevne_igre_account_navigation'); ?>
-        <nav class="tk-nav" aria-label="Podešavanja igre" data-tk-label="Podešavanja igre">
+        <?php if(class_exists('DI_Accounts')) DI_Accounts::menu_toggle('di-tk-menu'); ?>
+        <div id="di-tk-menu" class="di-menu-panel">
+        <div class="tk-nav di-header-actions" aria-label="Podešavanja igre" data-tk-label="Podešavanja igre">
             <div class="tk-script" role="group" aria-label="Pismo" data-tk-label="Pismo" hidden>
                 <button type="button" data-script="Latn" aria-label="Latinica" data-tk-label="Latinica" aria-pressed="true">Lat</button>
                 <button type="button" data-script="Cyrl" aria-label="Ćirilica" data-tk-label="Ćirilica" aria-pressed="false">Ћир</button>
             </div>
+            <?php if (!$preview) do_action('dnevne_igre_account_navigation'); ?>
             <button type="button" class="tk-theme" aria-label="Tamna tema" aria-pressed="false" hidden>
                 <svg class="tk-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
                 <svg class="tk-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 14.1A8.75 8.75 0 0 1 9.9 3.3 8.75 8.75 0 1 0 20.7 14.1Z"/></svg>
             </button>
-        </nav>
+        </div></div>
     </header>
 
     <main id="tk-main" class="tk-main" tabindex="-1">

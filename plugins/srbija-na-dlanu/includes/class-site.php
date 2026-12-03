@@ -98,8 +98,8 @@ final class SND_Site {
     }
     public static function compass() {return '<svg class="snd-compass" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.4"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4L16 8Z" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3" stroke="currentColor"/></svg>';}
     public static function header() {
-        $view=self::view();
-        echo '<header class="snd-app-header"><a class="snd-app-brand" href="'.esc_url(self::url()).'">'.self::compass().'<span data-snd-original>'.esc_html(SND_Settings::get('app_name')).'</span></a><button type="button" class="snd-mobile-menu" data-snd-menu-toggle aria-expanded="false" aria-controls="snd-header-panel" aria-label="'.esc_attr(SND_I18n::t('Otvori meni')).'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path class="snd-menu-open-icon" d="M4 6h16M4 12h16M4 18h16"/><path class="snd-menu-close-icon" d="m6 6 12 12M18 6 6 18"/></svg><span>Meni</span></button><div id="snd-header-panel" class="snd-header-panel"><nav id="snd-app-menu" class="snd-app-nav" aria-label="Glavni meni">';
+        $view=self::view();$shared=class_exists('DI_Accounts')&&!dnevne_igrice_is_legacy_site();
+        echo '<header class="snd-app-header"'.($shared?' data-di-header':'').' ><a class="snd-app-brand" href="'.esc_url(self::url()).'">'.self::compass().'<span data-snd-original>'.esc_html(SND_Settings::get('app_name')).'</span></a><button type="button" class="snd-mobile-menu'.($shared?' di-menu-toggle':'').'" '.($shared?'data-di-menu-toggle hidden':'data-snd-menu-toggle').' aria-expanded="false" aria-controls="snd-header-panel" aria-label="'.esc_attr(SND_I18n::t('Otvori meni')).'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path class="snd-menu-open-icon di-menu-open" d="M4 6h16M4 12h16M4 18h16"/><path class="snd-menu-close-icon di-menu-close" d="m6 6 12 12M18 6 6 18"/></svg><span>Meni</span></button><div id="snd-header-panel" class="snd-header-panel'.($shared?' di-menu-panel':'').'"><nav id="snd-app-menu" class="snd-app-nav" aria-label="Glavni meni">';
         $items=array('games'=>'Igre','library'=>'Baza znanja');
         if(SND_Settings::get('ranking_enabled')){$items['ranking']='Rang lista';}
         foreach($items as $key=>$name){
@@ -113,24 +113,27 @@ final class SND_Site {
             if($key==='ranking' && class_exists('DI_Accounts') && !dnevne_igrice_is_legacy_site()){$geographic=DI_Game_Hub::geographic_games();$rank_kind=isset($geographic[$view])?$view:'district';$destination=add_query_arg('igra',$geographic[$rank_kind][0],DI_Accounts::url('ranking'));}
             echo '<a href="'.esc_url($destination).'" '.($key===$view?'aria-current="page"':'').'>'.esc_html($name).'</a>';
         }
-        echo '</nav>';self::preferences();echo '</div>';
+        echo '</nav>';self::preferences($shared);echo '</div>';
         $account = is_user_logged_in() ? 'account' : 'login';
         $label = SND_I18n::t(is_user_logged_in() ? 'Moj nalog' : 'Prijava');
-        if (class_exists('DI_Accounts') && !dnevne_igrice_is_legacy_site()) { do_action('dnevne_igre_account_navigation'); echo '</header>'; return; }
+        if ($shared) { echo '</header>'; return; }
         echo '<a class="snd-account-link" href="'.esc_url(self::url($account)).'" aria-label="'.esc_attr($label).'" title="'.esc_attr($label).'"'.($account===$view?' aria-current="page"':'').'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg></a></header>';
     }
-    private static function preferences() {
+    private static function preferences($shared=false) {
         $languages=SND_I18n::languages();$lang=SND_I18n::lang();$base=self::preference_url();
-        echo '<div id="snd-app-preferences" class="snd-preferences" role="group" aria-label="Podešavanja prikaza"><div class="snd-preference-group"><details class="snd-language-picker"><summary aria-label="'.esc_attr(SND_I18n::t('Izaberi jezik')).'">'.self::preference_icon('globe').'<span data-snd-original>'.esc_html($languages[$lang]).'</span><svg class="snd-picker-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div class="snd-language-options">';
+        echo '<div id="snd-app-preferences" class="snd-preferences'.($shared?' di-header-actions':'').'" role="group" aria-label="Podešavanja prikaza"><div class="snd-preference-group"><details class="snd-language-picker"><summary aria-label="'.esc_attr(SND_I18n::t('Izaberi jezik')).'">'.self::preference_icon('globe').'<span data-snd-original>'.esc_html($languages[$lang]).'</span><svg class="snd-picker-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div class="snd-language-options">';
         foreach($languages as $code=>$label){if(!in_array($code,SND_Settings::get('languages'),true)){continue;}
             echo '<a href="'.esc_url(SND_I18n::url($base,$code)).'" lang="'.esc_attr($code==='sr'?'sr-Latn':$code).'" data-language="'.esc_attr($code).'"'.($code===$lang?' aria-current="true"':'').'><span class="snd-language-code" aria-hidden="true">'.esc_html(strtoupper($code)).'</span><span data-snd-original>'.esc_html($label).'</span><span class="snd-language-check" aria-hidden="true">'.($code===$lang?'✓':'').'</span></a>';
         }
         echo '</div></details></div>';
+        if($shared) do_action('dnevne_igre_account_navigation');
         if(SND_Settings::get('theme_switch')){
-            echo '<div class="snd-preference-group"><form class="snd-theme-options" method="get" action="'.esc_url(self::canonical()).'" aria-label="Tema">';
+            echo '<div class="snd-preference-group">';
+            if($shared)echo '<details class="di-theme-picker"><summary aria-label="Tema prikaza">'.self::preference_icon('moon').'</summary>';
+            echo '<form class="snd-theme-options" method="get" action="'.esc_url(self::canonical()).'" aria-label="Tema">';
             $args=array();parse_str(wp_parse_url($base,PHP_URL_QUERY)?:'',$args);foreach($args as $key=>$value){if(is_scalar($value)){echo '<input type="hidden" name="'.esc_attr($key).'" value="'.esc_attr($value).'">';}}
-            foreach(array('light'=>array('Svetla tema','sun'),'dark'=>array('Tamna tema','moon'),'auto'=>array('Prema uređaju','monitor')) as $key=>$entry){echo '<button type="submit" name="snd_theme" value="'.$key.'" data-snd-theme-choice="'.$key.'" aria-pressed="'.(SND_I18n::theme()===$key?'true':'false').'" aria-label="'.esc_attr(SND_I18n::t($entry[0])).'" title="'.esc_attr(SND_I18n::t($entry[0])).'">'.self::preference_icon($entry[1]).'</button>';}
-            echo '</form></div>';
+            foreach(array('light'=>array('Svetla tema','sun'),'dark'=>array('Tamna tema','moon'),'auto'=>array('Prema uređaju','monitor')) as $key=>$entry){echo '<button type="submit" name="snd_theme" value="'.$key.'" data-snd-theme-choice="'.$key.'" aria-pressed="'.(SND_I18n::theme()===$key?'true':'false').'" aria-label="'.esc_attr(SND_I18n::t($entry[0])).'" title="'.esc_attr(SND_I18n::t($entry[0])).'">'.self::preference_icon($entry[1]).($shared?'<span>'.esc_html(SND_I18n::t($entry[0])).'</span>':'').'</button>';}
+            echo '</form>';if($shared)echo '</details>';echo '</div>';
         }
         echo '</div>';
     }
