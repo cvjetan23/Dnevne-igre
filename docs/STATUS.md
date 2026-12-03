@@ -35,4 +35,4 @@ Stare potvrde ručnih provera pojedinačnih verzija nalaze se u `docs/archive/`;
 
 ## Zajednički nalozi 3.0.0
 
-Pripremljen je zajednički popup, privatni Moj dan, omiljene na nalogu, trajni rezultati i odvojene rang-liste. Oko kustosa dobija potvrđeni serverski tok. Lokalna provera obuhvata vlasništvo, dva uređaja/naloga i 54 scenarija u pregledaču, sa simuliranim Google dugmetom. Produkciono postavljanje ovog izdanja još se proverava; ne poistovećivati ga sa ranije postavljenom Google prijavom 4.3.0. [Detalji](PLAYER-ACCOUNTS.md).
+Pripremljen je zajednički popup, privatni Moj dan, omiljene na nalogu, trajni rezultati i odvojene rang-liste. Oko kustosa dobija potvrđeni serverski tok. Lokalna provera obuhvata vlasništvo, dva uređaja/naloga i 54 scenarija u pregledaču, sa simuliranim Google dugmetom. Izdanje je postavljeno na živi sajt 3. decembra: potvrđeni su zajednički popup i rang-link na svih osam igara, sinhronizacija postojećeg naloga, privatni profil sa noindex/no-store zaštitom i odbijanje nevažećih Google potpisa. Privremeni instalacioni dodatak je uklonjen. Stvarnu Google autorizaciju u novom popup-u potvrđuje korisnik. [Detalji](PLAYER-ACCOUNTS.md).
