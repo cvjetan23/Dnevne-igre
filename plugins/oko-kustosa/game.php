@@ -97,26 +97,13 @@ final class OKO_Game {
             'value' => $stored, 'correct' => $points === 25, 'exact' => $step !== 2 || $guess === $expected);
     }
 
+    public static function account_sync() { OKO_Rounds::sync(); }
     public static function register() {
-        register_rest_route('oko-kustosa/v1', '/odgovor', array(
-            'methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => array(__CLASS__, 'answer'),
-        ));
+        require_once __DIR__.'/rounds.php';
+        foreach (array('odgovor'=>'answer','partija'=>'state') as $path=>$method) register_rest_route('oko-kustosa/v1','/'.$path,array('methods'=>'POST','permission_callback'=>array('OKO_Rounds','permission'),'callback'=>array('OKO_Rounds',$method)));
     }
-
-    public static function answer($request) {
-        $day = $request->get_param('day');
-        $today = self::today();
-        if (!in_array($day, array($today->format('Y-m-d'), $today->modify('-1 day')->format('Y-m-d')), true)) {
-            return new WP_Error('oko_date', 'Osveži stranicu za umetninu dana.', array('status' => 400));
-        }
-        $round = self::round(new DateTimeImmutable($day, new DateTimeZone(self::ZONE)));
-        $complete = $request->get_param('answers');
-        if ($complete === null) {
-            return self::grade($round, $request->get_param('step'), $request->get_param('guess'));
-        }
-        if (!is_array($complete) || array_keys($complete) !== array(0, 1, 2, 3)) {
-            return new WP_Error('oko_result', 'Odgovori na sva četiri pitanja.', array('status' => 400));
-        }
+    public static function answer($request) { return OKO_Rounds::answer($request); }
+    public static function result($round,$complete) {
         $graded = array();
         foreach ($complete as $i => $value) {
             $grade = self::grade($round, $i, $value);

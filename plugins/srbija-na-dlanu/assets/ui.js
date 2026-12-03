@@ -31,7 +31,7 @@
     if(event.key==='snd:theme' && event.newValue)apply(event.newValue,false);
   });
   document.querySelectorAll('[data-snd-theme-choice]').forEach(button=>{
-    button.addEventListener('click',event=>{event.preventDefault();apply(button.dataset.sndThemeChoice,true);send('preference',0);});
+    button.addEventListener('click',event=>{event.preventDefault();apply(button.dataset.sndThemeChoice,true);send('preference',0);const picker=button.closest('.di-theme-picker');if(picker){picker.open=false;picker.querySelector('summary').focus();}});
   });
   document.querySelectorAll('.snd-language-picker').forEach(picker=>{
     picker.addEventListener('keydown',event=>{if(event.key==='Escape'&&picker.open){picker.open=false;picker.querySelector('summary').focus();event.stopPropagation?.();}});
@@ -49,7 +49,7 @@
   });
   // One navigation tree for all screens; full navigation remains usable without JS.
   const header=document.querySelector('.snd-app-header'),menuToggle=header?.querySelector('[data-snd-menu-toggle]');
-  if(header && menuToggle){
+  if(header && menuToggle && !header.hasAttribute('data-di-header')){
     const setMenu=open=>{header.dataset.menuOpen=String(open);menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',L.text(open?'Zatvori meni':'Otvori meni'));if(!open)header.querySelectorAll('details[open]').forEach(n=>n.open=false);};
     setMenu(false);header.classList.add('snd-header-ready');
     menuToggle.addEventListener('click',()=>setMenu(menuToggle.getAttribute('aria-expanded')!=='true'));

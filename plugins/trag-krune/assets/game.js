@@ -184,6 +184,7 @@
 
     async function request(payload) {
         const headers = {'Accept': 'application/json'};
+        if (game.dataset.nonce) headers['X-WP-Nonce'] = game.dataset.nonce;
         let body;
         if (preview) {
             body = new URLSearchParams({

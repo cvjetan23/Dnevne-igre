@@ -9,6 +9,7 @@ final class DI_Daily_Scores {
     }
 
     private static function vuk_actor() {
+        if (class_exists('DI_Players') && class_exists('VV_Game')) return VV_Game::actor(false);
         $sign = static function ($value) { return hash_hmac('sha256', $value, wp_salt('auth')); };
         if (get_current_user_id()) {
             return $sign('vv:user:' . get_current_user_id());

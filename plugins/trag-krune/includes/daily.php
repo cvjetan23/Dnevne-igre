@@ -73,10 +73,11 @@ final class TK_Daily {
 
     public static function browser($renew = false) {
         $cookie = $_COOKIE[self::COOKIE] ?? '';
+        if (!is_user_logged_in() && class_exists('DI_Players') && is_string($cookie) && preg_match('/^([a-f0-9]{48})\./',$cookie,$retired) && DI_Players::guest_claimed('trag-krune',self::sign('guest:'.$retired[1]))) $cookie='';
         if (!is_string($cookie) || !preg_match('/^([a-f0-9]{48})\.([a-f0-9]{64})$/D', $cookie, $parts)
             || !hash_equals(self::sign('cookie:' . $parts[1]), $parts[2])) {
             if (!$renew) {
-                return '';
+                return is_user_logged_in() && class_exists('DI_Players') ? DI_Players::identity('trag-krune') : '';
             }
             $id = bin2hex(random_bytes(24));
             $cookie = $id . '.' . self::sign('cookie:' . $id);
@@ -93,7 +94,8 @@ final class TK_Daily {
             ));
             $_COOKIE[self::COOKIE] = $cookie;
         }
-        return self::sign('guest:' . $id);
+        $guest=self::sign('guest:' . $id);
+        return class_exists('DI_Players') ? DI_Players::identity('trag-krune',$guest) : $guest;
     }
 
     public static function token() {
@@ -298,6 +300,8 @@ final class TK_Daily {
         return DI_Daily_Scores::summarize($entries, $own, $score);
     }
 
+    public static function sync_account() { if (class_exists('DI_Players') && is_user_logged_in() && tk_public_playable()) self::play(self::browser(),array('command'=>'state'),false); }
+
     private static function play($actor, $input, $preview) {
         if (!self::ready() || !$actor) {
             return self::error('unavailable', 'Dnevni izazov trenutno nije dostupan.', 503);
@@ -380,6 +384,7 @@ final class TK_Daily {
         if ($state['question'] === null) {
             $state['comparison'] = self::comparison($date, $id, $state['score'], $edition, $preview);
         }
+        if (!$preview && class_exists('DI_Players')) DI_Players::record('trag-krune',$actor,$date,(int)$state['answered'],self::TOTAL,$finished?(int)$state['score']:null);
         return array('round' => $state);
     }
 

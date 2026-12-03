@@ -40,3 +40,7 @@ Google Identity Services se uključuje u **Srbija na dlanu → Google prijava**.
 `dnevne-igre-prenos` i `dnevne-igre-preusmerenja` su opcioni administrativni alati. Ne instaliraju se rutinski. Pročitaj [uputstvo za selidbu](../tools/migration/README.md); oni ne sadrže izvoz korisnika niti pristupne podatke.
 
 Ako ažuriranje zakaže, vrati prethodni poznati ZIP i proceni da li migracija zahteva vraćanje baze. Ne vraćaj bazu preko novih stvarnih partija bez plana za očuvanje tih podataka. Čuvaj privatne rezervne kopije van javnog Git repozitorijuma.
+
+## Zajednički nalozi
+
+Od portala 3.0.0 koristi se jedan popup i privatni Moj dan za naše igre. Ažurirati svih pet javnih dodataka zajedno i otvoriti admin za migracije. Podešavanja: **Dnevne igre → Nalozi**. Postojeći korisnici i Google veze ostaju isti. [Tokovi, podaci i povratak](PLAYER-ACCOUNTS.md).

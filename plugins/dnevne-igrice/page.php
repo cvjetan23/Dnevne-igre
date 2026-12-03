@@ -1,6 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
+$account_view = class_exists('DI_Accounts') ? DI_Accounts::view() : '';
 $catalogue_page = is_page(dnevne_igrice_page_id());
 $not_found = is_404();
 $standalone = is_singular();
@@ -115,16 +116,20 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 <?php endif; ?>
 <a class="skip-link" href="<?php echo $catalogue_page ? '#katalog' : '#sadrzaj'; ?>"><?php echo $catalogue_page ? 'Preskoči na katalog' : 'Preskoči na sadržaj'; ?></a>
 <header class="site-header">
-    <div class="wrap header-inner">
+    <div class="wrap header-inner" data-di-header>
         <a class="brand" href="<?php echo esc_url($home); ?>">
             <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             Dnevne igre
         </a>
-        <nav aria-label="Glavni meni">
+        <?php if(class_exists('DI_Accounts')) DI_Accounts::menu_toggle('di-site-menu'); ?>
+        <div id="di-site-menu" class="di-menu-panel">
+        <nav class="di-main-links" aria-label="Glavni meni">
             <a class="nav-catalogue" href="<?php echo esc_url(($catalogue_page ? '' : $home) . '#katalog'); ?>">Katalog</a>
             <?php if ($contact_available) : ?><a href="<?php echo esc_url(($catalogue_page ? '' : $home) . '#kontakt'); ?>">Kontakt</a><?php endif; ?>
             <a href="<?php echo esc_url(dnevne_igrice_game_link('/srbija-na-dlanu/?lang=sr')); ?>" target="_blank" rel="noopener">Srbija na dlanu</a>
         </nav>
+        <div class="di-header-actions">
+        <?php do_action('dnevne_igre_account_navigation'); ?>
         <button type="button" class="theme-button" id="tema" aria-label="Uključi tamnu temu" hidden>
             <svg class="theme-glyph" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
                 <defs>
@@ -140,6 +145,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 <path class="theme-sparks" d="m30 9 1.1 2.9L34 13l-2.9 1.1L30 17l-1.1-2.9L26 13l2.9-1.1ZM33 21l.7 1.8 1.8.7-1.8.7L33 26l-.7-1.8-1.8-.7 1.8-.7Z" fill="currentColor"/>
             </svg>
         </button>
+        </div></div>
     </div>
 </header>
 <main class="wrap" id="sadrzaj" tabindex="-1">
@@ -153,6 +159,8 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             </div>
             <img class="missing-art" src="<?php echo esc_url($assets . 'puzzle-hero-mobile.webp'); ?>" alt="" width="960" height="720">
         </section>
+    <?php elseif ($account_view) : ?>
+        <?php DI_Player_Views::content(); ?>
     <?php elseif (!$catalogue_page && $standalone) : ?>
         <article class="content-panel" aria-labelledby="naslov-stranice">
             <h1 id="naslov-stranice"><?php echo esc_html($heading); ?></h1>

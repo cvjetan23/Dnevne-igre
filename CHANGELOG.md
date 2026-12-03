@@ -1,5 +1,15 @@
 # Beleške repozitorijuma
 
+## suite-2026.12.03.1 — zajednički nalozi
+
+- Jedan WordPress popup za prijavu/registraciju/reset i privatni Moj dan za osam naših igara.
+- Omiljene na nalogu, današnji napredak, trajna istorija i posebne dnevne/mesečne/sezonske rang-liste.
+- Prenos potvrđenih gostujućih partija, odvojeni nalozi i uređaji, očuvanje postojećih Google veza i bodovanja Srbije.
+- Oko kustosa dobija serverski tok sa nepromenljivim dnevnim pitanjima i zaključavanjem odgovora.
+- Ispravljena automatska tamna tema; profil i rang-lista imaju ujednačene panele, ikone, mobilni raspored i browser provere kontrasta.
+- Ujednačeni meni, mobilno otvaranje sa tastaturom, kontrole 44 px / razmak 12 px, forme i poravnanje podnožja na svim našim igrama. Administrativna traka ostaje u WordPress adminu.
+- Portal 3.0.2, Srbija 4.4.1, Kruna 1.4.1, Vukov vez 1.3.1 i Oko kustosa 1.3.1. Podešavanje: [zajednički nalozi](docs/PLAYER-ACCOUNTS.md).
+
 ## suite-2026.12.03 — Srbija na dlanu 4.3.0
 
 - Google Identity Services prijava preko same-origin POST-a, bez query callback-a na wp-login.php.

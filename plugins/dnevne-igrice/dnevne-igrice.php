@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Dnevne igre
  * Description: Katalog dnevnih igara, kvizova i logičkih izazova.
- * Version: 2.1.7
+ * Version: 3.0.2
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Text Domain: dnevne-igrice
@@ -19,7 +19,8 @@ require_once __DIR__ . '/game-stats.php';
 require_once __DIR__ . '/daily-scores.php';
 require_once __DIR__ . '/game-dashboard.php';
 
-define('DNEVNE_IGRICE_VERSION', '2.1.7');
+define('DNEVNE_IGRICE_VERSION', '3.0.2');
+foreach (array('security','players','accounts','views','google-identity','admin') as $module) require_once __DIR__.'/accounts/'.$module.'.php';
 
 function dnevne_igrice_is_legacy_site() {
     return wp_parse_url(home_url('/'), PHP_URL_HOST) === 'cvjetan.dev';
@@ -41,6 +42,7 @@ function dnevne_igrice_page_id() {
 }
 
 function dnevne_igrice_activate() {
+    DI_Accounts::install();
     $slug = dnevne_igrice_is_legacy_site() ? 'dnevne-igrice' : 'dnevne-igre';
     $page = get_page_by_path($slug, OBJECT, 'page');
     if ($page && !get_post_meta($page->ID, '_dnevne_igrice_catalogue', true)) {
@@ -75,7 +77,7 @@ function dnevne_igrice_template($template) {
     $catalogue = is_page(dnevne_igrice_page_id());
     $site_page = wp_parse_url(home_url('/'), PHP_URL_HOST) === 'dnevneigre.rs'
         && (is_404() || is_singular(array('post', 'page')) || is_archive() || is_search() || is_home());
-    if (!is_feed() && !is_embed() && ($catalogue || $site_page)) {
+    if (!is_feed() && !is_embed() && ($catalogue || $site_page || DI_Accounts::view())) {
         remove_action('wp_head', '_wp_render_title_tag', 1);
         remove_action('wp_head', '_block_template_render_title_tag', 1);
         remove_action('wp_head', 'rel_canonical');

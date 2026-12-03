@@ -18,7 +18,7 @@ Igre se registruju filterom `dnevne_igre_native_games`; hub odvaja Srbiju na dla
 |---|---|---|
 | Trag krune | `data/`, portreti u `assets/portreti/` | `includes/content.php`, admin `includes/admin-content.php`; vladari, pitanja i dnevne partije u WP bazi |
 | Vukov vez | `data/words.php` | uredničke reči, zaključani dnevni izbor i partije u tabelama dodatka |
-| Oko kustosa | podaci u `game.php`, lokalne umetnine | definicije u izvoru, partije i podešavanja u WP bazi; zaseban editor pitanja još nije uveden |
+| Oko kustosa | podaci u `game.php`, lokalne umetnine | definicije u izvoru, zaključani snimci i odgovori u `oko_rounds`, nalozi u zajedničkoj evidenciji; zaseban editor pitanja još nije uveden |
 | Srbija na dlanu | `data/`, geografski fond i izvori | podešavanja i rezultati u WP bazi; sam geografski fond se održava alatima i izvorom |
 
 Unosi iz živog editora ne ažuriraju Git automatski. U repozitorijum se mogu preneti samo pregledani izvozi pitanja bez korisnika, rezultata i pristupnih podataka. Automatski sadržaj svih igara kroz isti editor je sledeća faza, a ne završena funkcionalnost ovog izdanja.
@@ -33,6 +33,6 @@ Admin dashboard ne sme biti javan. Javna dnevna statistika prikazuje zbirne poda
 
 ## Nalozi i spoljne usluge
 
-Nalozi i rang-lista pripadaju Srbiji na dlanu. Ostale igre ostaju dostupne bez registracije. Od verzije 4.3.0 Srbija na dlanu može koristiti **Google Identity Services** sa slanjem ID tokena kroz same-origin POST i serverskom proverom potpisa, issuer-a, audience-a, isteka i jednokratnog nonce-a. Podešava se u **Srbija na dlanu → Google prijava**. Potreban je PHP 8.0+ sa OpenSSL-om; regularne funkcije dodatka zadržavaju postojeći minimum. Za prethodni Nextend način zadržan je adapter, ali GIS ne zavisi od Nextend dodatka ni Client Secret-a. [Uputstvo i povezivanje naloga](GOOGLE-IDENTITY.md).
+Portal 3.0.0 održava zajednički WordPress nalog, popup, privatni profil, omiljene i potvrđenu evidenciju dnevnih rezultata. Svaka naša igra ima posebnu rang-listu; igranje bez prijave ostaje dostupno. Detalji šeme i toka su u [PLAYER-ACCOUNTS.md](PLAYER-ACCOUNTS.md). Od verzije 4.3.0 Srbija na dlanu može koristiti **Google Identity Services** sa slanjem ID tokena kroz same-origin POST i serverskom proverom potpisa, issuer-a, audience-a, isteka i jednokratnog nonce-a. Podešava se u **Srbija na dlanu → Google prijava**. Potreban je PHP 8.0+ sa OpenSSL-om; regularne funkcije dodatka zadržavaju postojeći minimum. Za prethodni Nextend način zadržan je adapter, ali GIS ne zavisi od Nextend dodatka ni Client Secret-a. [Uputstvo i povezivanje naloga](GOOGLE-IDENTITY.md).
 
 Mejlovi koriste WordPress slanje i zajednički izgled u `mail-layout.php` i `mail.php`. SMTP kredencijali se unose u privatna podešavanja servera/dodatka. CI ne šalje stvarne korisničke mejlove i ne objavljuje na produkcioni WordPress.

@@ -6,11 +6,11 @@ Pregled dopunjen 3. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 
 | Dodatak | Verzija | Uključeni izvor |
 |---|---|---|
-| dnevne-igrice | 2.1.7 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
-| srbija-na-dlanu | 4.3.0 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
-| vukov-vez | 1.2.4 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
-| oko-kustosa | 1.2.6 | lokalni izvor sa tamnom temom i prelazom tema |
-| trag-krune | 1.3.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
+| dnevne-igrice | 3.0.2 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
+| srbija-na-dlanu | 4.4.1 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
+| vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
+| oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
+| trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 
@@ -32,3 +32,13 @@ Provere su namenjene izolovanom WordPressu. Aktuelni CI rezultat vidi se uz konk
 - **Verzije okruženja:** CI ne testira svaku kombinaciju minimalnog WordPress/PHP-a, teme, optimizatora i dodatka za prijavu. Produkciona provera, isporuka mejlova i stvarni OAuth tok zahtevaju dostupno okruženje i naloge.
 
 Stare potvrde ručnih provera pojedinačnih verzija nalaze se u `docs/archive/`; odvojene su od provera urađenih za ovo izdanje repozitorijuma.
+
+## Zajednički nalozi 3.0.0
+
+Pripremljen je zajednički popup, privatni Moj dan, omiljene na nalogu, trajni rezultati i odvojene rang-liste. Oko kustosa dobija potvrđeni serverski tok. Lokalna provera obuhvata vlasništvo, dva uređaja/naloga i 54 scenarija u pregledaču, sa simuliranim Google dugmetom. Izdanje je postavljeno na živi sajt 3. decembra: potvrđeni su zajednički popup i rang-link na svih osam igara, sinhronizacija postojećeg naloga, privatni profil sa noindex/no-store zaštitom i odbijanje nevažećih Google potpisa. Privremeni instalacioni dodatak je uklonjen. Stvarnu Google autorizaciju u novom popup-u potvrđuje korisnik. [Detalji](PLAYER-ACCOUNTS.md).
+
+## Zajednički prikaz i navigacija
+
+Profil i rang-lista prate automatsku i ručno izabranu temu. Zajednički meni grupiše nalog i temu na razmaku od 12 px; kontrole su visoke 44 px, sa poluprečnikom od 12 px. Na ekranima do 1100 px otvara se kroz dugme Meni. Isti obrazac važi za portal, Krunu, Oko kustosa, Vukov vez i pet geografskih igara. Bez JavaScript-a navigacija ostaje vidljiva. WordPress administrativna traka prikazuje se u adminu, a uklonjena je sa javnog dela portala/igara i za administratore. Mobilne forme i podnožje su usklađeni. Browser scenariji: `tests/player-design.cjs` i `tests/player-navigation.cjs`; zahtevi za lokalnu privatnu test konfiguraciju su u DEVELOPMENT.md.
+
+Završna provera 3. decembra: prošlo je 479 stvarnih Chromium provera menija, 36 provera tema/kontrasta i ceo skup WordPress/PHP/JS regresija. Dodatno su provereni promena pisma Krune i mobilni meni prijavljenog naloga. Navigacija je postavljena na živi WordPress; potvrđeni su svih osam ekrana igara, sinhronizacija postojećeg naloga, privatni profil i poklapanje preuzetih stilova/skripti sa pregledanim izvorom. Privremeni instalacioni dodatak je uklonjen. Vizuelne provere urađene su na izolovanom lokalnom WordPressu; Chromium ovog okruženja nije prihvatio HTTPS lanac sertifikata produkcije, pa je produkcija proverena zasebnim HTTPS klijentom sa uključenom proverom TLS-a.

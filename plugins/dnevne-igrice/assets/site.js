@@ -212,6 +212,7 @@
                 return;
             }
             favorites = saved ? favorites.filter(game => game !== id) : [...favorites, id];
+            document.dispatchEvent(new CustomEvent('dnevneigre:favorites-changed', {detail:{favorites:[...favorites]}}));
             render();
             const name = available.get(id).name;
             try {
@@ -222,6 +223,7 @@
             }
         }
 
+        document.addEventListener('dnevneigre:favorites-loaded', event => { favorites=decode(JSON.stringify(event.detail.favorites)); render(); });
         window.addEventListener('storage', event => {
             if (event.storageArea !== localStorage || (event.key !== key && event.key !== null)) return;
             favorites = decode(event.newValue);
