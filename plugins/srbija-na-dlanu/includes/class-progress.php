@@ -22,6 +22,7 @@ final class SND_Progress {
         if ($user_id) { update_user_meta($user_id, self::slot($kind, $mode), $token); }
     }
     public static function record(&$state) {
+        if (class_exists('DI_Players') && get_current_user_id()) add_action('shutdown',array('DI_Players','sync_geography'));
         $user_id = (int) ($state['owner'] ?? 0);
         if (!$user_id || $state['stage'] !== 'complete') { return true; }
         if($state['challenge']['mode']==='daily' && !empty($state['scoring']) && empty($state['rank_eligible'])){$state['rank_eligible']=SND_Ranking::reserve($state);global $wpdb;if(!$state['rank_eligible']&&$wpdb->last_error){return new WP_Error('snd_rank_save','Bodovi još nisu sačuvani. Pokušaj ponovo.',array('status'=>503));}}

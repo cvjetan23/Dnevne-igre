@@ -20,17 +20,14 @@ final class VV_Game {
         return hash_hmac('sha256', $message, wp_salt('auth'));
     }
 
-    private static function actor($create = false) {
+    public static function actor($create = false) {
         $user = get_current_user_id();
-        if ($user) {
-            return self::sign('vv:user:' . $user);
-        }
+        if ($user && !class_exists('DI_Players')) { return self::sign('vv:user:' . $user); }
         $cookie = $_COOKIE[self::COOKIE] ?? '';
+        if (!$user && class_exists('DI_Players') && is_string($cookie) && preg_match('/^([a-f0-9]{48})\./',$cookie,$retired) && DI_Players::guest_claimed('vukov-vez',self::sign('vv:guest:'.$retired[1]))) $cookie='';
         if (!is_string($cookie) || !preg_match('/^([a-f0-9]{48})\.([a-f0-9]{64})$/D', $cookie, $parts)
             || !hash_equals(self::sign('vv:cookie:' . $parts[1]), $parts[2])) {
-            if (!$create) {
-                return '';
-            }
+            if (!$create) { return $user && class_exists('DI_Players') ? DI_Players::identity('vukov-vez', '', self::sign('vv:user:' . $user)) : ''; }
             $id = bin2hex(random_bytes(24));
             $cookie = $id . '.' . self::sign('vv:cookie:' . $id);
             setcookie(self::COOKIE, $cookie, array(
@@ -39,9 +36,11 @@ final class VV_Game {
                 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax',
             ));
             $_COOKIE[self::COOKIE] = $cookie;
-            return self::sign('vv:guest:' . $id);
+            $guest=self::sign('vv:guest:' . $id);
+            return $user && class_exists('DI_Players') ? DI_Players::identity('vukov-vez',$guest,self::sign('vv:user:'.$user)) : $guest;
         }
-        return self::sign('vv:guest:' . $parts[1]);
+        $guest=self::sign('vv:guest:' . $parts[1]);
+        return $user && class_exists('DI_Players') ? DI_Players::identity('vukov-vez',$guest,self::sign('vv:user:'.$user)) : $guest;
     }
 
     public static function error($code, $status) {
@@ -131,6 +130,7 @@ final class VV_Game {
             'solved' => $solved, 'score' => self::score(count($solved), $mistakes), 'mistakes' => $mistakes,
             'revision' => (int) ($row['revision'] ?? 0), 'completed' => count($solved) === 10,
         );
+        if (class_exists('DI_Players') && $row) { DI_Players::record('vukov-vez',$row['actor'], $row['day'],count($solved),10,$data['completed']?(int)$data['score']:null); }
         if ($data['completed']) {
             $data['dictionary'] = array();
             foreach ($columns['word'] as $index) {

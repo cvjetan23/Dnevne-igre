@@ -9,6 +9,7 @@ final class SND_Site {
         return in_array($view,self::VIEWS,true) ? $view : '';
     }
     public static function url($view='home') {
+        if(class_exists('DI_Accounts') && !dnevne_igrice_is_legacy_site() && in_array($view,array('login','account'),true))return SND_I18n::url(DI_Accounts::url($view==='login'?'login':'day'));
         if($view==='games'){$view='home';}
         $pages=get_option('snd_pages',array());
         if(!empty($pages[$view]) && get_post_status($pages[$view])==='publish'){return SND_I18n::url(get_permalink($pages[$view]));}
@@ -113,6 +114,7 @@ final class SND_Site {
         echo '</nav>';self::preferences();echo '</div>';
         $account = is_user_logged_in() ? 'account' : 'login';
         $label = SND_I18n::t(is_user_logged_in() ? 'Moj nalog' : 'Prijava');
+        if (class_exists('DI_Accounts') && !dnevne_igrice_is_legacy_site()) { do_action('dnevne_igre_account_navigation'); echo '</header>'; return; }
         echo '<a class="snd-account-link" href="'.esc_url(self::url($account)).'" aria-label="'.esc_attr($label).'" title="'.esc_attr($label).'"'.($account===$view?' aria-current="page"':'').'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg></a></header>';
     }
     private static function preferences() {

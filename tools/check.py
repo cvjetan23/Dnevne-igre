@@ -40,6 +40,8 @@ def main():
         # The shared integration checks environment type before any test mutates data.
         run([PHP, ROOT / 'tests/integration.php'])
         run([PHP, ROOT / 'tests/google-identity.php'])
+        run([PHP, ROOT / 'tests/google-identity.php', 'shared'])
+        run([PHP, ROOT / 'tests/player-accounts.php'])
         run([PHP, ROOT / 'tests/wordpress-fixture.php', 'enable'])
         try:
             for file in SERVER:

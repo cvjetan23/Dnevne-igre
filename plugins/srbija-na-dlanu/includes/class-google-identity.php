@@ -172,8 +172,10 @@ final class SND_Google_Identity {
             return self::failure('token', 'Google potvrda nije važeća. Pokreni novu prijavu.', 401);
         }
         $directory = __DIR__ . '/lib/google-jwt/';
+        if (!class_exists('DnevneIgre\\GoogleIdentity\\JWT\\JWT')) {
         foreach (array('JWTExceptionWithPayloadInterface', 'BeforeValidException', 'ExpiredException', 'SignatureInvalidException', 'Key', 'JWT') as $file) {
             require_once $directory . $file . '.php';
+        }
         }
         try {
             $parts = explode('.', $credential);

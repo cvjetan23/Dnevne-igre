@@ -5,3 +5,5 @@ Dnevni kviz o srpskim vladarima. Prvo pitanje prepoznaje portret, zatim slede č
 U **Dnevne igre → Trag krune – pitanja** uređuju se vladari, portreti, odgovori, tragovi i zanimljivosti sa izvorima. Nova instalacija je neaktivna. Zajednički hub daje administratorski pregled, statuse, analitiku i dnevni histogram. Trag nema zasebnu rang-listu. Ugrađeni fond i portreti su u `data/` i `assets/portreti/`; žive uredničke izmene ostaju u WP bazi.
 
 Instalacija, testovi i objavljivanje: [glavno uputstvo](../../README.md). Verzija paketa uzima se iz zaglavlja glavnog PHP fajla i proverava kroz `plugins.json`. Ne unositi privatnu konfiguraciju ili izvoz korisnika u ovaj direktorijum.
+
+Zajednički nalozi: [podešavanje i tokovi](../../docs/PLAYER-ACCOUNTS.md).

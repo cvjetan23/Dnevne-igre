@@ -10,3 +10,5 @@ Izvorni kod koji pripada ovom projektu prati postojeću GPL licencu iz [LICENSE]
 - **Zajednički resursi:** postojeći fajlovi licenci fontova i biblioteka ostaju uz njih. Originalne logotipe i share slike održavati zajedno sa izvornim dodatkom.
 
 Tuđe igre u katalogu predstavljaju se opisom i linkom. Njihov kod i brending ne preuzimaju se u ovaj repo bez odgovarajućeg prava. Za svaki nov resurs navedi URL izvora, autora, licencu, način izmene i datum provere kada je bitan. Korisničke fotografije i privatni WP uploads nisu građa za javni Git.
+
+Zajednički nalozi portala uključuju istu izdvojenu biblioteku `googleapis/php-jwt` v7.2.2 u `accounts/lib/google-jwt`, sa sopstvenom licencom i provenance zapisom, kako Google prijava ne bi zavisila od igre. Namespace je zajednički i učitavanje proverava postojeću klasu; samostalna Srbija zadržava svoju kompatibilnu kopiju.

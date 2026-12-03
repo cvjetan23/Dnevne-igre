@@ -32,6 +32,7 @@ $privacy_url = get_privacy_policy_url() ?: home_url('/politika-privatnosti/');
     <header class="vv-wrap vv-header">
         <?php echo $brand; ?>
         <div class="vv-tools">
+            <?php do_action('dnevne_igre_account_navigation'); ?>
             <button class="vv-icon vv-theme" type="button" data-vv="theme" hidden aria-label="<?php echo esc_attr($labels['dark']); ?>">
                 <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path class="vv-moon" d="M20.5 15A8.8 8.8 0 0 1 9 3.5 8.8 8.8 0 1 0 20.5 15Z"/><g class="vv-sun" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 1.5v3m0 15v3M1.5 12h3m15 0h3M4.6 4.6l2.2 2.2m10.4 10.4 2.2 2.2m-14.8 0 2.2-2.2M17.2 6.8l2.2-2.2"/></g></svg>
             </button>

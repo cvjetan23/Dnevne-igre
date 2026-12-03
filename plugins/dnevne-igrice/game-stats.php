@@ -98,6 +98,7 @@ final class DI_Game_Stats {
     }
 
     private static function visitor($create = true) {
+        if (class_exists('OKO_Rounds')) return OKO_Rounds::identity($create);
         $cookie = $_COOKIE[self::COOKIE] ?? '';
         if (is_string($cookie) && preg_match('/^([a-f0-9]{32})\.([a-f0-9]{64})$/D', $cookie, $parts)
             && hash_equals(hash_hmac('sha256', 'di-oko:' . $parts[1], wp_salt('auth')), $parts[2])) {
@@ -196,7 +197,7 @@ add_filter('rest_request_after_callbacks', array('DI_Game_Stats','record_oko'), 
 
 add_filter('the_content', static function ($content) {
     if (is_privacy_policy() && in_the_loop() && is_main_query() && isset(DI_Game_Hub::games()['oko-kustosa'])) {
-        $content .= '<h2>Analitika igre Oko kustosa</h2><p>Nasumična oznaka pregledača važi dva dana i služi za brojanje započetih i završenih partija. Čuvamo datum, status i skor završene partije do 90 dana. Poređenje rezultata prikazuje zbirne podatke bez imena igrača.</p>';
+        $content .= '<h2>Analitika igre Oko kustosa</h2><p>Nasumična oznaka pregledača omogućava nastavak partije do 31 dan. Server čuva odgovore partije do 30 dana, a datum, status i skor za zbirnu analitiku do 90 dana. Rezultati povezani sa nalogom čuvaju se u privatnoj istoriji dok ne zatražiš brisanje. Poređenje rezultata prikazuje zbirne podatke bez imena igrača.</p>';
     }
     return $content;
 });

@@ -46,17 +46,19 @@ remove_action('wp_footer', 'the_block_template_skip_link');
         } catch (error) {}
     </script>
     <link rel="stylesheet" href="<?php echo esc_url($css); ?>">
-    <?php if ($load_chart) { wp_print_styles('di-daily-scores'); } ?>
+    <?php if(class_exists('DI_Accounts')){ DI_Accounts::assets();DI_Google_Identity::assets();wp_print_styles(array('di-players','di-google-identity')); } ?>
+    <?php if($load_chart)wp_print_styles('di-daily-scores'); ?>
 </head>
 <body class="tk-page">
 <a class="tk-skip" href="#tk-main" data-tk-text="Pređi na igru">Pređi na igru</a>
 <div class="tk-eagle-outline" aria-hidden="true"></div>
-<div class="tk-frame" data-tk-game data-preview="<?php echo $preview ? 'true' : 'false'; ?>" data-url="<?php echo esc_url($permalink); ?>" data-endpoint="<?php echo esc_url($endpoint); ?>" data-token="<?php echo esc_attr($token); ?>">
+<div class="tk-frame" data-tk-game data-nonce="<?php echo esc_attr(is_user_logged_in()?wp_create_nonce('wp_rest'):''); ?>" data-preview="<?php echo $preview ? 'true' : 'false'; ?>" data-url="<?php echo esc_url($permalink); ?>" data-endpoint="<?php echo esc_url($endpoint); ?>" data-token="<?php echo esc_attr($token); ?>">
     <header class="tk-header">
         <div class="tk-wordmark">
             <span class="tk-mark" aria-hidden="true"></span>
             <h1 data-tk-text="Trag krune">Trag krune</h1>
         </div>
+        <?php if (!$preview) do_action('dnevne_igre_account_navigation'); ?>
         <nav class="tk-nav" aria-label="Podešavanja igre" data-tk-label="Podešavanja igre">
             <div class="tk-script" role="group" aria-label="Pismo" data-tk-label="Pismo" hidden>
                 <button type="button" data-script="Latn" aria-label="Latinica" data-tk-label="Latinica" aria-pressed="true">Lat</button>
@@ -119,7 +121,7 @@ remove_action('wp_footer', 'the_block_template_skip_link');
 
 <dialog id="tk-privacy" class="tk-dialog" aria-labelledby="tk-privacy-title">
     <h2 id="tk-privacy-title" data-tk-text="Politika privatnosti">Politika privatnosti</h2>
-    <p data-tk-text="Izbor teme i pisma čuva se u pregledaču. Kolačić omogućava jednu partiju dnevno po pregledaču i nastavak posle osvežavanja. Server čuva datum i napredak do 30 dana.">Izbor teme i pisma čuva se u pregledaču. Kolačić omogućava jednu partiju dnevno po pregledaču i nastavak posle osvežavanja. Server čuva datum i napredak do 30 dana.</p>
+    <p data-tk-text="Izbor teme i pisma čuva se u pregledaču. Kolačić omogućava jednu gostujuću partiju dnevno. Nalog čuva zvanični pokušaj i omogućava nastavak na drugom uređaju. Server čuva datum i napredak do 30 dana.">Izbor teme i pisma čuva se u pregledaču. Kolačić omogućava jednu gostujuću partiju dnevno. Nalog čuva zvanični pokušaj i omogućava nastavak na drugom uređaju. Server čuva datum i napredak do 30 dana.</p>
     <p data-tk-text="Dnevne igre beleže početke i završetke javnih partija radi zbirne statistike.">Dnevne igre beleže početke i završetke javnih partija radi zbirne statistike.</p>
     <?php if ($preview) : ?><p data-tk-text="Ovaj pregled čuva partiju pod administratorskim nalogom. Partije iz pregleda izuzete su iz zbirne statistike.">Ovaj pregled čuva partiju pod administratorskim nalogom. Partije iz pregleda izuzete su iz zbirne statistike.</p><?php endif; ?>
     <?php if ($privacy_url) : ?><p><a href="<?php echo esc_url($privacy_url); ?>" data-tk-text="Politika privatnosti sajta Dnevne igre">Politika privatnosti sajta Dnevne igre</a></p><?php endif; ?>

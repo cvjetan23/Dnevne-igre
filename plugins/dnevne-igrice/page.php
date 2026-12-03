@@ -1,6 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
+$account_view = class_exists('DI_Accounts') ? DI_Accounts::view() : '';
 $catalogue_page = is_page(dnevne_igrice_page_id());
 $not_found = is_404();
 $standalone = is_singular();
@@ -125,6 +126,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             <?php if ($contact_available) : ?><a href="<?php echo esc_url(($catalogue_page ? '' : $home) . '#kontakt'); ?>">Kontakt</a><?php endif; ?>
             <a href="<?php echo esc_url(dnevne_igrice_game_link('/srbija-na-dlanu/?lang=sr')); ?>" target="_blank" rel="noopener">Srbija na dlanu</a>
         </nav>
+        <?php do_action('dnevne_igre_account_navigation'); ?>
         <button type="button" class="theme-button" id="tema" aria-label="Uključi tamnu temu" hidden>
             <svg class="theme-glyph" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
                 <defs>
@@ -153,6 +155,8 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             </div>
             <img class="missing-art" src="<?php echo esc_url($assets . 'puzzle-hero-mobile.webp'); ?>" alt="" width="960" height="720">
         </section>
+    <?php elseif ($account_view) : ?>
+        <?php DI_Player_Views::content(); ?>
     <?php elseif (!$catalogue_page && $standalone) : ?>
         <article class="content-panel" aria-labelledby="naslov-stranice">
             <h1 id="naslov-stranice"><?php echo esc_html($heading); ?></h1>

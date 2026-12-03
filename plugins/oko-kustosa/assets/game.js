@@ -3,7 +3,7 @@
 
     const app = document.getElementById('oko-kustosa');
     const get = name => app.querySelector('[data-oko="' + name + '"]');
-    const { id, date, year, questions, answer } = JSON.parse(document.getElementById('oko-podaci').textContent);
+    const { id, date, year, questions, answer, state, nonce, token } = JSON.parse(document.getElementById('oko-podaci').textContent);
     const key = 'oko-kustosa:v1:' + date + ':' + id;
     const quiz = get('quiz');
     const esc = value => String(value).replace(/[&<>"']/g, character => ({
@@ -31,9 +31,9 @@
         try { localStorage.setItem(key, JSON.stringify({ answers, reviewing })); } catch (_) {}
     }
 
-    async function request(data) {
-        const response = await fetch(answer, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
+    async function request(data, endpoint = answer) {
+        const response = await fetch(endpoint, {
+            method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-OKO-Token': token, ...(nonce ? {'X-WP-Nonce':nonce} : {}) },
             body: JSON.stringify({ day: date, ...data })
         });
         const result = await response.json();
@@ -276,7 +276,20 @@
             if (event.target === privacy) privacy.close();
         });
     }
-    restore();
-    if (reviewing) resumeFeedback();
-    else render();
+    // Local entries from older versions are not proof of a server-confirmed result.
+    answers = [];
+    async function initialize() {
+        quiz.innerHTML = '<p role="status">Učitavanje tvoje partije…</p>';
+        try {
+            const saved = await request({}, state);
+            answers = saved.answers;
+            if (answers.length && answers.length < questions.length) resumeFeedback();
+            else render();
+        } catch (error) {
+            quiz.innerHTML = '<p role="alert" data-error></p><button class="oko-button">Pokušaj ponovo</button>';
+            notice(error.message || 'Partija nije učitana.');
+            quiz.querySelector('button').addEventListener('click', initialize);
+        }
+    }
+    initialize();
 })();
