@@ -209,6 +209,22 @@
         },
         "reveal": {
           "$ref": "#/$defs/state"
+        },
+        "tool": {
+          "enum": [
+            "hand",
+            "screwdriver",
+            "scissors",
+            "hammer"
+          ]
+        },
+        "appearance": {
+          "enum": [
+            "mechanism",
+            "screw",
+            "cord",
+            "peg"
+          ]
         }
       },
       "additionalProperties": false
@@ -240,6 +256,14 @@
         },
         "effects": {
           "$ref": "#/$defs/state"
+        },
+        "tool": {
+          "enum": [
+            "hand",
+            "screwdriver",
+            "scissors",
+            "hammer"
+          ]
         }
       },
       "additionalProperties": false

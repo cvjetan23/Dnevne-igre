@@ -1,4 +1,4 @@
-# Pod ključem · 0.1.0
+# Pod ključem · 0.2.0
 
 Dnevna 3D mehanička zagonetka za Dnevne igre. Sedam originalnih proceduralnih kutija i tri stalne vežbe. Srpska latinica, ćirilica i engleski; svetla/tamna tema; miš, dodir i HTML kontrole za tastaturu.
 
@@ -6,7 +6,7 @@ Dnevna 3D mehanička zagonetka za Dnevne igre. Sedam originalnih proceduralnih k
 
 ## Instalacija i pregled
 
-1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.1.0.zip`.
+1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.2.0.zip`.
 2. Aktiviraj oba dodatka. Stranica `/pod-kljucem/` nastaje jednom; status igre ostaje **Neaktivna**.
 3. U admin meniju **Pod ključem** otvori **3D pregled** odabrane zagonetke. Taj pristup zahteva prijavljenog administratora; partija ima test scope i ne ulazi u javne rezultate.
 4. Alternativno u **Naše igre** izaberi **U testiranju**. Tada direktnu stranicu i API može koristiti administrator, dok gost dobija 404.
@@ -25,13 +25,19 @@ Deaktivacija čuva tabele, raspored i partije, a svoju stranicu privremeno posta
 - `data/*.php`: početne **JSON** konfiguracije u PHP omotaču; direktan HTTP pristup ne otkriva sadržaj. Ne menjati ih u javno dostupne `.json` fajlove.
 - `schema.json`: dokumentovana JSON šema 1; dodatni semantički uslovi i BFS sprovode se u PHP validatoru.
 - `src/`: TypeScript interfejs, lokalizacija, Three.js prikaz i paritetna implementacija pravila za testove.
-- `assets/dist/`: izgrađeni lokalni ES moduli; Three.js se učitava tek kada se pokrene/nastavi partija. Nema CDN-a.
+- `assets/dist/`: izgrađeni lokalni ES moduli; Three.js se učitava za pregled predmeta; sam pregled ne započinje partiju. Nema CDN-a.
+
+## Direktno istraživanje
+
+Alati su sa strane, odnosno iznad predmeta na telefonu. Prevlačenje tela/pozadine okreće kutiju; tap ili prevlačenje mehanizma izvodi jedan potez izabranim alatom. Za povratak koristi suprotan smer ili Shift + klik na računaru. Pogrešan alat i blokiran deo daju kratak oblačić bez kazne. Podaci o priči, pravila, vežbe i numeričke kontrole su sklopljeni. Bez WebGL-a pomoćne kontrole se otvaraju automatski.
+
+Verzija 2 početnih konfiguracija dodaje šrafove, vezice i klinove. Stare verzije, raspored i započete partije ostaju sačuvani; stari delovi bez `tool` koriste ruku. Administratorski pregled prikazuje izabranu najnoviju konfiguraciju. Nadogradnja sadržaja je idempotentna i ne uključuje igru javno.
 
 ## Dodavanje nove zagonetke
 
 1. U **Pod ključem** klikni **Nova verzija / dupliraj** ili nalepi izvezeni JSON.
 2. Za novu kutiju promeni `id`, naziv, priču, natpis, artefakt i raspored delova. Za izmenu postojeće povećaj `version`.
-3. Definiši mehanizme: `id`, `type`, lokalizovani `label`, `position`, `size`, `initial`, `max`, `actions`; po potrebi `reveal`.
+3. Definiši mehanizme: `id`, `type`, lokalizovani `label`, `position`, `size`, `initial`, `max`, `actions`; po potrebi `reveal`, `appearance` i `tool`. Izgled `screw` koristi šrafciger, `cord` makaze, `peg` čekić; ostali delovi ruku. `tool` na delu ili akciji može izričito promeniti zahtev; akcija ima prednost.
 4. Akcija ima `id`, `from`, `to`, opcioni `requires` i `effects`. Uslovi su jednakosti svih navedenih stanja. `effects` menja povezane delove u istom potezu. Ista kombinacija from/to po delu mora biti jednoznačna.
 5. `win` navodi uslove pobede. `hint` je prvi tekstualni trag; drugi se izvodi iz sledećeg rešivog mehanizma, treći iz jedne konkretne sledeće akcije.
 6. Navedi autora, licencu, izvore i datum provere. Potvrdi ručni pregled. **Proveri rešivost i sačuvaj** odbija neispravan/neproveren sadržaj. BFS dokazuje najkraći put do 50000 stanja; prekoračenje ograničenja nije dokaz optimalnosti i sprečava snimanje.
@@ -42,7 +48,7 @@ Izvoz sadrži samo konfiguraciju. Ne izvozi korisnike, tokene, rezultate ili pri
 
 ## Pravila i rezultat
 
-Jedna zvanična dnevna partija po identitetu; novi dan po `Europe/Belgrade`, uključujući DST. Učitavanje nije početak: potrebno je dugme **Započni igru** i server. Kamera/zoom i blokirani potezi su besplatni. Prijava je opciona. Gost koji se prijavi zadržava postojeći identitet partije, a rezultat se odmah prenosi na zajednički nalog.
+Jedna zvanična dnevna partija po identitetu; novi dan po `Europe/Belgrade`, uključujući DST. Učitavanje nije početak: prvi dodir/povlačenje mehanizma potvrđuje početak na serveru. Opcioni **Započni igru** je rezervna kontrola. Kamera/zoom i blokirani potezi su besplatni. Prijava je opciona. Gost koji se prijavi zadržava postojeći identitet partije, a rezultat se odmah prenosi na zajednički nalog.
 
 `max(10,100 − 2×max(0,moves−optimal−2) − hintPenalty − 5×resets)`
 
@@ -56,10 +62,10 @@ Namespace `pod-kljucem/v 1`:
 
 | Putanja | Metod | Namena |
 |---|---|---|
-| `/bootstrap` | GET | današnji opis, sopstveni potvrđeni rezultat, vežbe/arhiva, lični rang i agregati |
+| `/bootstrap` | GET | današnji opis i read-only scena bez rešenja, sopstveni potvrđeni rezultat, vežbe/arhiva, lični rang i agregati |
 | `/start` | POST | mode=daily/practice/archive/test; serverski izbor ili autorizovan test |
 | `/state?id=…` | GET | samo vlasnik partije |
-| `/action` | POST | id, requestId, revision, command; za move još part i target |
+| `/action` | POST | id, requestId, revision, command; za move još part, target i tool (hand/screwdriver/scissors/hammer) |
 | `/report` | POST | id, category, description; dijagnostiku dodaje server |
 
 Sve rute imaju server-side status/dozvole. Zahtevi koriste `X-PK-Token`, vezan za potpisani HttpOnly gostujući kolačić ili WP sesiju. Prijavljeni šalju i `X-WP-Nonce`. POST zahteva isti Origin i JSON. Privatni odgovori su no-store. `X-PK-Preview:1` radi samo uz pravi administratorski nalog i njegov nonce; nije javna prečica.
@@ -76,10 +82,10 @@ npm --prefix plugins/pod-kljucem run build
 npm --prefix plugins/pod-kljucem test
 php tests/pod-kljucem/logic.php
 WP_ROOT=/putanja/do/izdvojenog-wordpressa php tests/pod-kljucem/integration.php
-python 3 tools/build.py pod-kljucem dnevne-igrice
+python3 tools/build.py pod-kljucem dnevne-igrice
 ```
 
-`PHP_BIN` bira PHP za test pariteta. Node 22+, PHP 8.0+, WP 6.4+. `node_modules` se ne pakuje. U CI-u je dodat build i test prelaza PHP/TypeScript. Lokalni browser test: `PLAYWRIGHT_MODULE=/putanja/playwright-core AXE_PATH=/putanja/axe.min.js node tests/pod-kljucem/ui.cjs`; očekuje izdvojeni aktivni lokalni sajt na 127.0.0.1:8788. Nikada ne pokretati integracione testove na produkcionoj bazi.
+`PHP_BIN` bira PHP za test pariteta. Node 22+, PHP 8.0+, WP 6.4+. `node_modules` se ne pakuje. U CI-u je dodat build i test prelaza PHP/TypeScript. Lokalni browser test: `PLAYWRIGHT_MODULE=/putanja/playwright-core AXE_PATH=/putanja/axe.min.js node tests/pod-kljucem/ui.cjs`; očekuje izdvojeni aktivni lokalni sajt na 127.0.0.1:8788. Za pregled svih 10 konfiguracija dodaj `PK_ADMIN_JSON` (privatna lokalna datoteka naloga) i `PK_VECTORS` (izlaz `logic.php --vectors`); nikada produkcione podatke. `PK_ARTIFACTS` bira folder za screenshot-ove. Za proveru bez WebGL-a pokreni `node tests/pod-kljucem/fallback.cjs` uz isti `PLAYWRIGHT_MODULE`. Nikada ne pokretati integracione testove na produkcionoj bazi.
 
 ## Privatnost i licence
 

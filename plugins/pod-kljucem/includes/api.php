@@ -13,11 +13,11 @@ final class PK_API {
         if(!class_exists('DI_Account_Rate')||!DI_Account_Rate::allow('pk-api',180,MINUTE_IN_SECONDS,PK_Store::actor(),1200))return new WP_Error('pk_rate','Previše zahteva. Sačekaj minut.',array('status'=>429));return true;
     }
     public static function respond($data) {return is_wp_error($data)?$data:new WP_REST_Response($data,200,array('Cache-Control'=>'private, no-store, max-age=0','Vary'=>'Cookie'));}
-    public static function bootstrap() {
-        $p=PK_Content::day(PK_Store::today());$actor=PK_Store::actor();$existing=PK_Store::native($actor,PK_Store::today());if($existing)PK_Store::sync($existing);
+    public static function bootstrap(WP_REST_Request $request) {
+        $p=PK_Content::day(PK_Store::today());$key=$request->get_param('preview');if($key!==null){if(!current_user_can('manage_options')||!is_string($key)||!($p=PK_Content::by_key($key)))return new WP_Error('pk_preview','Nedozvoljen pregled.',array('status'=>403));}$actor=PK_Store::actor();$existing=PK_Store::native($actor,PK_Store::today());if($existing)PK_Store::sync($existing);
         $practice=array();foreach(PK_Content::all(true) as $row){$q=json_decode($row['payload'],true);$practice[]=array('id'=>$q['id'],'title'=>$q['title']);}
         $archive=array();foreach(PK_Content::archives() as $row){$q=json_decode($row['payload'],true);$archive[]=array('day'=>$row['day_key'],'title'=>$q['title']);}
-        return self::respond(array('day'=>PK_Store::today(),'title'=>$p['title'],'story'=>$p['story'],'difficulty'=>$p['difficulty'],'number'=>(new DateTimeImmutable('2026-12-01'))->diff(new DateTimeImmutable(PK_Store::today()))->days+1,'next'=>(new DateTimeImmutable('tomorrow',new DateTimeZone('Europe/Belgrade')))->format(DATE_ATOM),'round'=>$existing?PK_Store::view($existing):null,'statistics'=>self::statistics($existing),'account'=>self::account(),'practice'=>$practice,'archive'=>$archive));
+        return self::respond(array('day'=>PK_Store::today(),'title'=>$p['title'],'story'=>$p['story'],'difficulty'=>$p['difficulty'],'number'=>(new DateTimeImmutable('2026-12-01'))->diff(new DateTimeImmutable(PK_Store::today()))->days+1,'next'=>(new DateTimeImmutable('tomorrow',new DateTimeZone('Europe/Belgrade')))->format(DATE_ATOM),'round'=>$existing?PK_Store::view($existing):null,'preview'=>PK_Store::preview($p,PK_Store::today()),'statistics'=>self::statistics($existing),'account'=>self::account(),'practice'=>$practice,'archive'=>$archive));
     }
     public static function statistics(?array $row): ?array {
         if(!$row||$row['scope']!=='daily'||!class_exists('DI_Daily_Scores'))return null;
