@@ -70,9 +70,14 @@ final class PK_Store {
     }
     public static function view(array $row): array {
         $p=json_decode($row['snapshot'],true);$s=json_decode($row['state'],true);$parts=array();
-        foreach($p['parts'] as $m){if(!PK_Engine::visible($m,$s['values']))continue;$public=array_intersect_key($m,array_flip(array('id','type','max','label','position','size')));$public['value']=$s['values'][$m['id']];$public['targets']=array_values(array_unique(array_column(array_filter($m['actions'],static function($a)use($s,$m){return $a['from']===$s['values'][$m['id']];}),'to')));$parts[]=$public;}
+        foreach($p['parts'] as $m){if(!PK_Engine::visible($m,$s['values']))continue;$public=array_intersect_key($m,array_flip(array('id','type','max','label','position','size','appearance')));$public['value']=$s['values'][$m['id']];$public['targets']=array_values(array_unique(array_column(array_filter($m['actions'],static function($a)use($s,$m){return $a['from']===$s['values'][$m['id']];}),'to')));$parts[]=$public;}
         $status=$s['status'];if($row['scope']==='daily'&&$row['day_key']!==self::today()&&$status==='in_progress')$status='expired';
         return array('id'=>$row['round_id'],'day'=>$row['day_key'],'scope'=>$row['scope'],'revision'=>(int)$row['revision'],'status'=>$status,'title'=>$p['title'],'inscription'=>$p['inscription']??null,'story'=>$p['story'],'difficulty'=>$p['difficulty'],'material'=>$p['material'],'parts'=>$parts,'moves'=>$s['moves'],'hints'=>$s['hints'],'resets'=>$s['resets'],'active'=>$s['active'],'canUndo'=>count($s['undo'])>0,'potential'=>PK_Engine::score($s['moves'],$p['optimal'],count($s['hints']),$s['resets']),'score'=>$s['score'],'optimal'=>$status==='completed'?$p['optimal']:null,'artifact'=>$status==='completed'?$p['artifact']:null,'puzzle'=>$p['id'],'puzzleVersion'=>$p['version']);
+    }
+    /** Read-only scene, never a round or an analytics event. */
+    public static function preview(array $p,string $day): array {
+        $state=array('values'=>PK_Engine::initial($p),'undo'=>array(),'moves'=>0,'hints'=>array(),'resets'=>0,'active'=>0,'status'=>'not_started','score'=>null);
+        return self::view(array('round_id'=>'preview','day_key'=>$day,'scope'=>'preview','revision'=>0,'snapshot'=>wp_json_encode($p),'state'=>wp_json_encode($state)));
     }
     public static function mutate(array $row,array $req) {
         global $wpdb;$id=$row['round_id'];$request=$req['requestId']??'';$version=$req['revision']??null;
@@ -87,9 +92,9 @@ final class PK_Store {
         if($row['scope']==='daily'&&$row['day_key']!==self::today())return new WP_Error('pk_expired','Stigao je novi izazov. Stari možeš igrati u arhivi.',array('status'=>410));
         $elapsed=time()-$s['last_seen'];if($elapsed>=0&&$elapsed<=40)$s['active']+=$elapsed;$s['last_seen']=time();
         if($command==='move'){
-            $part=$req['part']??'';$target=$req['target']??null;if(!is_string($part)||!is_int($target))return new WP_Error('pk_input','Neispravan potez.',array('status'=>400));
+            $part=$req['part']??'';$target=$req['target']??null;$tool=$req['tool']??'hand';if(!is_string($tool)||!in_array($tool,PK_Engine::TOOLS,true))return new WP_Error('pk_input','Nepoznat alat.',array('status'=>400));if(!is_string($part)||!is_int($target))return new WP_Error('pk_input','Neispravan potez.',array('status'=>400));
             $action=null;foreach($p['parts'] as $m)if($m['id']===$part)foreach($m['actions'] as $a)if($a['from']===$s['values'][$part]&&$a['to']===$target)$action=$a['id'];
-            try{if(!$action)throw new InvalidArgumentException();$next=PK_Engine::apply($p,$s['values'],$part,$action);}catch(InvalidArgumentException $e){return new WP_Error('pk_blocked','Mehanizam je blokiran. Istraži druge delove.',array('status'=>422));}
+            try{if(!$action)throw new InvalidArgumentException();$next=PK_Engine::apply($p,$s['values'],$part,$action,$tool);}catch(InvalidArgumentException $e){if($e->getMessage()==='tool')return new WP_Error('pk_tool','Ovaj alat ne naleže na taj deo.',array('status'=>422));return new WP_Error('pk_blocked','Mehanizam je blokiran. Istraži druge delove.',array('status'=>422));}
             $s['undo'][]=$s['values'];$s['undo']=array_slice($s['undo'],-128);$s['values']=$next;$s['moves']++;
         }elseif($command==='undo'){
             if(!$s['undo'])return new WP_Error('pk_undo','Nema prethodnog poteza.',array('status'=>422));$s['values']=array_pop($s['undo']);$s['moves']++;

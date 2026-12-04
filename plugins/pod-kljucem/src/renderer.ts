@@ -1,59 +1,157 @@
 import * as T from 'three';
-import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-export type Part={id:string;type:string;max:number;position:number[];size:number[];value:number;label:Record<string,string>;targets:number[]};
-export type RenderState={parts:Part[];material:string;status:string};
+export type Part={id:string;type:string;appearance?:string;max:number;position:number[];size:number[];value:number;label:Record<string,string>;targets:number[]};
+export type RenderState={id:string;parts:Part[];material:string;status:string};
+export type Contact={id:string|null;direction:number;x:number;y:number;drag:boolean};
+type Pointer={x:number;y:number;sx:number;sy:number;id:string|null;multi:boolean};
 export class PuzzleRenderer {
- private renderer:T.WebGLRenderer;private scene=new T.Scene();private camera=new T.PerspectiveCamera(38,1,.1,50);private controls:OrbitControls;private object=new T.Group();private ray=new T.Raycaster();private parts=new Map<string,T.Group>();private animation=0;private resize:ResizeObserver;private selected='';private disposed=false;private target=new Map<string,number>();private textures:T.Texture[]=[];private materials:T.Material[]=[];private last:RenderState|null=null;private dark=false;private pointer=[0,0];private onLost:(e:Event)=>void;
- constructor(private host:HTMLElement,private choose:(id:string)=>void,private message:(key:string)=>void){
-  this.renderer=new T.WebGLRenderer({antialias:devicePixelRatio<2,alpha:true,powerPreference:'low-power'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));this.renderer.setClearColor(0,0);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.25;host.append(this.renderer.domElement);
-  this.camera.position.set(5,3.8,5.7);this.controls=new OrbitControls(this.camera,this.renderer.domElement);this.controls.target.set(0,.15,0);this.controls.enableDamping=false;this.controls.enablePan=false;this.controls.minDistance=4.5;this.controls.maxDistance=12;this.controls.minPolarAngle=.15;this.controls.maxPolarAngle=Math.PI-.15;this.controls.addEventListener('change',()=>this.draw());
-  this.scene.add(new T.HemisphereLight(0xfff4df,0x526577,3));const key=new T.DirectionalLight(0xffe2b2,4);key.position.set(3,6,4);this.scene.add(key);const fill=new T.DirectionalLight(0xb5d9ee,2);fill.position.set(-4,2,-3);this.scene.add(fill);this.scene.add(this.object);
-  this.renderer.domElement.addEventListener('pointerdown',this.down);this.renderer.domElement.addEventListener('pointerup',this.up);host.addEventListener('keydown',this.key);
-  this.onLost=e=>{e.preventDefault();cancelAnimationFrame(this.animation);this.message('contextLost');};this.renderer.domElement.addEventListener('webglcontextlost',this.onLost);this.renderer.domElement.addEventListener('webglcontextrestored',this.restore);
-  this.resize=new ResizeObserver(()=>{const r=host.getBoundingClientRect();this.camera.aspect=r.width/Math.max(1,r.height);this.camera.updateProjectionMatrix();this.renderer.setSize(r.width,r.height,false);this.draw();});this.resize.observe(host);document.addEventListener('visibilitychange',this.visibility);
+ private renderer:T.WebGLRenderer;
+ private scene=new T.Scene();
+ private camera=new T.PerspectiveCamera(38,1,.1,50);
+ private object=new T.Group();
+ private ray=new T.Raycaster();
+ private parts=new Map<string,T.Group>();
+ private animation=0;
+ private resize:ResizeObserver;
+ private selected='';
+ private disposed=false;
+ private textures:T.Texture[]=[];
+ private materials:T.Material[]=[];
+ private last:RenderState|null=null;
+ private pointers=new Map<number,Pointer>();
+ private orbit=new T.Spherical(8.4,1.03,.72);
+ private look=new T.Vector3(0,.1,0);
+ private pinch=0;
+ private locked=false;
+ private cursor='pointer';
+ constructor(private host:HTMLElement,private contact:(c:Contact)=>void,private message:(key:string)=>void){
+  this.renderer=new T.WebGLRenderer({antialias:devicePixelRatio<2,alpha:true,powerPreference:'low-power'});
+  this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));this.renderer.setClearColor(0,0);
+  this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.25;
+  host.prepend(this.renderer.domElement);this.pose();
+  this.scene.add(new T.HemisphereLight(0xfff4df,0x526577,3));
+  const key=new T.DirectionalLight(0xffe2b2,4);key.position.set(3,6,4);this.scene.add(key);
+  const fill=new T.DirectionalLight(0xb5d9ee,2);fill.position.set(-4,2,-3);this.scene.add(fill,this.object);
+  const canvas=this.renderer.domElement;
+  canvas.addEventListener('pointerdown',this.down);canvas.addEventListener('pointermove',this.move);canvas.addEventListener('pointerup',this.up);canvas.addEventListener('pointercancel',this.cancel);canvas.addEventListener('lostpointercapture',this.cancel);
+  canvas.addEventListener('wheel',this.wheel,{passive:false});host.addEventListener('keydown',this.key);
+  canvas.addEventListener('webglcontextlost',this.lost);canvas.addEventListener('webglcontextrestored',this.restore);
+  this.resize=new ResizeObserver(()=>{const r=host.getBoundingClientRect();this.camera.aspect=r.width/Math.max(1,r.height);this.camera.updateProjectionMatrix();this.renderer.setSize(r.width,r.height,false);this.draw();});
+  this.resize.observe(host);document.addEventListener('visibilitychange',this.visibility);
  }
- private mat(color:T.ColorRepresentation,metalness=.1,roughness=.65){const m=new T.MeshStandardMaterial({color,metalness,roughness});this.materials.push(m);return m;}
+ private pose(){this.camera.position.copy(this.look).add(new T.Vector3().setFromSpherical(this.orbit));this.camera.lookAt(this.look);this.camera.updateMatrixWorld();}
+ private mat(color:T.ColorRepresentation,metalness=.1,roughness=.65,map?:T.Texture){const m=new T.MeshStandardMaterial({color,metalness,roughness,map});this.materials.push(m);return m;}
  private box(w:number,h:number,d:number,m:T.Material){return new T.Mesh(new RoundedBoxGeometry(w,h,d,2,.035),m);}
- private clear(){this.object.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose();});this.object.clear();this.materials.forEach(m=>m.dispose());this.materials=[];this.textures.forEach(t=>t.dispose());this.textures=[];this.parts.clear();this.target.clear();}
- private build(state:RenderState){this.clear();
-  const wood=this.mat(state.material==='wood'?0x664c35:state.material==='stone'?0x666d6c:0x8d754b,state.material==='brass'?.6:.15);const brass=this.mat(0xc9a66b,.75,.3);const dark=this.mat(0x242526,.2,.8);
+ private texture(kind:'wood'|'shadow'|'dial',max=0){
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d')!;
+  if(kind==='wood'){x.fillStyle='#bca583';x.fillRect(0,0,256,256);for(let y=0;y<256;y++){const a=.04+.05*(1+Math.sin(y*.33));x.strokeStyle=`rgba(40,22,9,${a})`;x.beginPath();for(let i=0;i<=256;i+=8){const yy=y+Math.sin(i*.026+y*.19)*2;x.lineTo(i,yy);}x.stroke();}}
+  else if(kind==='shadow'){const g=x.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'#0007');g.addColorStop(.65,'#0003');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,256,256);}
+  else{x.fillStyle='#b38c54';x.beginPath();x.arc(128,128,125,0,Math.PI*2);x.fill();x.fillStyle='#241c13';x.font='bold 30px Georgia';x.textAlign='center';x.textBaseline='middle';for(let i=0;i<=max;i++){const a=i*Math.PI*2/(max+1)-Math.PI/2;x.fillText(String(i),128+Math.cos(a)*88,128+Math.sin(a)*88);}}
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;this.textures.push(tex);return tex;
+ }
+ private clear(){this.object.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose();});this.object.clear();this.materials.forEach(m=>m.dispose());this.materials=[];this.textures.forEach(t=>t.dispose());this.textures=[];this.parts.clear();}
+ private build(state:RenderState){
+  this.clear();const wood=this.mat(state.material==='wood'?0x8c6240:state.material==='stone'?0x777d75:0xb39156,state.material==='brass'?.65:.08,.64,state.material==='wood'?this.texture('wood'):undefined);
+  const brass=this.mat(0xc9a66b,.75,.3),dark=this.mat(0x26231d,.2,.85),steel=this.mat(0xb6bdba,.86,.26);
+  const shadowMat=new T.MeshBasicMaterial({map:this.texture('shadow'),transparent:true,depthWrite:false});this.materials.push(shadowMat);
+  const shadow=new T.Mesh(new T.PlaneGeometry(5.6,4.2),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.y=-.94;this.object.add(shadow);
   const base=this.box(3,.2,2.2,wood);base.position.y=-.8;this.object.add(base);
   for(const [x,z,w,d] of [[0,-1.02,3,.16],[0,1.02,3,.16],[-1.42,0,.16,2.2],[1.42,0,.16,2.2]]){const wall=this.box(w,1.55,d,wood);wall.position.set(x,0,z);this.object.add(wall);}
   const interior=this.box(2.7,.05,1.9,dark);interior.position.y=-.65;this.object.add(interior);
-  // Brass frame rails and visible bolts make every face explorable.
-  for(const z of [-1.12,1.12])for(const x of [-1.2,1.2]){const rail=this.box(.08,1.5,.055,brass);rail.position.set(x,0,z);this.object.add(rail);}
-  for(const p of state.parts){const group=new T.Group();group.userData.part=p.id;group.position.fromArray(p.position);const [w,h,d]=p.size;let mesh:T.Mesh;
-   if(p.type==='hinge'){group.position.set(0,.9,-1.02);mesh=this.box(w,h,d,wood);mesh.position.z=1.02;const inset=this.box(w*.65,.03,d*.6,brass);inset.position.set(0,.11,1.02);group.add(inset);}
-   else if(p.type==='rotator'){mesh=new T.Mesh(new T.TorusGeometry(w/2,w*.12,10,40),brass);const notch=this.box(.08,w*.35,.05,dark);notch.position.set(0,w*.3,.1);group.add(notch);}
-   else if(p.type==='button'||p.type==='lock'){mesh=new T.Mesh(new T.CylinderGeometry(w/2,w/2,d,24),brass);mesh.rotation.x=Math.PI/2;const notch=this.box(.055,h*.45,.06,dark);notch.position.z=d;group.add(notch);}
-   else{mesh=this.box(w,h,d,brass);}
-   group.add(mesh);if(p.position[2]<-1&&p.type!=='hinge')group.rotation.y=Math.PI;this.object.add(group);this.parts.set(p.id,group);this.apply(group,p,p.value);this.target.set(p.id,p.value);
+  for(const z of [-1.12,1.12])for(const x of [-1.22,1.22]){const rail=this.box(.08,1.5,.055,brass);rail.position.set(x,0,z);this.object.add(rail);}
+  // Fixed corner rivets are deliberately smaller than interactive screw heads.
+  for(const z of [-1.14,1.14])for(const x of [-1.22,1.22])for(const y of [-.62,.62]){const rivet=new T.Mesh(new T.SphereGeometry(.045,8,6),brass);rivet.position.set(x,y,z);this.object.add(rivet);}
+  for(const p of state.parts){
+   const group=new T.Group();group.userData.part=p.id;const [w,h,d]=p.size;let mesh:T.Mesh;
+   if(p.appearance==='screw'){
+    mesh=new T.Mesh(new T.CylinderGeometry(w*.5,w*.5,d,24),steel);mesh.rotation.x=Math.PI/2;
+    const slot=this.box(w*.65,.045,.025,dark);slot.position.z=d*.52;group.add(slot);
+    const collar=new T.Mesh(new T.TorusGeometry(w*.57,.025,8,28),brass);collar.position.z=-d*.3;group.add(collar);
+   }else if(p.appearance==='cord'){
+    mesh=this.box(w,h,d,this.mat(0xc5a372,.03,.96));
+    for(const x of [-w*.4,w*.4]){const tie=this.box(.13,h*1.7,d*1.6,brass);tie.position.x=x;group.add(tie);}
+   }else if(p.appearance==='peg'){
+    mesh=new T.Mesh(new T.CylinderGeometry(w*.46,w*.4,d*1.8,16),wood);mesh.rotation.x=Math.PI/2;
+    const end=this.box(w*.34,.035,.018,dark);end.position.z=d*.95;group.add(end);
+   }else if(p.type==='hinge'){
+    mesh=this.box(w,h,d,wood);mesh.position.z=1.02;
+    const inset=this.box(w*.65,.03,d*.6,brass);inset.position.set(0,.11,1.02);group.add(inset);
+   }else if(p.type==='rotator'){
+    mesh=new T.Mesh(new T.CylinderGeometry(w/2,w/2,d,32),brass);mesh.rotation.x=Math.PI/2;
+    const face=new T.Mesh(new T.CircleGeometry(w*.48,40),this.mat(0xffffff,.5,.55,this.texture('dial',p.max)));face.position.z=d/2+.005;group.add(face);
+    const notch=this.box(.07,w*.18,.04,dark);notch.position.set(0,w*.31,d/2+.035);group.add(notch);
+   }else if(p.type==='button'||p.type==='lock'){
+    mesh=new T.Mesh(new T.CylinderGeometry(w/2,w/2,d,24),brass);mesh.rotation.x=Math.PI/2;
+    const notch=this.box(.055,h*.45,.04,dark);notch.position.z=d*.55;group.add(notch);
+   }else{mesh=this.box(w,h,d,brass);if(p.type==='slider'){const grip=this.box(w*.5,.04,d*1.1,dark);group.add(grip);}}
+   group.add(mesh);this.object.add(group);this.parts.set(p.id,group);this.apply(group,p,p.value);
   }
   if(state.status==='completed'){const gem=new T.Mesh(new T.IcosahedronGeometry(.36,0),this.mat(0xdfbd83,.75,.25));gem.position.y=.1;this.object.add(gem);}
  }
- private apply(g:T.Group,p:Part,v:number){g.position.fromArray(p.position);g.rotation.set(0,p.position[2]<-1&&p.type!=='hinge'?Math.PI:0,0);if(['rotator','button','lock'].includes(p.type)&&Math.abs(p.position[0])>1.4)g.rotation.y=Math.sign(p.position[0])*Math.PI/2;
-  if(p.type==='slider'){if(Math.abs(p.position[0])>1.4)g.position.z+=v*.65;else g.position.x+=v*.65;}
+ private apply(g:T.Group,p:Part,v:number){
+  g.position.fromArray(p.position);g.rotation.set(0,p.position[2]<-1&&p.type!=='hinge'?Math.PI:0,0);g.scale.setScalar(1);
+  if(['rotator','button','lock'].includes(p.type)&&Math.abs(p.position[0])>1.4)g.rotation.y=Math.sign(p.position[0])*Math.PI/2;
+  if(p.appearance==='screw'){const normal=new T.Vector3(0,0,1).applyQuaternion(g.quaternion);g.position.addScaledVector(normal,v*.11);g.rotateZ(-v*Math.PI*.7);}
+  else if(p.appearance==='cord'){g.scale.x=1-v*.16;g.scale.y=1-v*.6;g.position.y-=v*.35;}
+  else if(p.appearance==='peg'){const n=new T.Vector3(0,0,1).applyQuaternion(g.quaternion);g.position.addScaledVector(n,-v*.22);}
+  else if(p.type==='slider'){if(Math.abs(p.position[0])>1.4)g.position.z+=v*.65;else g.position.x+=v*.65;}
   else if(p.type==='hinge'){g.position.set(0,.9,-1.02);g.rotation.x=-v*1.65;}
   else if(p.type==='removable'){const n=new T.Vector3(p.position[0],0,p.position[2]).normalize();g.position.addScaledVector(n,v*1.1);}
   else if(p.type==='rotator')g.rotateZ(v*(Math.PI*2/(p.max+1)));
   else if(p.type==='lever')g.rotateZ(v*.9);
   else if(p.type==='lock')g.rotateZ(v*Math.PI/2);
-  else if(p.type==='button')g.position.z+=(p.position[2]<0?1:-1)*v*.13;
+  else if(p.type==='button'){const n=new T.Vector3(0,0,1).applyQuaternion(g.quaternion);g.position.addScaledVector(n,-v*.13);}
  }
- update(state:RenderState){if(this.disposed)return;const rebuild=!this.last||this.last.material!==state.material||this.last.status!==state.status||this.last.parts.map(p=>p.id).join()!==state.parts.map(p=>p.id).join();
-  if(rebuild){const previous=this.last;this.build(state);if(!previous){this.last=state;this.draw();return;}if(this.selected)this.select(this.selected);}else if(this.last&&state.parts.every(p=>this.last!.parts.find(o=>o.id===p.id)?.value===p.value)){this.last=state;return;}
-  const old=new Map(this.last!.parts.map(p=>[p.id,p.value]));this.last=state;cancelAnimationFrame(this.animation);const begin=performance.now();const duration=matchMedia('(prefers-reduced-motion:reduce)').matches?0:230;
+ update(state:RenderState){
+  if(this.disposed)return;
+  const previous=this.last;
+  const rebuild=!previous||previous.id!==state.id||previous.material!==state.material||previous.status!==state.status||previous.parts.map(p=>p.id).join()!==state.parts.map(p=>p.id).join();
+  if(rebuild){this.cancelPointers();this.build(state);this.last=state;this.select(this.selected);this.draw();return;}
+  if(state.parts.every(p=>previous.parts.find(o=>o.id===p.id)?.value===p.value)){this.last=state;return;}
+  const old=new Map(previous.parts.map(p=>[p.id,p.value]));this.last=state;cancelAnimationFrame(this.animation);
+  const begin=performance.now(),duration=matchMedia('(prefers-reduced-motion:reduce)').matches?0:280;
   const tick=()=>{if(this.disposed||document.hidden)return;const t=duration?Math.min(1,(performance.now()-begin)/duration):1;const e=1-Math.pow(1-t,3);for(const p of state.parts)this.apply(this.parts.get(p.id)!,p,(old.get(p.id)??p.value)+(p.value-(old.get(p.id)??p.value))*e);this.draw();if(t<1)this.animation=requestAnimationFrame(tick);};tick();
  }
- select(id:string){this.selected=id;for(const [key,g] of this.parts)g.traverse(o=>{if(o instanceof T.Mesh){if(!o.userData.ownMaterial){o.material=o.material.clone();o.userData.ownMaterial=true;this.materials.push(o.material);}if(o.material instanceof T.MeshStandardMaterial){o.material.emissive.set(key===id?0x79551f:0x000000);o.material.emissiveIntensity=key===id?.3:0;}}});this.draw();}
- theme(dark:boolean){this.dark=dark;this.renderer.toneMappingExposure=dark?1.35:1.15;this.draw();}
- reset(){this.camera.position.set(5,3.8,5.7);this.controls.target.set(0,.15,0);this.controls.update();this.draw();}
+ select(id:string){this.selected=id;for(const [key,g] of this.parts)g.traverse(o=>{if(o instanceof T.Mesh){if(!o.userData.ownMaterial){o.material=o.material.clone();o.userData.ownMaterial=true;this.materials.push(o.material);}if(o.material instanceof T.MeshStandardMaterial){o.material.emissive.set(key===id?0xa97732:0x000000);o.material.emissiveIntensity=key===id?.25:0;}}});this.draw();}
+ theme(dark:boolean){this.renderer.toneMappingExposure=dark?1.3:1.15;this.draw();}
+ lock(value:boolean){this.locked=value;}
+ toolCursor(svg:string){const source=svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/currentColor/g,'#c9a66b');this.cursor=`url("data:image/svg+xml,${encodeURIComponent(source)}") 12 12, pointer`;}
+ reset(){this.orbit.set(8.4,1.03,.72);this.pose();this.draw();}
  private draw(){if(!this.disposed&&!document.hidden)this.renderer.render(this.scene,this.camera);}
- private down=(e:PointerEvent)=>{this.pointer=[e.clientX,e.clientY];};
- private up=(e:PointerEvent)=>{if(Math.hypot(e.clientX-this.pointer[0],e.clientY-this.pointer[1])>7)return;const r=this.host.getBoundingClientRect();this.ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),this.camera);const hits=this.ray.intersectObject(this.object,true);if(!hits.length)return;let o:T.Object3D|null=hits[0].object;while(o&&!o.userData.part)o=o.parent;if(o?.userData.part)this.choose(o.userData.part);};
- private key=(e:KeyboardEvent)=>{if(e.target!==this.host)return;const delta=new T.Vector3().subVectors(this.camera.position,this.controls.target);const s=new T.Spherical().setFromVector3(delta);if(e.key==='ArrowLeft')s.theta-=.15;else if(e.key==='ArrowRight')s.theta+=.15;else if(e.key==='ArrowUp')s.phi=Math.max(.15,s.phi-.15);else if(e.key==='ArrowDown')s.phi=Math.min(Math.PI-.15,s.phi+.15);else if(e.key==='+'||e.key==='=')s.radius=Math.max(4.5,s.radius-.5);else if(e.key==='-')s.radius=Math.min(12,s.radius+.5);else return;e.preventDefault();this.camera.position.copy(this.controls.target).add(new T.Vector3().setFromSpherical(s));this.controls.update();this.draw();};
- private visibility=()=>{if(!document.hidden&&this.last){for(const p of this.last.parts)this.apply(this.parts.get(p.id)!,p,p.value);this.draw();}else cancelAnimationFrame(this.animation);};
+ private hit(e:PointerEvent):{id:string|null;object:boolean}{
+  const r=this.host.getBoundingClientRect();this.ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),this.camera);
+  const hits=this.ray.intersectObject(this.object,true).filter(h=>!(h.object instanceof T.Mesh&&h.object.material instanceof T.MeshBasicMaterial));
+  if(!hits.length)return{id:null,object:false};let o:T.Object3D|null=hits[0].object;while(o&&!o.userData.part)o=o.parent;return{id:o?.userData.part??null,object:true};
+ }
+ private down=(e:PointerEvent)=>{if(e.button!==0)return;const hit=this.hit(e);this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,id:hit.id,multi:false});this.renderer.domElement.setPointerCapture(e.pointerId);if(this.pointers.size>1){for(const p of this.pointers.values())p.multi=true;const [a,b]=[...this.pointers.values()];this.pinch=Math.hypot(a.x-b.x,a.y-b.y);}if(hit.id)this.select(hit.id);};
+ private move=(e:PointerEvent)=>{
+  const p=this.pointers.get(e.pointerId);if(!p){this.renderer.domElement.style.cursor=this.hit(e).id?this.cursor:'grab';return;}
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(this.pointers.size>1){const [a,b]=[...this.pointers.values()];const distance=Math.hypot(a.x-b.x,a.y-b.y);if(distance&&this.pinch)this.orbit.radius=T.MathUtils.clamp(this.orbit.radius*this.pinch/distance,5,12);this.pinch=distance;this.pose();this.draw();return;}
+  if(p.multi)return;
+  if(!p.id){this.orbit.theta-=dx*.008;this.orbit.phi=T.MathUtils.clamp(this.orbit.phi-dy*.008,.15,Math.PI-.15);this.pose();this.draw();}
+ };
+ private up=(e:PointerEvent)=>{
+  const p=this.pointers.get(e.pointerId);if(!p)return;this.pointers.delete(e.pointerId);
+  if(p.multi||this.locked)return;
+  const dx=e.clientX-p.sx,dy=e.clientY-p.sy,drag=Math.hypot(dx,dy)>10;
+  if(!p.id){if(!drag&&this.hit(e).object)this.contact({id:null,direction:1,x:e.clientX,y:e.clientY,drag:false});return;}
+  let direction=e.shiftKey?-1:1;
+  if(drag){const part=this.last?.parts.find(v=>v.id===p.id);if(!part)return;
+   if(part.type==='slider'){
+    const start=new T.Vector3(...part.position as [number,number,number]);const end=start.clone().add(Math.abs(part.position[0])>1.4?new T.Vector3(0,0,.65):new T.Vector3(.65,0,0));start.project(this.camera);end.project(this.camera);
+    direction=dx*(end.x-start.x)-dy*(end.y-start.y)<0?-1:1;
+   }else if(part.type==='hinge')direction=dy>0?-1:1;
+   else direction=(Math.abs(dx)>Math.abs(dy)?dx:-dy)<0?-1:1;
+  }
+  this.contact({id:p.id,direction,x:e.clientX,y:e.clientY,drag});
+ };
+ private cancel=(e:PointerEvent)=>{this.pointers.delete(e.pointerId);};
+ private cancelPointers(){this.pointers.clear();}
+ private wheel=(e:WheelEvent)=>{if(!e.ctrlKey)return;e.preventDefault();this.orbit.radius=T.MathUtils.clamp(this.orbit.radius+e.deltaY*.01,5,12);this.pose();this.draw();};
+ private key=(e:KeyboardEvent)=>{if(e.target!==this.host)return;if(e.key==='ArrowLeft')this.orbit.theta-=.15;else if(e.key==='ArrowRight')this.orbit.theta+=.15;else if(e.key==='ArrowUp')this.orbit.phi=Math.max(.15,this.orbit.phi-.15);else if(e.key==='ArrowDown')this.orbit.phi=Math.min(Math.PI-.15,this.orbit.phi+.15);else if(e.key==='+'||e.key==='=')this.orbit.radius=Math.max(5,this.orbit.radius-.5);else if(e.key==='-')this.orbit.radius=Math.min(12,this.orbit.radius+.5);else return;e.preventDefault();this.pose();this.draw();};
+ private lost=(e:Event)=>{e.preventDefault();cancelAnimationFrame(this.animation);this.cancelPointers();this.message('contextLost');};
  private restore=()=>this.draw();
- dispose(){this.disposed=true;cancelAnimationFrame(this.animation);this.resize.disconnect();this.controls.dispose();this.clear();this.renderer.domElement.removeEventListener('pointerdown',this.down);this.renderer.domElement.removeEventListener('pointerup',this.up);this.host.removeEventListener('keydown',this.key);document.removeEventListener('visibilitychange',this.visibility);this.renderer.domElement.removeEventListener('webglcontextlost',this.onLost);this.renderer.domElement.removeEventListener('webglcontextrestored',this.restore);this.renderer.dispose();this.renderer.domElement.remove();}
+ private visibility=()=>{this.cancelPointers();if(!document.hidden&&this.last){for(const p of this.last.parts)this.apply(this.parts.get(p.id)!,p,p.value);this.draw();}else cancelAnimationFrame(this.animation);};
+ dispose(){this.disposed=true;cancelAnimationFrame(this.animation);this.resize.disconnect();this.clear();const c=this.renderer.domElement;c.removeEventListener('pointerdown',this.down);c.removeEventListener('pointermove',this.move);c.removeEventListener('pointerup',this.up);c.removeEventListener('pointercancel',this.cancel);c.removeEventListener('lostpointercapture',this.cancel);c.removeEventListener('wheel',this.wheel);this.host.removeEventListener('keydown',this.key);document.removeEventListener('visibilitychange',this.visibility);c.removeEventListener('webglcontextlost',this.lost);c.removeEventListener('webglcontextrestored',this.restore);this.renderer.dispose();c.remove();}
 }

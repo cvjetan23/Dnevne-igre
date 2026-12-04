@@ -20,7 +20,7 @@ git tag -a suite-2026.12.02 -m 'Zajedničko izdanje Dnevnih igara'
 git push origin suite-2026.12.02
 ```
 
-5. Tag pokreće iste provere i determinističku izgradnju. Posle uspeha, workflow objavljuje GitHub Release sa sedam zasebnih ZIP-ova (pet osnovnih dodataka i dva opciona alata za selidbu) i `SHA256SUMS`. U beleške dodaj funkcionalne promene i poznata ograničenja.
+5. Tag pokreće iste provere i determinističku izgradnju. Posle uspeha, workflow objavljuje GitHub Release sa osam zasebnih ZIP-ova (šest osnovnih dodataka i dva opciona alata za selidbu) i `SHA256SUMS`. U beleške dodaj funkcionalne promene i poznata ograničenja.
 6. Instalacija na WordPress je zaseban, ručni postupak. Ovaj repozitorijum nema automatski deploy niti produkcione kredencijale.
 
 Za probno izdanje koristi tag `suite-test-*`; workflow ga objavljuje kao **prerelease**. Ne pomeraj objavljen tag i ne menjaj sadržaj postojećeg ZIP-a. Napravi novu verziju/tag za ispravku.

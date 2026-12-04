@@ -1,5 +1,14 @@
 # Beleške repozitorijuma
 
+## Pod ključem 0.2.0 — direktno istraživanje kutije
+
+- Radni sto sa izborom ruke, šrafcigera, makaza i čekića. Dodir i prevlačenje mehanizma izvode potez; telo/pozadina okreću predmet. Kratki komentari ostaju unutar scene.
+- Pregled kutije je read-only. Prvi namerni potez potvrđuje početak; jezik, kamera i alat ne stvaraju partiju. Numeričke kontrole i duži sadržaj su sklopljeni, uz dostupan WebGL fallback.
+- Server proverava alat kao deo akcije. Pogrešan alat ne menja stanje, reviziju ili rezultat. Potvrđene radnje zadržavaju replay/CAS zaštitu.
+- Verzija 2 sedam kutija i tri vežbe dodaje šrafove, vezice i klinove. Stari snapshot-i, raspored i status dostupnosti ostaju sačuvani; nema migracije šeme partija.
+- CSS nove radionice dolazi kao `workshop.css`, znak je ugrađen iz proverenog SVG-a. Pakovanje ne zavisi od starih putanja koje su na živom sajtu vraćale 404.
+- I dalje test izdanje uz portal 3.1.4+. GitHub paket nije dokaz instalacije ili stvarne provere na produkciji.
+
 ## Srbija na dlanu 4.4.3
 
 - Mobilno podnožje ima manje praznog prostora i linkove van zone plutajuće prečice. Oznaka autora ostaje unutar širine podnožja.

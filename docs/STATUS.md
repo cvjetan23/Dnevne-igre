@@ -1,22 +1,23 @@
 # Stanje izvora i granice provere
 
-Pregled dopunjen 3. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne prenosi produkcione korisnike ili konfiguraciju. Google Identity Services 4.3.0 je zasebno postavljen na živi WordPress 3. decembra, uz proveru i rezervnu kopiju postojećih izmenjenih fajlova.
+Pregled dopunjen 4. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne prenosi produkcione korisnike ili konfiguraciju. Google Identity Services 4.3.0 je zasebno postavljen na živi WordPress 3. decembra, uz proveru i rezervnu kopiju postojećih izmenjenih fajlova.
 
 ## Poreklo
 
 | Dodatak | Verzija | Uključeni izvor |
 |---|---|---|
-| dnevne-igrice | 3.1.2 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
-| srbija-na-dlanu | 4.4.2 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
+| dnevne-igrice | 3.1.4 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
+| srbija-na-dlanu | 4.4.3 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
 | vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
+| pod-kljucem | 0.2.0 | test izdanje, direktna 3D radionica sa alatima; lokalno i CI provereno, postavljanje nove verzije na produkciju nije potvrđeno |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 
 Prethodna istorija i grane repozitorijuma su očuvane. Stari ZIP-ovi i ranije verzije ostaju u istoriji. Novi paketi dolaze iz manifesta i objavljuju se u Releases.
 
-Zaseban dodatak za prečicu uklonjen je iz aktuelnog izvora i novih paketa. Ostaje u istoriji prethodnog izdanja. Globalni stiker preko jednog site-wide snippeta planiran je za kasnije i nije implementiran ovim izdanjem.
+Zaseban dodatak za prečicu uklonjen je iz aktuelnog izvora i novih paketa. Ostaje u istoriji prethodnog izdanja. Zajednički site-wide snippet za stiker pripremljen je u `tools/site-snippets`; GitHub ZIP igre ga ne instalira automatski. Produkciona ugradnja se proverava zasebno.
 
 ## Šta proveravamo
 
@@ -62,3 +63,9 @@ Lokalno je reprodukovan Firefox odgovor 403 `snd_google_origin` sa privatne stra
 ## Pod ključem 0.1.0 (4. decembar 2026)
 
 Dodat je šesti instalacioni dodatak i deveta naša igra. Nova igra ostaje neaktivno test izdanje:7 dnevnih kutija/3 vežbe, server/3D/admin, povezan nalog i analitika. ZIP-ovi su provereni na izdvojenoj WordPress bazi. Produkciona instalacija nije izvršena zbog Anti-Bot prijavne stranice. [Stvarni nalazi, testovi i ograničenja](pod-kljucem/DELIVERY.md).
+
+## Pod ključem 0.2.0 (4. decembar 2026)
+
+Direktne interakcije na predmetu, četiri stvarna alata, kratki oblačići i sklopljene pomoćne kontrole. Sedam kutija i tri vežbe imaju nove nepromenljive verzije; postojeće partije i raspored ostaju sačuvani. Lokalno su provereni direktni dodiri/povlačenja, 10 rešivih konfiguracija, četiri širine/obe teme/tri jezika, tastatura bez WebGL-a i nadogradnja stvarnog ZIP-a sa 0.1.0. [Detalji i granice provere](qa/2026-12-04-pod-kljucem-workshop.md).
+
+Produkcioni HTTPS pregled i dalje pokazuje CAPTCHA na `/wp-login.php` i `di_game_unavailable` za novu igru. To potvrđuje trenutnu nedostupnost javnog igranja, a ne uspešnu instalaciju 0.2.0. Ovim radom nije promenjen produkcioni status igre.
