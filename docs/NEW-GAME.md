@@ -25,7 +25,7 @@ Kopiraj ovaj obrazac u issue/PR nove igre. Uz svaku stavku upiši odgovor, link 
 
 - [ ] Logo u headeru i footeru, favicon, zasebna share slika i čitljive varijante za obe teme.
 - [ ] Meni sa potrebnim stavkama; na Vukovom vezu, Oku kustosa i Tragu krune bez dodatne stavke „Dnevne igre“ gore.
-- [ ] Obavezan zajednički **stiker sa linkom ka Dnevnim igrama** na svakom ekranu. Dodaje se jednim globalnim code snippetom na nivou sajta, bez zasebnog dodatka ili kopiranja u pojedinačne igre; implementacija snippeta sledi kasnije prema [planu](SITE-SNIPPETS.md). Desktop varijanta sa tekstom, mobilna kompaktna; ne sme prekriti odgovor, dugme ili fokus.
+- [ ] Obavezan zajednički **stiker sa linkom ka Dnevnim igrama** na svakom ekranu. Dodaje se jednim globalnim code snippetom na nivou sajta, bez zasebnog dodatka ili kopiranja u pojedinačne igre; globalni uvoz i provera su opisani u [uputstvu](SITE-SNIPPETS.md). Desktop varijanta sa tekstom, mobilna kompaktna; ne sme prekriti odgovor, dugme ili fokus.
 - [ ] U footeru kontakt, politika privatnosti i potpis **cvjetan.dev** sa linkom. Na mobilnom potpis levo, u toku footera; stiker ostaje zaseban element.
 - [ ] Uvod kratak i smislen; igrač odmah vidi igru kada je to dogovoreni tok.
 

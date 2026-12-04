@@ -166,7 +166,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem 1rem; }
 .footer-links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .footer-author { display: inline-flex; align-items: center; gap: .4rem; justify-self: end; min-height: 2.75rem; border-radius: .5rem; font-size: .9rem; font-weight: 650; white-space: nowrap; }
-.footer-author-mark { flex: 0 0 1.4rem; height: 1.4rem; background-color: #555a24; mask: url(cvjetan-icon.png) center / contain no-repeat; }
+.footer-author-mark { flex: 0 0 1.4rem; width: 1.4rem; height: 1.4rem; background-color: #555a24; mask: url(cvjetan-icon.png) center / contain no-repeat; }
 :root[data-theme="dark"] .footer-author-mark { background-color: #d4de97; }
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) .footer-author-mark { background-color: #d4de97; }

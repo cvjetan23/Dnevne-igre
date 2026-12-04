@@ -25,12 +25,13 @@ def main():
     args = parser.parse_args()
     roots = [ROOT / item for item in ('plugins', 'tests', 'tools/migration/plugins')]
     php_files = sorted(file for root in roots for file in root.rglob('*.php'))
-    js_files = sorted(file for root in roots for file in root.rglob('*') if file.suffix in ('.js', '.cjs', '.mjs'))
+    js_files = sorted(file for root in roots for file in root.rglob('*') if file.suffix in ('.js', '.cjs', '.mjs') and 'node_modules' not in file.parts)
     for file in php_files:
         run([PHP, '-l', file], quiet=True)
     for file in js_files:
         run(['node', '--check', file], quiet=True)
     print(f'Syntax OK: {len(php_files)} PHP and {len(js_files)} JavaScript files.', flush=True)
+    run([PHP, ROOT / 'tests/pod-kljucem/logic.php'])
     for file in FRONTEND:
         run(['node', ROOT / 'tests/srbija-na-dlanu' / file])
     if args.wordpress:
@@ -42,6 +43,7 @@ def main():
         run([PHP, ROOT / 'tests/google-identity.php'])
         run([PHP, ROOT / 'tests/google-identity.php', 'shared'])
         run([PHP, ROOT / 'tests/player-accounts.php'])
+        run([PHP, ROOT / 'tests/pod-kljucem/integration.php'])
         run([PHP, ROOT / 'tests/wordpress-fixture.php', 'enable'])
         try:
             for file in SERVER:

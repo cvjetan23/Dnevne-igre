@@ -37,7 +37,7 @@ final class DI_Players {
     public static function native($game,$actor,$day) {
         if (!$actor) return null; global $wpdb;
         $tables=array('trag-krune'=>array('tk_rounds','day_key','identity_key'),'vukov-vez'=>array('vv_players','day','actor'),'oko-kustosa'=>array('oko_rounds','day_key','identity_key'));
-        if (!isset($tables[$game])) return null;
+        if (!isset($tables[$game])) return apply_filters('di_player_native_row', null, $game, $actor, $day);
         list($suffix,$date,$identity)=$tables[$game];$table=$wpdb->prefix.$suffix;
         if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($table)))!==$table) return null;
         return $wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE $date=%s AND $identity=%s",$day,$actor),ARRAY_A);
@@ -84,6 +84,7 @@ final class DI_Players {
         if (class_exists('TK_Daily')) TK_Daily::sync_account();
         if (class_exists('OKO_Game') && method_exists('OKO_Game','account_sync')) OKO_Game::account_sync();
         self::sync_geography();
+        do_action('dnevne_igre_sync_players');
     }
     public static function migrate_geography_batch() {
         if(!self::ready()||!class_exists('SND_Ranking')||!SND_Ranking::ready())return;
@@ -134,7 +135,7 @@ final class DI_Players {
         $mine=array_values(array_filter($rows,static function($r){return $r['me'];}));
         return array('rows'=>array_slice($rows,($page-1)*25,25),'count'=>count($rows),'mine'=>$mine[0]??null);
     }
-    public static function erase($id) {global $wpdb;if (self::ready()) {$owned=$wpdb->get_results($wpdb->prepare('SELECT game_key,identity_key FROM '.self::table().' WHERE user_id=%d',$id),ARRAY_A);foreach($owned as $entry){$map=array('trag-krune'=>array('tk_rounds','identity_key'),'vukov-vez'=>array('vv_players','actor'),'oko-kustosa'=>array('oko_rounds','identity_key'));if(isset($map[$entry['game_key']])){list($suffix,$key)=$map[$entry['game_key']];$wpdb->delete($wpdb->prefix.$suffix,array($key=>$entry['identity_key']));}}$wpdb->delete(self::table(),array('user_id'=>$id));$wpdb->delete($wpdb->prefix.'di_player_claims',array('user_id'=>$id));}foreach(array('di_player_profile','di_player_favorites') as $key)delete_user_meta($id,$key);}
+    public static function erase($id) {do_action('dnevne_igre_erase_player', $id);global $wpdb;if (self::ready()) {$owned=$wpdb->get_results($wpdb->prepare('SELECT game_key,identity_key FROM '.self::table().' WHERE user_id=%d',$id),ARRAY_A);foreach($owned as $entry){$map=array('trag-krune'=>array('tk_rounds','identity_key'),'vukov-vez'=>array('vv_players','actor'),'oko-kustosa'=>array('oko_rounds','identity_key'));if(isset($map[$entry['game_key']])){list($suffix,$key)=$map[$entry['game_key']];$wpdb->delete($wpdb->prefix.$suffix,array($key=>$entry['identity_key']));}}$wpdb->delete(self::table(),array('user_id'=>$id));$wpdb->delete($wpdb->prefix.'di_player_claims',array('user_id'=>$id));}foreach(array('di_player_profile','di_player_favorites') as $key)delete_user_meta($id,$key);}
 }
 add_action('deleted_user',array('DI_Players','erase'));
 

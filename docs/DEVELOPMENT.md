@@ -3,7 +3,7 @@
 ## Alati
 
 - Python 3.10+ za proverljivo pakovanje i offline obnovu fotografija.
-- Node.js 22 za sintaksu i postojeće frontend regresije; nema obaveznog npm koraka za igre.
+- Node.js 22 za sintaksu i postojeće frontend regresije; postojeće igre nemaju obavezan npm korak. Pod ključem ima zaseban TypeScript/Vite build.
 - PHP 8.3, WordPress 6.4+ i MySQL/MariaDB za integraciju. Lokalno je proveren i PHP 8.4 sa SQLite test instalacijom. Minimalne verzije u zaglavljima dodataka nisu zasebno potvrđene ovom CI matricom.
 - Git i WP-CLI za lokalno povezivanje dodataka.
 
@@ -13,7 +13,7 @@ cd Dnevne-igre
 python3 tools/build.py
 ```
 
-U zasebnom WordPressu postavi `WP_ENVIRONMENT_TYPE` na `local` ili `development`. Poveži pet direktorijuma iz `plugins/` sa njegovim `wp-content/plugins/` (simbolički link za svaki dodatak ili kopiranje). Aktiviraj zajednički dodatak `dnevne-igrice` i četiri dodatka igara. Na Windows-u možeš koristiti izgrađene ZIP-ove umesto linkova. Ne povezuj testove sa produkcionom bazom.
+U zasebnom WordPressu postavi `WP_ENVIRONMENT_TYPE` na `local` ili `development`. Poveži šest direktorijuma iz `plugins/` sa njegovim `wp-content/plugins/` (simbolički link za svaki dodatak ili kopiranje). Aktiviraj zajednički dodatak `dnevne-igrice` i pet dodataka igara. Na Windows-u možeš koristiti izgrađene ZIP-ove umesto linkova. Ne povezuj testove sa produkcionom bazom.
 
 Podesi test domen, lepe stalne veze i vremensku zonu **Europe/Belgrade**. SMTP i OAuth ostavi isključene za običan razvoj. Test korisnike napravi u lokalnoj bazi sa izmišljenim adresama pod `example.invalid`.
 
@@ -22,7 +22,7 @@ Podesi test domen, lepe stalne veze i vremensku zonu **Europe/Belgrade**. SMTP i
 ```sh
 # PHP i JavaScript sintaksa i četiri frontend regresiona testa
 python3 tools/check.py
-# Zajednička integracija svih pet dodataka i server regresije
+# Zajednička integracija svih šest dodataka i server regresije
 WP_ROOT=/putanja/do/test-wordpressa python3 tools/check.py --wordpress
 # Jedan integracioni test
 WP_ROOT=/putanja/do/test-wordpressa php tests/integration.php
@@ -47,3 +47,5 @@ Lokalne third-party biblioteke zadržavaju svoja obaveštenja o licenci. Ne kopi
 `tests/player-navigation.cjs` koristi isti privatni `DI_BROWSER_CONFIG`, uz `routes.catalogue` i `routes.games` (mapa igre sa `url`). Proverava stvarnu geometriju naloga/teme/rang-linka na 1360/768/390/320 px, otvaranje bez pomeranja sadržaja, apsolutno pozicioniranje/slojeve i skrol na niskim ekranima, Escape/fokus menija i prijave, širine/radius polja, promenu tema, podnožje i navigaciju bez JavaScript-a. Pokreće se istim Playwright/Chromium podešavanjima kao dizajn test.
 
 `tests/player-sticky.cjs` koristi isti privatni loopback `DI_BROWSER_CONFIG` sa `routes`. Proverava zaglavlje pri vrhu posle skrolovanja, neprozirnu pozadinu, pomeraj sidara i apsolutni meni bez promene položaja sadržaja na 320/390/768/1360 px. Opcioni `DI_STICKY_TARGET` sužava proveru na jedan ključ igre. Produkcioni generički template vezan je za domen dnevneigre.rs, pa lokalna 404 stranica aktivne WP teme nije predstavljena kao portalov template.
+
+Za Pod ključem: `npm --prefix plugins/pod-kljucem ci --ignore-scripts`, zatim `npm --prefix plugins/pod-kljucem run build` i `npm --prefix plugins/pod-kljucem test`. Izgrađeni lokalni moduli su u assets/dist; node_modules nije deo WordPress ZIP-a. [Uputstvo](../plugins/pod-kljucem/README.md).

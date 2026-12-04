@@ -43,4 +43,8 @@ Ako ažuriranje zakaže, vrati prethodni poznati ZIP i proceni da li migracija z
 
 ## Zajednički nalozi
 
-Od portala 3.0.0 koristi se jedan popup i privatni Moj nalog za naše igre. Ažurirati svih pet javnih dodataka zajedno i otvoriti admin za migracije. Podešavanja: **Dnevne igre → Nalozi**. Postojeći korisnici i Google veze ostaju isti. [Tokovi, podaci i povratak](PLAYER-ACCOUNTS.md).
+Od portala 3.0.0 koristi se jedan popup i privatni Moj nalog za naše igre. Ažurirati zajednički dodatak i instalirane dodatke igara zajedno i otvoriti admin za migracije. Podešavanja: **Dnevne igre → Nalozi**. Postojeći korisnici i Google veze ostaju isti. [Tokovi, podaci i povratak](PLAYER-ACCOUNTS.md).
+
+## Pod ključem — neaktivno test izdanje
+
+Najpre instalirati portal 3.1.4+, zatim Pod ključem 0.1.0. Aktivacija kreira stranicu jednom i ostavlja status Neaktivna. Privatni pregled je u meniju Pod ključem; ne koristi javnu analitiku. Zajednički stiker je jedan odvojen Code Snippets uvoz. [Detalji instalacije, sadržaja i provera](../plugins/pod-kljucem/README.md).

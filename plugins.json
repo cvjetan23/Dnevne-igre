@@ -38,5 +38,14 @@
     "path": "tools/migration/plugins/dnevne-igre-prenos",
     "entry": "dnevne-igre-prenos.php",
     "type": "migration"
+  },
+  "pod-kljucem": {
+    "path": "plugins/pod-kljucem",
+    "entry": "pod-kljucem.php",
+    "version_constant": "PK_VERSION",
+    "type": "game",
+    "exclude_dirs": [
+      "node_modules"
+    ]
   }
 }
