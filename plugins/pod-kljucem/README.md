@@ -1,0 +1,97 @@
+# Pod ključem · 0.1.0
+
+Dnevna 3D mehanička zagonetka za Dnevne igre. Sedam originalnih proceduralnih kutija i tri stalne vežbe. Srpska latinica, ćirilica i engleski; svetla/tamna tema; miš, dodir i HTML kontrole za tastaturu.
+
+**Test izdanje. Aktivacija dodatka ostavlja igru neaktivnom.** Potreban je zajednički dodatak **Dnevne igre 3.1.4+**. Ne aktivirati igru javno bez uredničkog pregleda i izričitog odobrenja vlasnika.
+
+## Instalacija i pregled
+
+1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.1.0.zip`.
+2. Aktiviraj oba dodatka. Stranica `/pod-kljucem/` nastaje jednom; status igre ostaje **Neaktivna**.
+3. U admin meniju **Pod ključem** otvori **3D pregled** odabrane zagonetke. Taj pristup zahteva prijavljenog administratora; partija ima test scope i ne ulazi u javne rezultate.
+4. Alternativno u **Naše igre** izaberi **U testiranju**. Tada direktnu stranicu i API može koristiti administrator, dok gost dobija 404.
+5. Prođi svih 7 kutija i 3 vežbe na telefonu i računaru. Tek posle pregleda i odobrenja status može postati **Aktivna**.
+
+Deaktivacija čuva tabele, raspored i partije, a svoju stranicu privremeno postavlja kao nacrt. Reaktivacija je vraća. Postojeća tuđa stranica sa istim slugom nikada se ne prepisuje. Ažuriranje ne briše status ni objavljene verzije. Pre migracije praviti privatnu rezervu baze; stari ZIP ne vraća šemu baze.
+
+## Struktura
+
+- `pod-kljucem.php`: životni ciklus, registracija, dostupnost, nalog i zajednička navigacija.
+- `includes/engine.php`: čista diskretna logika, validator, BFS i bodovanje.
+- `includes/store.php`: migracije, potpisani gost, partije, CAS/transakcije/potvrde zahteva, trajni sync flagovi i održavanje.
+- `includes/api.php`: same-origin REST, vlasništvo, dnevni/test/vežbovni/arhivski režim i prijave.
+- `includes/content.php`, `admin.php`: nepromenljive verzije, raspored, JSON uvoz/izvoz i pregled.
+- `includes/privacy.php`, `seo.php`: izvoz/brisanje, dodatak politici, postojeći SEO sistemi i originalna OG slika.
+- `data/*.php`: početne **JSON** konfiguracije u PHP omotaču; direktan HTTP pristup ne otkriva sadržaj. Ne menjati ih u javno dostupne `.json` fajlove.
+- `schema.json`: dokumentovana JSON šema 1; dodatni semantički uslovi i BFS sprovode se u PHP validatoru.
+- `src/`: TypeScript interfejs, lokalizacija, Three.js prikaz i paritetna implementacija pravila za testove.
+- `assets/dist/`: izgrađeni lokalni ES moduli; Three.js se učitava tek kada se pokrene/nastavi partija. Nema CDN-a.
+
+## Dodavanje nove zagonetke
+
+1. U **Pod ključem** klikni **Nova verzija / dupliraj** ili nalepi izvezeni JSON.
+2. Za novu kutiju promeni `id`, naziv, priču, natpis, artefakt i raspored delova. Za izmenu postojeće povećaj `version`.
+3. Definiši mehanizme: `id`, `type`, lokalizovani `label`, `position`, `size`, `initial`, `max`, `actions`; po potrebi `reveal`.
+4. Akcija ima `id`, `from`, `to`, opcioni `requires` i `effects`. Uslovi su jednakosti svih navedenih stanja. `effects` menja povezane delove u istom potezu. Ista kombinacija from/to po delu mora biti jednoznačna.
+5. `win` navodi uslove pobede. `hint` je prvi tekstualni trag; drugi se izvodi iz sledećeg rešivog mehanizma, treći iz jedne konkretne sledeće akcije.
+6. Navedi autora, licencu, izvore i datum provere. Potvrdi ručni pregled. **Proveri rešivost i sačuvaj** odbija neispravan/neproveren sadržaj. BFS dokazuje najkraći put do 50000 stanja; prekoračenje ograničenja nije dokaz optimalnosti i sprečava snimanje.
+7. Otvori 3Dpregled, proveri obe teme, sve strane, vidljivost delova, natpise i fizički smisao zavisnosti. Validator geometrije proverava veličine/granice; ne zamenjuje uredničku proveru kolizija.
+8. Zakaži budući datum. Današnji izbor je zaključan čim neko započne zvaničnu ili današnju test partiju.
+
+Izvoz sadrži samo konfiguraciju. Ne izvozi korisnike, tokene, rezultate ili prijave. Postojeća id/verzija nikada se ne prepisuje; započeta partija čuva ceo privatni snapshot. Za novi tip mehanizma treba dopuniti renderer, oba pravila, šemu i testove. Nasumičan GLB/JavaScript/URL se ne izvršava iz konfiguracije.
+
+## Pravila i rezultat
+
+Jedna zvanična dnevna partija po identitetu; novi dan po `Europe/Belgrade`, uključujući DST. Učitavanje nije početak: potrebno je dugme **Započni igru** i server. Kamera/zoom i blokirani potezi su besplatni. Prijava je opciona. Gost koji se prijavi zadržava postojeći identitet partije, a rezultat se odmah prenosi na zajednički nalog.
+
+`max(10,100 − 2×max(0,moves−optimal−2) − hintPenalty − 5×resets)`
+
+Kazne za 0/1/2/3 otkrivena nagoveštaja su 0/5/15/30. Dva poteza preko optimalnog su prostor za istraživanje. Undo je novi potez. Reset dodaje samo zasebnu kaznu i čuva brojače. Čuva se poslednjih 128 stanja za Undo. Tri nivoa pomoći se otkrivaju jednom; njihov tekst se posle ponovo čita besplatno. Odustajanje potvrđuje 0 poena. Nezavršene dnevne partije se zaključavaju u ponoć; arhiva je odvojena. Zvaničan završetak se ne resetuje. Vežba, arhiva i test mogu se resetovati i nakon završetka.
+
+Vreme je približna statistika zasnovana na serverskim intervalima do 40 sekundi i heartbeat-u pri vidljivoj/aktivnoj stranici. Ne utiče na poene ni plasman. Zajednička rang-lista koristi poene i deli jednaka mesta. Niz na završnom ekranu je **zajednički niz naloga**, prema postojećem portalu, a ne novi paralelni sistem.
+
+## API i pouzdanost
+
+Namespace `pod-kljucem/v 1`:
+
+| Putanja | Metod | Namena |
+|---|---|---|
+| `/bootstrap` | GET | današnji opis, sopstveni potvrđeni rezultat, vežbe/arhiva, lični rang i agregati |
+| `/start` | POST | mode=daily/practice/archive/test; serverski izbor ili autorizovan test |
+| `/state?id=…` | GET | samo vlasnik partije |
+| `/action` | POST | id, requestId, revision, command; za move još part i target |
+| `/report` | POST | id, category, description; dijagnostiku dodaje server |
+
+Sve rute imaju server-side status/dozvole. Zahtevi koriste `X-PK-Token`, vezan za potpisani HttpOnly gostujući kolačić ili WP sesiju. Prijavljeni šalju i `X-WP-Nonce`. POST zahteva isti Origin i JSON. Privatni odgovori su no-store. `X-PK-Preview:1` radi samo uz pravi administratorski nalog i njegov nonce; nije javna prečica.
+
+Svaka promena koristi očekivanu reviziju. CAS promena stanja i jedinstvena potvrda requestId upisuju se u jednoj transakciji. Ponavljanje vraća prethodni rezultat; ista oznaka sa drugim zahtevom se odbija. Dva taba dobijaju konflikt umesto dvostrukog poteza. Ne šalju se proizvoljne transformacije, skor ni trajanje. Neuspešna mreža zaustavlja logičke poteze; ponovno povezivanje ponavlja isti zahtev. Osvežavanje dnevne stranice vraća potvrđeno stanje.
+
+Koristiti transakcione tabele (InnoDB na MySQL-u). Centralna analitika ima proverenu idempotentnost. U redu ostaju `started_synced`/`finished_synced` flagovi, pa prekid između čuvanja i centralnog poziva može bezbedno da se popravi sledećim čitanjem ili satnim održavanjem. Datum i roundId dolaze iz sačuvane partije. Test/praksa/arhiva se ne šalju. Odustajanje ne predstavlja uspešno otključavanje u stopi završavanja.
+
+## Build i provere
+
+```sh
+npm --prefix plugins/pod-kljucem ci --ignore-scripts
+npm --prefix plugins/pod-kljucem run build
+npm --prefix plugins/pod-kljucem test
+php tests/pod-kljucem/logic.php
+WP_ROOT=/putanja/do/izdvojenog-wordpressa php tests/pod-kljucem/integration.php
+python 3 tools/build.py pod-kljucem dnevne-igrice
+```
+
+`PHP_BIN` bira PHP za test pariteta. Node 22+, PHP 8.0+, WP 6.4+. `node_modules` se ne pakuje. U CI-u je dodat build i test prelaza PHP/TypeScript. Lokalni browser test: `PLAYWRIGHT_MODULE=/putanja/playwright-core AXE_PATH=/putanja/axe.min.js node tests/pod-kljucem/ui.cjs`; očekuje izdvojeni aktivni lokalni sajt na 127.0.0.1:8788. Nikada ne pokretati integracione testove na produkcionoj bazi.
+
+## Privatnost i licence
+
+Neophodni gostujući kolačić 31 dan; tema/jezik u localStorage. Gostujuće partije, vežbe, testovi i prijave brišu se nakon 90 dana bez ažuriranja; zvanična lična istorija ostaje do brisanja. WP izvoz i brisanje uključuju partije. Centralna agregatna evidencija ima sopstveni rok 90 dana. Aktivna politika dobija dodatni odeljak i WP predlog teksta. Za tačne rokove videti kod održavanja i politiku.
+
+Kod/sadržaj: GPL-2.0-or-later prema repozitorijumu. Three.js MIT obaveštenje je u `assets/LICENSE-three.txt`. Kutije, SVG znak, OG i priče su originalni proceduralni sadržaj; priče su fikcija. Autorska ikonica je postojeći resurs platforme.
+
+## Svesna ograničenja test izdanja
+
+- Predmeti koriste proceduralne kutije i sedam diskretnih tipova. Nema fizike, GLB uvoza, generatora, vizuelnog buildera ni muzeja artefakata.
+- Natpisi i slobodni blokirani pokušaji podržavaju istraživanje. Težinu i bodovanje treba proveriti sa stvarnim igračima;7 kutija nije dugoročna urednička zaliha.
+- Arhiva prikazuje do 30 prethodnih datuma koji su zaista dobili izazov; nema izmišljenih prethodnih rezultata.
+- Globalni stiker nije kopiran u ovaj dodatak: prema dokumentaciji repozitorijuma njime upravlja zajednički site snippet. Zajednički PHP i Code Snippets JSON pripremljeni su u tools/site-snippets; zahtevaju jednu globalnu instalaciju i proveru pre javne aktivacije.
+- Zajednički popup/nalog koriste postojeći jezik portala. Sama igra ima sva tri tražena jezička prikaza.
+- Automatski testovi u browseru koriste mobilne dimenzije; nisu zamena za fizički iPhone/Android i urednički pregled modela.

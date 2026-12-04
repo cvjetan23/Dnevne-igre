@@ -69,3 +69,12 @@
 - Usklađen stable tag Srbije na dlanu; javno raspoloživi produkcioni UI fajlovi Vukovog veza vraćeni uz lokalni backend.
 
 Ovo izdanje organizuje postojeći kod. Ne prenosi produkcione korisnike/pitanja i ne rešava otvoreni Google OAuth callback. Detalji i granice provere su u [STATUS.md](docs/STATUS.md).
+
+
+## Pod ključem 0.1.0 / portal 3.1.4 — 2026-12-04
+
+- Nova neaktivna dnevna 3D igra: deterministički engine, 7 kutija / 3 vežbe, BFS, 3 jezika/pisma, obe teme, Three.js, tastatura/touch, admin verzije/JSON/raspored/pregled/prijave.
+- Serverske partije, CAS i idempotentne potvrde, čuvanje stanja, gost→nalog, centralna analitika i rang-lista, privatnost/SEO/OG.
+- Kompatibilni extension hookovi naloga i autorizovani test pristup u hub-u; build/CI prošireni za TypeScript i novi ZIP.
+- Jedan pripremljen globalni Code Snippets stiker koristi postojeći vizuelni komponent; nema zasebnog stikera u igri.
+- Produkciona instalacija i javna aktivacija nisu izvršene; test izdanje i ograničenja dokumentovani.

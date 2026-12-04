@@ -52,6 +52,11 @@ jobs:
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp/di-gitleaks gitleaks
           /tmp/di-gitleaks/gitleaks git . --log-opts=--all --max-archive-depth=2 --redact --no-banner
           /tmp/di-gitleaks/gitleaks dir . --max-archive-depth=2 --redact --no-banner
+      - name: Build and verify Pod ključem engine
+        run: |
+          npm --prefix plugins/pod-kljucem ci --ignore-scripts
+          npm --prefix plugins/pod-kljucem run build
+          npm --prefix plugins/pod-kljucem test
       - name: Restore verified offline photographs
         run: python3 tools/srbija-na-dlanu/build-explore-assets.py
       - name: Install isolated WordPress
@@ -63,7 +68,7 @@ jobs:
           di_test_password=$(openssl rand -hex 24)
           echo "::add-mask::$di_test_password"
           wp --path="$WP_ROOT" core install --url=http://di.test --title='Dnevne igre isolated tests' --admin_user=di-ci --admin_password="$di_test_password" --admin_email=ci@example.invalid --skip-email
-          for plugin in dnevne-igrice srbija-na-dlanu oko-kustosa vukov-vez trag-krune; do
+          for plugin in dnevne-igrice srbija-na-dlanu oko-kustosa vukov-vez trag-krune pod-kljucem; do
             ln -s "$GITHUB_WORKSPACE/plugins/$plugin" "$WP_ROOT/wp-content/plugins/$plugin"
             wp --path="$WP_ROOT" plugin activate "$plugin"
           done

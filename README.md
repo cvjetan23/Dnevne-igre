@@ -8,6 +8,7 @@ Izvorni kod naših WordPress igara i zajedničkih dodataka za [dnevneigre.rs](ht
 
 | Igra | Izvorni kod | Dodatak |
 |---|---|---|
+| Pod ključem (test izdanje) | [plugins/pod-kljucem](plugins/pod-kljucem) | `pod-kljucem` |
 | Trag krune | [plugins/trag-krune](plugins/trag-krune) | `trag-krune` |
 | Vukov vez | [plugins/vukov-vez](plugins/vukov-vez) | `vukov-vez` |
 | Oko kustosa | [plugins/oko-kustosa](plugins/oko-kustosa) | `oko-kustosa` |
@@ -22,10 +23,11 @@ Pet geografskih igara deli podatke, naloge i rang-listu, pa ostaje u jednom doda
 ## Raspored
 
 ```text
-plugins/                         pet dodataka za redovnu instalaciju
+plugins/                         šest dodataka za instalaciju
   dnevne-igrice/                 katalog, admin panel, analitika, mejlovi, grafikoni
   srbija-na-dlanu/                pet geografskih igara i nalozi
   trag-krune/                    portreti vladara i pitanja
+  pod-kljucem/                   dnevne 3D mehaničke zagonetke (neaktivno test izdanje)
   vukov-vez/                     spajanje reči i značenja
   oko-kustosa/                   kviz o slikarstvu
 plugins.json                     jedinstven spisak dodataka za pakovanje
@@ -36,7 +38,7 @@ docs/                           održavanje, objavljivanje i pravila
 .github/workflows/              automatske provere i izdavanje ZIP-ova
 ```
 
-Stiker Dnevnih igara ostaje obavezan deo svih igara, a dodavaće se kasnije jednim globalnim code snippetom na nivou sajta. Zaseban dodatak za stiker nije deo ove strukture. [Plan zajedničkog snippeta](docs/SITE-SNIPPETS.md).
+Stiker Dnevnih igara ostaje obavezan deo svih igara. Pripremljen je jedan globalni Code Snippets uvoz na nivou sajta, bez zasebnog dodatka ili kopija u igrama. Produkciona instalacija snippeta je odvojena. [Instalacija i provera](docs/SITE-SNIPPETS.md).
 
 ## Brzi početak
 

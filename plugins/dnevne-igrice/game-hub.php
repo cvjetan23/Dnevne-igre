@@ -94,6 +94,13 @@ final class DI_Game_Hub {
         return $statuses[$slug] ?? 'inactive';
     }
 
+    /** Private previews still require a real administrator and explicit game opt-in. */
+    public static function can_test($slug, $request = null) {
+        return current_user_can('manage_options') && (bool) apply_filters(
+            'dnevne_igre_test_access', self::status($slug) === 'test', $slug, $request
+        );
+    }
+
     public static function retired_page_id() {
         $id = (int) get_option(self::PAGE_OPTION, 0);
         if (!$id) {
@@ -151,7 +158,9 @@ final class DI_Game_Hub {
         }
         $page_id = get_queried_object_id();
         $status = self::status_for_page($page_id);
-        if ($status === '' || $status === 'active') {
+        $slug = '';
+        foreach (self::games() as $key=>$game) if ($game['page_id'] === (int)$page_id) $slug=$key;
+        if ($status === '' || $status === 'active' || ($slug && self::can_test($slug))) {
             return;
         }
         if (!defined('DONOTCACHEPAGE')) {
@@ -194,7 +203,7 @@ final class DI_Game_Hub {
                 }
             }
         }
-        if ($slug && self::status($slug) !== 'active') {
+        if ($slug && self::status($slug) !== 'active' && !self::can_test($slug, $request)) {
             return new WP_Error('di_game_unavailable', 'Igra trenutno nije dostupna za igranje.', array('status'=>404));
         }
         return $response;

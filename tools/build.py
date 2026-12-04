@@ -36,9 +36,13 @@ def build(slug, output):
         stable = re.search(r"^Stable tag:\s*(\S+)", readme.read_text(), re.M)
         if stable and stable[1] != version:
             raise SystemExit(f"{slug} readme Stable tag differs from Version")
-    if source.is_symlink() or any(path.is_symlink() for path in source.rglob("*")):
+    excluded = set(config.get("exclude_dirs", []))
+    if excluded - {"node_modules"}:
+        raise SystemExit(f"Unsupported build exclusions: {slug}")
+    candidates = [path for path in source.rglob("*") if not set(path.relative_to(source).parts) & excluded]
+    if source.is_symlink() or any(path.is_symlink() for path in candidates):
         raise SystemExit(f"Symlinks are not allowed in package input: {slug}")
-    paths = sorted(path for path in source.rglob("*") if path.is_file())
+    paths = sorted(path for path in candidates if path.is_file())
     for path in paths:
         if path.is_symlink() or path.name in BLOCKED_NAMES or path.name.startswith(".env"):
             raise SystemExit(f"Unsafe package input: {path.relative_to(ROOT)}")

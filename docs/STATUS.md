@@ -57,3 +57,8 @@ Naknadna dorada po zahtevu korisnika: portal 3.0.5 blago smanjuje visinu zaglavl
 ## Moj nalog i Google transport (3.1.0 / 4.4.2)
 
 Lokalno je reprodukovan Firefox odgovor 403 `snd_google_origin` sa privatne stranice: bez eksplicitne politike referrera Google POST se odbija, a sa `referrerPolicy: same-origin` dobija 200. Chromium nije pokazivao taj problem. Prošle su 64 browser provere u Firefoxu i Chromiumu, koristeći pravi lokalni WordPress, lažni Google SDK i lokalno potpisane RSA potvrde. Prošlo je 46 provera zajedničkih naloga i po 63 bezbednosne provere oba Google adaptera; kompletna WordPress regresija završena je na izolovanoj kopiji baze bez prethodnih probnih rang-lista. Nova politika prenosi se u WP stranicu sa revizijom i dopušta kasnije uređivanje u adminu. Stvarni izbor Google naloga i ekran Google saglasnosti nisu automatizovani.
+
+
+## Pod ključem 0.1.0 (4. decembar 2026)
+
+Dodat je šesti instalacioni dodatak i deveta naša igra. Nova igra ostaje neaktivno test izdanje:7 dnevnih kutija/3 vežbe, server/3D/admin, povezan nalog i analitika. ZIP-ovi su provereni na izdvojenoj WordPress bazi. Produkciona instalacija nije izvršena zbog Anti-Bot prijavne stranice. [Stvarni nalazi, testovi i ograničenja](pod-kljucem/DELIVERY.md).
