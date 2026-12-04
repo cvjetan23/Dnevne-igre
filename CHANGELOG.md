@@ -1,5 +1,13 @@
 # Beleške repozitorijuma
 
+## Srbija na dlanu 4.4.3
+
+- Mobilno podnožje ima manje praznog prostora i linkove van zone plutajuće prečice. Oznaka autora ostaje unutar širine podnožja.
+
+## Portal 3.1.3
+
+- Ispravljeno poravnanje oznake cvjetan.dev u podnožju: eksplicitna širina ikonice ulazi u širinu linka, pa tekst više ne prelazi desni kraj linije.
+
 ## Portal 3.1.2
 
 - Uklonjen link „Srbija na dlanu“ iz zajedničkog zaglavlja portala, na računaru i u mobilnom meniju.

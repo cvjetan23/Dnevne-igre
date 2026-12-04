@@ -219,6 +219,7 @@ html[data-snd-theme] { background-color: var(--snd-bg); }
 .snd-footer-author { display: inline-flex; align-items: center; gap: .4rem; justify-self: end; white-space: nowrap; font-weight: 650; }
 .snd-footer-author-mark {
     flex: 0 0 1.35rem;
+    width: 1.35rem;
     height: 1.35rem;
     background: var(--snd-accent);
     mask: url('cvjetan-icon.png') center / contain no-repeat;
@@ -246,15 +247,16 @@ html[data-snd-theme] { background-color: var(--snd-bg); }
     .snd-app .snd-app-footer {
         grid-template-columns: minmax(0, 1fr) auto;
         gap: .3rem .75rem;
-        width: calc(100% - 28px);
+        width: calc(100% - 32px);
         box-sizing: border-box;
-        padding-block: 14px 64px;
+        padding-block: 14px 20px;
     }
     .snd-app .snd-app-footer a { font-size: 14px; }
     .snd-app .snd-footer-brand { min-width: 0; }
     .snd-footer-brand > span { min-width: 0; overflow-wrap: anywhere; }
     .snd-footer-brand .snd-compass { flex-shrink: 0; }
-    .snd-footer-links { grid-row: 2; grid-column: 1 / -1; }
+    .snd-app .snd-app-content { padding-bottom: 24px; }
+    .snd-footer-links { grid-row: 2; grid-column: 1 / -1; justify-content: flex-start; padding-inline-end: 64px; }
     .snd-footer-author { grid-row: 1; grid-column: 2; }
     .snd-footer-brand .snd-compass { width: 27px; height: 27px; }
     .snd-app a.snd-banner { grid-template-columns: minmax(0, 1.55fr) minmax(0, .45fr); min-height: 223px; padding: 1rem 3.2rem; }
