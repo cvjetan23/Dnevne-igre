@@ -622,7 +622,7 @@ export class CraftModel {
             }
             for (let i = 0; i < 12; i++) {
                 const a = i * Math.PI / 6;
-                this.cylinder(.028, .025, [Math.sin(a) * 1.23, .06, Math.cos(a) * 1.23], this.steel, drive, 8);
+                this.cylinder(.028, .025, [Math.sin(a) * 1.23, this.linked ? .1925 : .06, Math.cos(a) * 1.23], this.steel, drive, 8);
             }
             if (this.linked) for (let i = 0; i < 6; i++) {
                 const leaf = g.children.find(o => o.userData.leaf === i)!;

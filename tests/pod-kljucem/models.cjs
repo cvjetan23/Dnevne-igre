@@ -88,7 +88,7 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
                     return state;
                 };
                 if (id === 'vezba-tajna-casovnicara') { const state = await direct([0, .58, 1.61], 'hammer'); assert.equal(state.parts.find(p => p.id === 'peg').value, 1); checks++; }
-                else { let state = await direct([1.696, .47, 0], 'hand'); assert.equal(state.parts.find(p => p.id === 'slide').value, 1); state = await direct([1.72, .70, 0], 'hand'); assert.equal(state.parts.find(p => p.id === 'pin').value, 1); checks += 2; }
+                else { let state = await direct([1.696, .47, 0], 'hand'); assert.equal(state.parts.find(p => p.id === 'slide').value, 1); state = await direct([1.68, .54, 0], 'hand'); assert.equal(state.parts.find(p => p.id === 'pin').value, 1); checks += 2; }
             }
             for (const e of v.events.slice(index)) {
                 const m = v.puzzle.parts.find(m => m.id === e.action.part), a = m.actions.find(a => a.id === e.action.action);

@@ -159,6 +159,14 @@ for (const v of vectors) {
         Object.defineProperty(globalThis, 'performance', { configurable: true, value: saved.performance });
         globalThis.requestAnimationFrame = saved.requestAnimationFrame; globalThis.cancelAnimationFrame = saved.cancelAnimationFrame; globalThis.matchMedia = saved.matchMedia;
     }
+    if(p.construction.shape==='book'){
+        const saved={raf:globalThis.requestAnimationFrame,cancel:globalThis.cancelAnimationFrame,media:globalThis.matchMedia};
+        globalThis.requestAnimationFrame=()=>0;globalThis.cancelAnimationFrame=()=>undefined;globalThis.matchMedia=(()=>({matches:true})) as any;
+        const completed=scene(p,v.events.at(-1).result), reset=scene(p,initial);
+        const view=Object.assign(Object.create(PuzzleRenderer.prototype),{last:completed,craft:model,parts:model.parts,object:model.root,disposed:false,animation:0,rendered:new Map(completed.parts.map((m:any)=>[m.id,m.value])),cameraInput:0,camera:{aspect:.85},orbit:new T.Spherical(12,.5,.72),look:new T.Vector3(-1,1,.5),pose:()=>undefined,draw:()=>undefined});
+        view.update(reset);close(view.orbit.radius,inspectionRadius('book',.85),'Reset returns to the closed inspection distance');close(view.look.distanceTo(new T.Vector3(0,.1,0)),0,'Reset restores the inspection target');
+        globalThis.requestAnimationFrame=saved.raf;globalThis.cancelAnimationFrame=saved.cancel;globalThis.matchMedia=saved.media;
+    }
     // Renderer-owned hierarchy: all geometry must remain finite before WebGL sees it.
     model.root.traverse(o => check(o.matrixWorld.elements.every(Number.isFinite), p.id + ': finite world geometry'));
     model.dispose(); model.root.traverse(o => { if (o instanceof T.Mesh) o.geometry.dispose(); });
