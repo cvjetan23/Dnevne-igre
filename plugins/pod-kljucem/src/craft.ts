@@ -53,8 +53,10 @@ export class CraftModel {
         const c = state.construction!;
         this.shape = c.shape; this.linked = c.assembly === 'linked-v1';
         const colors = { walnut: 0x72503a, oak: 0xa87d49, ebony: 0x34312e, copper: 0x8f442a, steel: 0x3d5059, ivory: 0xb8ae8d };
-        this.wood = this.material(colors[c.finish], c.finish === 'steel' ? .8 : c.finish === 'copper' ? .7 : .03, .44, c.finish === 'steel' || c.finish === 'copper' ? 'metal' : 'wood');
-        this.lightWood = this.material(0xb19664, .02, .55, 'wood');
+        const coveredRailway = c.shape === 'covered-rail-block';
+        const finishColor = coveredRailway && c.finish === 'walnut' ? 0x56392b : colors[c.finish];
+        this.wood = this.material(finishColor, c.finish === 'steel' ? .8 : c.finish === 'copper' ? .7 : .03, coveredRailway ? .63 : .44, c.finish === 'steel' || c.finish === 'copper' ? 'metal' : 'wood');
+        this.lightWood = this.material(coveredRailway ? 0x9b734d : 0xb19664, .02, .55, 'wood');
         this.brass = this.material(0xa77936, .88, .29, 'metal');
         this.steel = this.material(0x89999e, .92, .24, 'metal');
         this.dark = this.material(0x181b19, .45, .48);

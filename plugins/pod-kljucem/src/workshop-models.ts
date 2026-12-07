@@ -2,7 +2,7 @@ import * as T from 'three';
 import type { Part } from './renderer';
 import type { Surfaces, XYZ } from './workbench';
 
-export type WorkshopShape = 'rail-block' | 'gauge-clamp' | 'film-magazine';
+export type WorkshopShape = 'rail-block' | 'covered-rail-block' | 'gauge-clamp' | 'film-magazine';
 type Face = 'top' | 'front' | 'right' | 'left';
 type Interval = [number,number];
 type Pose = ReadonlyMap<string,number>;
@@ -35,20 +35,123 @@ function slottedDeck(m: Workshop, x: Interval, z: Interval, apertureX: Interval,
     plate(apertureX,[apertureZ[1],z[1]]);
 }
 
-function railBlock(m: Workshop) {
+function railwayCover(m: Workshop) {
+    const top = 1.204;
+    const underside = 1.133;
+    const panel = (name: string, [left, right]: Interval, [rear, front]: Interval) => {
+        if (right > left && front > rear) m.block(name, [right-left,top-underside,front-rear],
+            [(left+right)/2,(top+underside)/2,(rear+front)/2],'wood',m.fixed,.016);
+    };
+
+    // This shallow case sits over the entire drive. The shutter can enter the pocket under the rear panel.
+    m.block('upper walnut back',[4.252,.839,.091],[0,.741,-1.294],'wood',m.fixed,.021);
+    // The front has a mortise for a flush wood tab. The bolt pulls out through this wall.
+    for (const [left,right] of [[-2.126,1.073],[1.406,2.126]]) {
+        m.block('upper walnut front',[right-left,.839,.091],[(left+right)/2,.741,1.294],'wood',m.fixed,.021);
+    }
+    m.block('front mortise lower edge',[.333,.402,.091],[1.2395,.5225,1.294],'wood');
+    m.block('front mortise upper edge',[.333,.214,.091],[1.2395,1.0535,1.294],'wood');
+    for (const z of [-1.337,1.337]) {
+        m.fixture([4.20,.035,.024],[0,.346,z],'dark');
+        for (const x of [-1.937,1.937]) m.fixture([.112,.156,.023],[x,.54,z],'lightWood');
+    }
+    m.block('upper closed end',[.148,.801,2.52],[-2.048,.751,0],'wood',m.fixed,.021);
+    // A blind pocket in the end grain receives the tip of the slotted strip at full travel.
+    m.block('pocket end back',[.046,.801,2.52],[2.099,.751,0],'wood',m.fixed,.01);
+    for (const [rear,end] of [[-1.26,.687],[.843,1.26]]) {
+        m.block('pocket end cheek',[.102,.801,end-rear],[2.025,.751,(rear+end)/2],'wood');
+    }
+    for (const [bottom,edge] of [[.3505,.455],[.555,1.1515]]) {
+        m.block('pocket end shoulder',[.102,edge-bottom,.156],[2.025,(bottom+edge)/2,.765],'wood');
+    }
+    panel('rear pocket lid',[-2.182,2.182],[-1.355,-.151]);
+    panel('left shoulder',[-2.182,-1.083],[-.151,.661]);
+    panel('right shoulder',[1.083,2.182],[-.151,.661]);
+
+    const front: Interval = [.661,1.355];
+    const slots: {x: Interval; z: Interval}[] = [
+        {x:[-.553,-.352],z:[front[0],.955]},
+        {x:[.201,.831],z:[.808,.923]},
+    ];
+    let edge = -2.182;
+    for (const {x,z} of slots) {
+        panel('front surround',[edge,x[0]],front);
+        panel('front slot back',x,[front[0],z[0]]);
+        panel('front slot end',x,[z[1],front[1]]);
+        edge = x[1];
+    }
+    panel('front surround',[edge,2.182],front);
+
+    // The same double border is inlaid across the fixed lid, away from the slider paths.
+    for (const z of [-1.239,-1.185,1.277,1.235]) {
+        m.fixture([4.105,.006,.013],[0,top+.002,z],'lightWood');
+    }
+    for (const x of [-2.062,-2.015,2.015,2.062]) {
+        m.fixture([.013,.006,2.484],[x,top+.002,.013],'lightWood');
+    }
+    for (const x of [-1.608,1.608]) for (const z of [-.745,.251]) {
+        m.mesh(new T.PlaneGeometry(.166,.166),'lightWood',m.fixed,[x,top+.007,z])
+            .rotateX(-Math.PI/2).rotateZ(Math.PI/4);
+    }
+
+    const bridge = m.part('bridge');
+    m.block('captured walnut shutter',[2.147,.066,.801],[0,.404,-.4535],'wood',bridge,.018);
+    m.block('shutter bracket',[.134,.28,.075],[0,.234,-.400],'steel',bridge);
+    m.block('tab crosspiece',[.565,.046,.075],[-.229,.277,.165],'steel',bridge);
+    m.block('tab stem',[.072,.141,.062],[-.453,.351,.165],'steel',bridge);
+    m.block('recessed bridge tab',[.166,.063,.141],[-.453,.435,.165],'wood',bridge,.014);
+    for (const z of [-.747,-.668,-.584]) {
+        m.fixture([1.90,.006,.014],[0,.438,z],'lightWood',bridge);
+    }
+    m.block('shutter left runner',[.077,.047,1.28],[-1.045,1.033,-.035],'dark');
+    m.block('shutter right runner',[.077,.047,1.28],[1.045,1.033,-.035],'dark');
+
+    const pin = m.part('bridge-pin');
+    m.block('pin shallow link',[.055,.027,.655],[0,.068,.312],'steel',pin);
+    m.block('plaque stem',[.071,.205,.079],[0,.176,.635],'steel',pin);
+    m.block('sliding inlay',[1.253,.047,.235],[-.185,.291,.635],'wood',pin,.018);
+    for (const z of [.57,.70]) m.fixture([1.114,.007,.018],[-.185,.316,z],'lightWood',pin);
+    m.mesh(new T.PlaneGeometry(.088,.088),'lightWood',pin,[.342,.318,.635])
+        .rotateX(-Math.PI/2).rotateZ(Math.PI/4);
+
+    const latch = m.part('interlock');
+    m.block('concealed latch link',[.645,.055,.079],[.297,.269,.022],'steel',latch);
+    m.block('captured side tongue',[.27,.139,.837],[.601,.305,.426],'wood',latch,.018);
+    m.block('flush front insert',[.310,.193,.065],[.601,.322,.833],'wood',latch,.013);
+    m.fixture([.177,.014,.006],[.601,.284,.868],'lightWood',latch);
+    for (const x of [1.064,1.417]) {
+        m.block('side tongue guide',[.061,.057,.582],[x,.851,.953],'dark');
+    }
+}
+
+function railBlock(m: Workshop, covered = false) {
     m.block('cast base',[4.45,.19,2.69],[0,-.86,0],'dark');
     for (const z of [-1.237,1.237]) m.block('side of the block',[4.23,1.02,.127],[0,-.265,z],'wood');
     m.block('closed end',[.151,.92,2.32],[-2.046,-.313,0],'wood');
     m.block('end drawer lintel',[.148,.292,2.30],[2.045,.068,0],'wood');
+    if (covered) {
+        for (const z of [-1.092,1.092]) m.block('drawer surround stile',[.151,.94,.20],[2.048,-.276,z],'wood');
+        m.block('drawer surround sill',[.151,.046,2.25],[2.048,-.741,0],'wood');
+    }
     slottedDeck(m,[-2.12,2.12],[-1.17,1.17],[.546,.734],[.378,1.169],.268,.106,'wood');
     for (const x of [-1.48,1.52]) {
         m.fixture([.26,.10,2.27],[x,-.73,0],'steel');
-        m.rivets([[x,-.52,1.305],[x,.039,1.305]],'z');
+        if (!covered) m.rivets([[x,-.52,1.305],[x,.039,1.305]],'z');
     }
-    m.mark('KOLOSEK  ·  06',[-1.42,.327,.725],1.08,.18,'top');
+    if (!covered) m.mark('KOLOSEK  ·  06',[-1.42,.327,.725],1.08,.18,'top');
 
     const drawer = m.part('drawer'), drawerBase = m.config('drawer').position;
-    m.block('end drawer face',m.config('drawer').size as XYZ,[0,0,0],'wood',drawer);
+    if (covered) {
+        m.block('drawer pull socket back',[.108,.59,1.78],[-.016,0,0],'wood',drawer,.02);
+        for (const z of [-.603,.603]) m.block('drawer front side',[.032,.59,.574],[.054,0,z],'wood',drawer,.01);
+        m.block('drawer front upper rail',[.032,.177,.632],[.054,.2065,0],'wood',drawer,.01);
+        m.block('drawer front lower rail',[.032,.253,.632],[.054,-.1685,0],'wood',drawer,.01);
+        m.fixture([.006,.141,.608],[.043,.038,0],'dark',drawer);
+    } else {
+        m.block('end drawer face',m.config('drawer').size as XYZ,[0,0,0],'wood',drawer);
+        m.block('recessed end handle',[.137,.118,.69],[.137,.018,0],'brass',drawer);
+        m.mark('——  IZLAZ',[.079,.165,0],.75,.118,'right',drawer);
+    }
     m.block('end drawer floor',[3.15,.092,1.79],[-1.56,-.258,0],'dark',drawer);
     m.block('end drawer back',[.095,.244,1.67],[-3.08,-.12,0],'lightWood',drawer);
     for (const z of [-.858,.858]) {
@@ -58,8 +161,6 @@ function railBlock(m: Workshop) {
     }
     m.bar('drawer strike rail',drawer,-1.05-drawerBase[0],1.34-drawerBase[0],[[.553-drawerBase[0],.727-drawerBase[0]]],.172,.148,0,.51,'brass');
     m.fixture([2.36,.135,.09],[-2.00,-.146,.51],'steel',drawer);
-    m.block('recessed end handle',[.137,.118,.69],[.137,.018,0],'brass',drawer);
-    m.mark('——  IZLAZ', [.079,.165,0],.75,.118,'right',drawer);
     m.fixture([.73,.041,1.27],[-.40,-.185,-.08],'lining',drawer);
     m.seat.position.set(-.39,-.155,-.08);
     m.seat.rotation.y = Math.PI/2;
@@ -78,14 +179,16 @@ function railBlock(m: Workshop) {
     const bridge = m.part('bridge');
     m.bar('bridge guide throat',bridge,-.538,.538,[[-.125,.125]],.162,.278,0,0,'steel','z');
     m.bar('bridge rail bed',bridge,-.545,.545,[[-.119,.119]],.052,.329,-.122,0,'brass','z');
-    m.block('bridge operating handle',[.213,.114,.145],[0,.123,.414],'dark',bridge);
-    m.mark('⇆',[0,.184,.414],.172,.108,'top',bridge);
+    if (!covered) {
+        m.block('bridge operating handle',[.213,.114,.145],[0,.123,.414],'dark',bridge);
+        m.mark('⇆',[0,.184,.414],.172,.108,'top',bridge);
+    }
     for (const x of [-.184,.184]) m.fixture([.048,.085,1.074],[x,.522,.735],'steel');
     m.block('bridge pin catch',[.078,.091,.781],[.251,.260,.055],'dark',bridge);
     m.block('bridge catch mounting lug',[.174,.171,.102],[.165,.195,.336],'brass',bridge);
     const pin = m.part('bridge-pin');
     m.block('bridge stop pin',m.config('bridge-pin').size as XYZ,[0,0,0],'steel',pin);
-    m.block('bridge pin thumb',[.217,.101,.139],[.078,.091,.018],'brass',pin);
+    if (!covered) m.block('bridge pin thumb',[.217,.101,.139],[.078,.091,.018],'brass',pin);
     for (const z of [.157,.303]) m.fixture([.646,.08,.043],[.524,.914,z],'steel');
 
     const token = m.part('token');
@@ -104,9 +207,10 @@ function railBlock(m: Workshop) {
     const interlock = m.part('interlock');
     m.block('slotted strip interlock tongue',[.138,.11,.356],[0,0,-.122],'steel',interlock);
     m.block('drawer retaining stud',[.09,.91,.091],[0,-.417,.025],'steel',interlock);
-    m.block('interlock handle',[.201,.105,.132],[0,.091,0],'dark',interlock);
+    if (!covered) m.block('interlock handle',[.201,.105,.132],[0,.091,0],'dark',interlock);
     for (const x of [.48,.81]) m.fixture([.056,.134,.66],[x,.452,.815],'brass');
-    m.mark('ZASUN',[1.32,.327,1.027],.56,.12,'top');
+    if (covered) railwayCover(m);
+    else m.mark('ZASUN',[1.32,.327,1.027],.56,.12,'top');
     return undefined;
 }
 
@@ -320,6 +424,7 @@ function filmMagazine(m: Workshop) {
 
 export const workshopModels = {
     'rail-block': { rear:-1.302, build:railBlock },
+    'covered-rail-block': { rear:-1.302, build:(m: Workshop) => railBlock(m,true) },
     'gauge-clamp': { rear:-2.066, build:gaugeClamp },
     'film-magazine': { rear:-1.525, build:filmMagazine },
 };

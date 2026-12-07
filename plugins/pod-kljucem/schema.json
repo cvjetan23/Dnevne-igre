@@ -124,6 +124,7 @@
             "signalbox",
             "survey-case",
             "rail-block",
+            "covered-rail-block",
             "gauge-clamp",
             "film-magazine"
           ]
@@ -164,7 +165,7 @@
       },
       "additionalProperties": false,
       "if": {
-        "properties": {"shape": {"enum": ["typecase", "signalbox", "survey-case", "rail-block", "gauge-clamp", "film-magazine"]}}
+        "properties": {"shape": {"enum": ["typecase", "signalbox", "survey-case", "rail-block", "covered-rail-block", "gauge-clamp", "film-magazine"]}}
       },
       "then": {
         "required": ["assembly"],

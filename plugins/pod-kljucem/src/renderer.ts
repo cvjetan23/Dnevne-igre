@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {CraftModel} from './craft';
-import {fitAssembly,inspectionRadius,workbenchOpeningView} from './framing';
+import {fitAssembly,inspectionRadius,inspectionTilt,workbenchOpeningView} from './framing';
 import {motionSteps,positions} from './motion';
 import type {Positions} from './motion';
 import type {Construction,Visual} from './craft';
@@ -88,7 +88,7 @@ export class PuzzleRenderer {
  }
  private clear(){cancelAnimationFrame(this.animation);this.animation=0;this.strokes=[];this.zoomMax=12;this.finishResistance();this.rendered.clear();this.craft?.dispose();this.craft=null;this.object.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose();});this.object.clear();this.materials.forEach(m=>m.dispose());this.materials=[];this.textures.forEach(t=>t.dispose());this.textures=[];this.parts.clear();}
  private build(state:RenderState){
-  this.clear();if(state.construction){if(!this.last?.construction)this.orbit.radius=7.2;this.pose();this.craft=new CraftModel(state);this.object.add(this.craft.root);this.parts=this.craft.parts;if(state.construction.assembly){if(state.status==='completed'){const end=this.endView(state);this.orbit.set(end.radius,end.phi,.72);this.frameCompleted(end.radius);}else{this.look.set(0,.1,0);this.orbit.set(inspectionRadius(state.construction.shape,this.camera.aspect),1.03,.72);}this.pose();}for(const p of state.parts)this.rendered.set(p.id,p.value);const floor=new T.Mesh(new T.PlaneGeometry(7,7),new T.ShadowMaterial({opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=state.construction.shape==='survey-case'?-1.432:['rail-block','gauge-clamp','film-magazine'].includes(state.construction.shape)?-.963:-1.15;floor.receiveShadow=true;floor.userData.noHit=true;this.materials.push(floor.material);this.object.add(floor);return;}const wood=this.mat(state.material==='wood'?0x8c6240:state.material==='stone'?0x777d75:0xb39156,state.material==='brass'?.65:.08,.64,state.material==='wood'?this.texture('wood'):undefined);
+  this.clear();if(state.construction){if(!this.last?.construction)this.orbit.radius=7.2;this.pose();this.craft=new CraftModel(state);this.object.add(this.craft.root);this.parts=this.craft.parts;if(state.construction.assembly){if(state.status==='completed'){const end=this.endView(state);this.orbit.set(end.radius,end.phi,.72);this.frameCompleted(end.radius);}else{this.look.set(0,.1,0);this.orbit.set(inspectionRadius(state.construction.shape,this.camera.aspect),inspectionTilt(state.construction.shape),.72);}this.pose();}for(const p of state.parts)this.rendered.set(p.id,p.value);const floor=new T.Mesh(new T.PlaneGeometry(7,7),new T.ShadowMaterial({opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=state.construction.shape==='survey-case'?-1.432:['rail-block','covered-rail-block','gauge-clamp','film-magazine'].includes(state.construction.shape)?-.963:-1.15;floor.receiveShadow=true;floor.userData.noHit=true;this.materials.push(floor.material);this.object.add(floor);return;}const wood=this.mat(state.material==='wood'?0x8c6240:state.material==='stone'?0x777d75:0xb39156,state.material==='brass'?.65:.08,.64,state.material==='wood'?this.texture('wood'):undefined);
   const brass=this.mat(0xc9a66b,.75,.3),dark=this.mat(0x26231d,.2,.85),steel=this.mat(0xb6bdba,.86,.26);
   const shadowMat=new T.MeshBasicMaterial({map:this.texture('shadow'),transparent:true,depthWrite:false});this.materials.push(shadowMat);
   const shadow=new T.Mesh(new T.PlaneGeometry(5.6,4.2),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.y=-.94;this.object.add(shadow);
@@ -208,7 +208,7 @@ export class PuzzleRenderer {
    this.zoomMax = Math.max(12,fit.radius*1.3);
    this.drawWorkbenchPose(state, start);
   } else if (view === 'closed') {
-   end = { phi: 1.03, radius: inspectionRadius(state.construction!.shape,this.camera.aspect), look: new T.Vector3(0,.1,0) };
+   end = { phi: inspectionTilt(state.construction!.shape), radius: inspectionRadius(state.construction!.shape,this.camera.aspect), look: new T.Vector3(0,.1,0) };
   }
   const duration = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : step.duration;
   const begin = performance.now();
@@ -245,7 +245,7 @@ export class PuzzleRenderer {
  lock(value:boolean){this.locked=value;}
  toolCursor(svg:string){const source=svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/currentColor/g,'#c9a66b');this.cursor=`url("data:image/svg+xml,${encodeURIComponent(source)}") 12 12, pointer`;}
  private frameCompleted(minimumRadius:number){if(!this.craft)return;const fit=fitAssembly(this.craft.root,this.orbit.phi,this.orbit.theta,this.camera.aspect,minimumRadius);this.look.copy(fit.look);this.orbit.radius=fit.radius;this.zoomMax=Math.max(12,fit.radius*1.3);}
- reset(){this.cameraInput++;const done=!!this.last?.construction&&this.last.status==='completed';const end=this.last?this.endView(this.last):{radius:8.4,phi:1.03,y:.1};this.look.set(0,done?end.y:.1,0);this.orbit.set(done?end.radius:this.last?.construction?7.2:8.4,done?end.phi:1.03,.72);if(this.last?.construction?.assembly){if(done)this.frameCompleted(end.radius);else this.orbit.radius=inspectionRadius(this.last.construction.shape,this.camera.aspect);}this.pose();this.draw();}
+ reset(){this.cameraInput++;const done=!!this.last?.construction&&this.last.status==='completed';const end=this.last?this.endView(this.last):{radius:8.4,phi:1.03,y:.1};this.look.set(0,done?end.y:.1,0);this.orbit.set(done?end.radius:this.last?.construction?7.2:8.4,done?end.phi:inspectionTilt(this.last?.construction?.shape),.72);if(this.last?.construction?.assembly){if(done)this.frameCompleted(end.radius);else this.orbit.radius=inspectionRadius(this.last.construction.shape,this.camera.aspect);}this.pose();this.draw();}
 
  private endView(state:RenderState){const shape=state.construction?.shape;if(state.construction?.assembly==='workbench-v1')return workbenchOpeningView(shape as WorkbenchShape);if(state.construction?.assembly==='linked-v1'){if(shape==='cabinet')return{radius:8.8,phi:1.45,y:-.25};if(shape==='vault')return{radius:8.8,phi:1.32,y:-.15};if(shape==='astrolabe')return{radius:8.4,phi:.35,y:.1};if(shape==='reliquary')return{radius:9.4,phi:.73,y:.4};return{radius:shape==='book'||shape==='cylinder'?11.4:9.4,phi:.50,y:.4};}return shape==='vault'||shape==='cabinet'?{radius:8.8,phi:1.25,y:-.1}:shape==='book'||shape==='cylinder'?{radius:11.4,phi:.73,y:.7}:{radius:9.4,phi:.73,y:.4};}
  private draw(){if(!this.disposed&&!document.hidden)this.renderer.render(this.scene,this.camera);}

@@ -11,6 +11,7 @@ final class PK_Engine {
         'signalbox' => 'signalna-skrinja',
         'survey-case' => 'geometrov-instrument',
         'rail-block' => 'kolosecni-blok',
+        'covered-rail-block' => 'kolosecni-blok',
         'gauge-clamp' => 'merna-stega',
         'film-magazine' => 'filmski-magazin',
     );
