@@ -147,6 +147,11 @@
             "type": "string",
             "maxLength": 160
           }
+        },
+        "assembly": {
+          "enum": [
+            "linked-v1"
+          ]
         }
       },
       "additionalProperties": false

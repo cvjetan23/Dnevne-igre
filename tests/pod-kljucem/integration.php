@@ -38,7 +38,7 @@ try{
  $practice=pk_call('start','POST',array('mode'=>'practice','puzzle'=>'vezba-prvi-kljuc'))->get_data();$ids[]=$practice['id'];pk_check(strpos($practice['scope'],'practice')===0,'Practice separate');
 
  // Version2 uses real tools; rejected tools never change the round or its receipt.
- $work=pk_call('start','POST',array('mode'=>'practice','puzzle'=>'vezba-skriveni-mehanizam'))->get_data();$ids[]=$work['id'];pk_check($work['puzzleVersion']===3,'Latest workshop revision');
+ $work=pk_call('start','POST',array('mode'=>'practice','puzzle'=>'vezba-skriveni-mehanizam'))->get_data();$ids[]=$work['id'];pk_check($work['puzzleVersion']===4,'Latest workshop revision');
  $wrong=pk_cmd($work,'move',array('part'=>'screw','target'=>1,'tool'=>'hand'));$reply=pk_call('action','POST',$wrong);pk_check($reply->get_status()===422&&$reply->get_data()['code']==='pk_tool','Wrong tool rejected by REST');
  pk_check(pk_call('state?id='.$work['id'])->get_data()===$work,'Wrong tool leaves full state unchanged');
  pk_check(pk_call('action','POST',pk_cmd($work,'move',array('part'=>'screw','target'=>1,'tool'=>'magic')))->get_status()===400,'Unknown tool rejected');

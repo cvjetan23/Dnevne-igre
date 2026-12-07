@@ -68,6 +68,7 @@ final class PK_Engine {
         $conditions=static function($map)use($states,$fail){if(!is_array($map))$fail('Expected condition map.');foreach($map as $id=>$v)if(!isset($states[$id])||!is_int($v)||$v<0||$v>$states[$id])$fail('Unknown reference/state.');};
         if(isset($p['construction'])){
             $c=$p['construction'];if(!is_array($c)||!in_array($c['shape']??'',array('joinery','cabinet','astrolabe','labyrinth','vault','reliquary','pagoda','book','toolchest','cylinder'),true)||!in_array($c['finish']??'',array('walnut','oak','ebony','copper','steel','ivory'),true)||!in_array($c['treasure']??'',array('key','compass','star','scroll'),true))$fail('Invalid construction.');
+            if(isset($c['assembly'])&&$c['assembly']!=='linked-v1')$fail('Invalid mechanical assembly.');
             if(!is_array($c['marks']??array())||count($c['marks']??array())>8)$fail('Invalid engraving list.');foreach($c['marks']??array() as $mark)if(!is_string($mark)||strlen($mark)>160)$fail('Invalid engraving.');
         }
         foreach($p['parts'] as $m)if(isset($m['visual'])){

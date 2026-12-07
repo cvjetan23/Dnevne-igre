@@ -2,14 +2,14 @@
 /**
  * Plugin Name: Pod ključem
  * Description: Dnevna 3D mehanička zagonetka. Svakog dana nova tajna.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: Đorđe Cvjetan
  * Text Domain: pod-kljucem
  */
 defined('ABSPATH') || exit;
-const PK_VERSION='0.3.0';
+const PK_VERSION='0.4.0';
 const PK_SLUG='pod-kljucem';
 foreach(array('engine','content','store','api','admin','privacy','seo') as $module)require_once __DIR__.'/includes/'.$module.'.php';
 function pk_asset(string $file): string {return plugins_url('assets/'.$file,__FILE__);}
