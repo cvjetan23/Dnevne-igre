@@ -12,7 +12,7 @@ try{
  update_option('dnevne_igrice_native_game_status_'.PK_SLUG,'test',false);pk_check(pk_call('bootstrap')->get_status()===404,'Test API forbidden to guest');
  update_option('dnevne_igrice_native_game_status_'.PK_SLUG,'active',false);
  $p=PK_Content::get('prvi-kljuc',1);$key=$wpdb->get_var('SELECT puzzle_key FROM '.PK_Content::table('puzzles')." WHERE puzzle_id='prvi-kljuc' AND revision=1");$wpdb->replace($schedule,array('day_key'=>$day,'puzzle_key'=>$key,'fallback'=>0));
- $page=pk_page();pk_install();pk_check(pk_page()===$page,'Reinstall preserves page');pk_check(pk_active(),'Reinstall preserves status');pk_check(count(PK_Content::all())>=10&&count(PK_Content::all(true))>=3,'Ten daily puzzles and three exercises');
+ $page=pk_page();pk_install();pk_check(pk_page()===$page,'Reinstall preserves page');pk_check(pk_active(),'Reinstall preserves status');pk_check(count(PK_Content::all())>=13&&count(PK_Content::all(true))>=3,'Thirteen daily puzzles and three exercises');
  pk_check(PK_Content::day($day)['version'] === 1,'Upgrade retains a locked schedule entry');
  $boot=pk_call('bootstrap');pk_check($boot->get_data()['preview']['status']==='not_started','Read-only scene preview');pk_check(!isset($boot->get_data()['preview']['parts'][0]['tool'],$boot->get_data()['preview']['parts'][0]['actions']),'Preview does not leak rules');pk_check(pk_call('bootstrap?preview=bad')->get_status()===403,'Guest cannot request admin preview');pk_check($boot->get_status()===200,'Bootstrap');pk_check(!PK_Store::native($actor,$day),'Loading not a round start');
  $start=pk_call('start','POST',array('mode'=>'daily'));pk_check($start->get_status()===200,'Start');$r=$start->get_data();$ids[]=$r['id'];$r0=$r;

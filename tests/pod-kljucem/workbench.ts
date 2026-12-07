@@ -8,7 +8,8 @@ import type { Puzzle, State } from '../../plugins/pod-kljucem/src/engine';
 import type { Construction } from '../../plugins/pod-kljucem/src/craft';
 import type { Part, RenderState } from '../../plugins/pod-kljucem/src/renderer';
 import { motionSteps } from '../../plugins/pod-kljucem/src/motion';
-import { fitAssembly, inspectionRadius } from '../../plugins/pod-kljucem/src/framing';
+import { fitAssembly, inspectionRadius, workbenchOpeningView } from '../../plugins/pod-kljucem/src/framing';
+import type { WorkbenchShape } from '../../plugins/pod-kljucem/src/workbench';
 import { retrace, routesFrom, stateGraph } from './workbench-graph';
 
 // Only texture painting is mocked. All mounts, transforms and clearance envelopes are real.
@@ -17,10 +18,13 @@ import { retrace, routesFrom, stateGraph } from './workbench-graph';
 type Recipe = Puzzle & { id: string; version: number; optimal: number; material: string; construction: Construction;
     parts: (Puzzle['parts'][number] & Pick<Part,'visual'>)[] };
 type Vector = { puzzle: Recipe; events: { result: State }[] };
-const references: Record<string,{moves:number; required:number; optional:string[]}> = {
+const references: Record<string,{moves:number; required:number; optional:string[]; allStops?:boolean}> = {
     'slovoslagaceva-kaseta@1': { moves:9, required:5, optional:['counter'] },
     'signalna-skrinja@1': { moves:11, required:5, optional:[] },
     'geometrov-instrument@1': { moves:10, required:6, optional:[] },
+    'kolosecni-blok@1': { moves:10, required:5, optional:[], allStops:true },
+    'merna-stega@1': { moves:11, required:5, optional:[], allStops:true },
+    'filmski-magazin@1': { moves:10, required:5, optional:[], allStops:true },
 };
 const recipeName = (puzzle: Recipe) => `${puzzle.id}@${puzzle.version}`;
 const all = (JSON.parse(readFileSync(0,'utf8')) as Vector[]).filter(v => v.puzzle.construction?.assembly === 'workbench-v1');
@@ -126,6 +130,7 @@ for (const vector of puzzles) {
         assert.equal(required.length,baseline.required,`${name}: intended number of necessary controls`);
         assert.deepEqual(optional,baseline.optional,`${name}: intended optional controls`);
         assert.deepEqual(immovable,[],`${name}: every control has a usable motion`);
+        if (baseline.allStops) assert.deepEqual([...review],[],`${name}: every rejected stroke needs a physical stop`);
     }
 
     const finish = vector.events.at(-1)!.result;
@@ -141,9 +146,10 @@ for (const vector of puzzles) {
         for(const values of [start,finish]) {
             assert.equal(overlap(values),undefined);
             const open = values === finish;
-            const phi = open ? .71 : 1.03;
+            const opening = workbenchOpeningView(p.construction.shape as WorkbenchShape);
+            const phi = open ? opening.phi : 1.03;
             const radius = inspectionRadius(p.construction.shape,aspect);
-            const frame = open ? fitAssembly(model.root,phi,.72,aspect,radius) : {look:new T.Vector3(0,.1,0),radius};
+            const frame = open ? fitAssembly(model.root,phi,.72,aspect,opening.radius) : {look:new T.Vector3(0,.1,0),radius};
             const camera = new T.PerspectiveCamera(38,aspect,.1,50);
             camera.position.copy(frame.look).add(new T.Vector3().setFromSpherical(new T.Spherical(frame.radius,phi,.72)));
             camera.lookAt(frame.look);

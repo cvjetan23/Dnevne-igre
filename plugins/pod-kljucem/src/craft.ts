@@ -9,7 +9,7 @@ import type { WorkbenchShape } from './workbench';
 export type Construction = {
     shape: 'joinery' | 'cabinet' | 'astrolabe' | 'labyrinth' | 'vault' | 'reliquary' | 'pagoda' | 'book' | 'toolchest' | 'cylinder' | WorkbenchShape;
     finish: 'walnut' | 'oak' | 'ebony' | 'copper' | 'steel' | 'ivory';
-    treasure: 'key' | 'compass' | 'star' | 'scroll';
+    treasure: 'key' | 'compass' | 'star' | 'scroll' | 'film';
     marks: string[];
     assembly?: 'linked-v1' | 'workbench-v1';
 };
@@ -194,20 +194,21 @@ export class CraftModel {
         c.width = 512;
         c.height = 128;
         const x = c.getContext('2d')!;
-        x.fillStyle = '#d8c38d';
+        const enamel = ['rail-block','gauge-clamp','film-magazine'].includes(this.shape);
+        x.fillStyle = enamel ? '#283431' : '#d8c38d';
         x.fillRect(0, 0, 512, 128);
-        x.strokeStyle = '#88682e';
+        x.strokeStyle = enamel ? '#919579' : '#88682e';
         x.lineWidth = 3;
         x.strokeRect(9, 10, 494, 108);
-        x.fillStyle = '#35281a';
-        x.font = '500 52px Georgia,serif';
+        x.fillStyle = enamel ? '#fff0c6' : '#35281a';
+        x.font = enamel ? '700 64px Arial,sans-serif' : '500 52px Georgia,serif';
         x.textBaseline = 'middle';
         x.textAlign = 'center';
         x.fillText(text, 256, 66, 465);
         const map = new T.CanvasTexture(c);
         map.colorSpace = T.SRGBColorSpace;
         this.textures.push(map);
-        const m = new T.MeshStandardMaterial({ map, metalness: .65, roughness: .43 });
+        const m = new T.MeshStandardMaterial({ map, metalness: enamel ? .05 : .65, roughness: enamel ? .77 : .43 });
         this.materials.push(m);
         const plaque = this.mesh(new T.PlaneGeometry(width, height), m, parent, pos);
         plaque.quaternion.setFromUnitVectors(normal.front, normal[face]);
@@ -483,6 +484,18 @@ export class CraftModel {
             }
             for (let z = -.2; z <= .2; z += .08)
                 this.box([.55, .006, .012], [0, .058, z], this.dark, this.treasure);
+        }
+        else if (treasure === 'film') {
+            this.box([1.08,.036,.30],[0,.018,0],this.dark,this.treasure);
+            for (const z of [-.215,.215]) {
+                this.box([1.08,.036,.027],[0,.018,z],this.dark,this.treasure);
+                for (let i=0;i<10;i++) this.box([.053,.036,.078],[-.50+i*.111,.018,z*.837],this.dark,this.treasure);
+            }
+            for (const x of [-.389,-.129,.129,.389]) {
+                this.box([.218,.014,.248],[x,.043,0],this.steel,this.treasure);
+                this.box([.175,.006,.085],[x,.052,.039],this.lightWood,this.treasure);
+                this.box([.136,.006,.059],[x-.013,.052,-.046],this.wood,this.treasure);
+            }
         }
         else {
             const s = new T.Shape();

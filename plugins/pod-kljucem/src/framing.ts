@@ -1,8 +1,23 @@
 import * as T from 'three';
+import type { WorkbenchShape } from './workbench';
+
+const workbenchViews: Record<WorkbenchShape,{ rest: number; radius: number; phi: number; y: number }> = {
+    typecase: {rest:8.45,radius:8.4,phi:.76,y:-.1},
+    signalbox: {rest:8.30,radius:8.5,phi:.68,y:.2},
+    'survey-case': {rest:8.75,radius:9.3,phi:.71,y:.14},
+    'rail-block': {rest:9.35,radius:8.8,phi:.78,y:-.05},
+    'gauge-clamp': {rest:9.60,radius:9.4,phi:.73,y:-.06},
+    'film-magazine': {rest:8.65,radius:8.5,phi:.69,y:-.06},
+};
+
+export function workbenchOpeningView(shape: WorkbenchShape) {
+    const {radius,phi,y} = workbenchViews[shape];
+    return {radius,phi,y};
+}
 
 export function inspectionRadius(shape: string, aspect: number) {
-    const workbench: Record<string, number> = { typecase: 8.45, signalbox: 8.30, 'survey-case': 8.75 };
-    if (workbench[shape]) return workbench[shape] * Math.max(1,1.055 / Math.max(.3,aspect));
+    const view = workbenchViews[shape as WorkbenchShape];
+    if (view) return view.rest * Math.max(1,1.055 / Math.max(.3,aspect));
     const round = ['astrolabe', 'reliquary', 'cylinder'].includes(shape);
     return (round ? 7.7 : 7.2) * Math.max(1, (round ? .97 : .93) / Math.max(.3, aspect));
 }
