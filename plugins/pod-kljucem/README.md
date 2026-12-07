@@ -1,16 +1,16 @@
-# Pod ključem · 0.4.0
+# Pod ključem · 0.5.0
 
-Dnevna 3D mehanička zagonetka za Dnevne igre. Sedam originalnih proceduralnih kutija i tri stalne vežbe. Srpska latinica, ćirilica i engleski; svetla/tamna tema; miš, dodir i HTML kontrole za tastaturu.
+Dnevna 3D mehanička zagonetka za Dnevne igre. Deset originalnih proceduralnih kutija i tri stalne vežbe. Srpska latinica, ćirilica i engleski; svetla/tamna tema; miš, dodir i HTML kontrole za tastaturu.
 
 **Test izdanje. Aktivacija dodatka ostavlja igru neaktivnom.** Potreban je zajednički dodatak **Dnevne igre 3.1.4+**. Ne aktivirati igru javno bez uredničkog pregleda i izričitog odobrenja vlasnika.
 
 ## Instalacija i pregled
 
-1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.4.0.zip`.
+1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.5.0.zip`.
 2. Aktiviraj oba dodatka. Stranica `/pod-kljucem/` nastaje jednom; status igre ostaje **Neaktivna**.
 3. U admin meniju **Pod ključem** otvori **3D pregled** odabrane zagonetke. Taj pristup zahteva prijavljenog administratora; partija ima test scope i ne ulazi u javne rezultate.
 4. Alternativno u **Naše igre** izaberi **U testiranju**. Tada direktnu stranicu i API može koristiti administrator, dok gost dobija 404.
-5. Prođi svih 7 kutija i 3 vežbe na telefonu i računaru. Tek posle pregleda i odobrenja status može postati **Aktivna**.
+5. Prođi svih 10 kutija i 3 vežbe na telefonu i računaru. Tek posle pregleda i odobrenja status može postati **Aktivna**.
 
 Deaktivacija čuva tabele, raspored i partije, a svoju stranicu privremeno postavlja kao nacrt. Reaktivacija je vraća. Postojeća tuđa stranica sa istim slugom nikada se ne prepisuje. Ažuriranje ne briše status ni objavljene verzije. Pre migracije praviti privatnu rezervu baze; stari ZIP ne vraća šemu baze.
 
@@ -28,6 +28,8 @@ Deaktivacija čuva tabele, raspored i partije, a svoju stranicu privremeno posta
 - `assets/dist/`: izgrađeni lokalni ES moduli; Three.js se učitava za pregled predmeta; sam pregled ne započinje partiju. Nema CDN-a.
 
 ## Konstrukcije i fizički povezani mehanizmi
+
+Slovoslagačeva kaseta, Signalna škrinja i Geometrov instrument koriste profil `workbench-v1`. Dodati su zglobovi i vođice sa deljenim merama za model i proveru zazora. Red animacije završava jedan hod pre sledećeg, a za reset server vraća legalan niz zatvaranja. [Mehanizmi i postupak za sledeću kutiju](../../docs/pod-kljucem/WORKBENCH-RECIPES.md).
 
 Revizija 4 povezuje delove u konkretne sklopove: fiksne šine i čaure, zaporne jezičke, bregove, sajlu i kotur, ogradu sefa i krutu spojnicu, profilisane proreze blende i teleskopske nosače. Svaka kutija i svaka vežba imaju pregled razloga za pojedinačne pokrete i dorade povratnih hodova. [Mehanički pregled po predmetu](../../docs/pod-kljucem/MECHANICAL-AUDIT.md).
 
@@ -98,7 +100,7 @@ WP_ROOT=/putanja/do/izdvojenog-wordpressa php tests/pod-kljucem/integration.php
 python3 tools/build.py pod-kljucem dnevne-igrice
 ```
 
-`PHP_BIN` bira PHP za test pariteta. Node 22+, PHP 8.0+, WP 6.4+. `node_modules` se ne pakuje. U CI-u je dodat build i test prelaza PHP/TypeScript. Lokalni browser test: `PLAYWRIGHT_MODULE=/putanja/playwright-core AXE_PATH=/putanja/axe.min.js node tests/pod-kljucem/ui.cjs`; očekuje izdvojeni aktivni lokalni sajt na 127.0.0.1:8788. Za pregled svih 10 konfiguracija dodaj `PK_ADMIN_JSON` (privatna lokalna datoteka naloga) i `PK_VECTORS` (izlaz `logic.php --vectors`); nikada produkcione podatke. `PK_ARTIFACTS` bira folder za screenshot-ove. Za proveru bez WebGL-a pokreni `node tests/pod-kljucem/fallback.cjs` uz isti `PLAYWRIGHT_MODULE`. Nikada ne pokretati integracione testove na produkcionoj bazi.
+`PHP_BIN` bira PHP za test pariteta. Node 22+, PHP 8.0+, WP 6.4+. `node_modules` se ne pakuje. U CI-u je dodat build i test prelaza PHP/TypeScript. Lokalni browser test: `PLAYWRIGHT_MODULE=/putanja/playwright-core AXE_PATH=/putanja/axe.min.js node tests/pod-kljucem/ui.cjs`; očekuje izdvojeni aktivni lokalni sajt na 127.0.0.1:8788. Za pregled svih 13 konfiguracija dodaj `PK_ADMIN_JSON` (privatna lokalna datoteka naloga) i `PK_VECTORS` (izlaz `logic.php --vectors`); nikada produkcione podatke. `PK_ARTIFACTS` bira folder za screenshot-ove. Za proveru bez WebGL-a pokreni `node tests/pod-kljucem/fallback.cjs` uz isti `PLAYWRIGHT_MODULE`. Nikada ne pokretati integracione testove na produkcionoj bazi.
 
 ## Privatnost i licence
 
@@ -109,10 +111,12 @@ Kod/sadržaj: GPL-2.0-or-later prema repozitorijumu. Three.js MIT obaveštenje j
 ## Svesna ograničenja test izdanja
 
 - Predmeti koriste proceduralne kutije i sedam diskretnih tipova. Nema fizike, GLB uvoza, generatora, vizuelnog buildera ni muzeja artefakata.
-- Natpisi i slobodni blokirani pokušaji podržavaju istraživanje. Težinu i bodovanje treba proveriti sa stvarnim igračima;7 kutija nije dugoročna urednička zaliha.
+- Natpisi i slobodni blokirani pokušaji podržavaju istraživanje. Težinu i bodovanje treba proveriti sa stvarnim igračima. Deset kutija čini osnovni krug dnevnih izazova.
 - Arhiva prikazuje do 30 prethodnih datuma koji su zaista dobili izazov; nema izmišljenih prethodnih rezultata.
 - Globalni stiker nije kopiran u ovaj dodatak: prema dokumentaciji repozitorijuma njime upravlja zajednički site snippet. Zajednički PHP i Code Snippets JSON pripremljeni su u tools/site-snippets; zahtevaju jednu globalnu instalaciju i proveru pre javne aktivacije.
 - Zajednički popup/nalog koriste postojeći jezik portala. Sama igra ima sva tri tražena jezička prikaza.
 - Automatski testovi u browseru koriste mobilne dimenzije; nisu zamena za fizički iPhone/Android i urednički pregled modela.
+
+Provera direktnih 3D poteza, međupoložaja i zatvaranja novih kutija: `node tests/pod-kljucem/workbench-browser.cjs` uz iste lokalne promenljive.
 
 Dodatni pregled svih modela i ograničenja broja poziva crtanja: `node tests/pod-kljucem/models.cjs`, uz `PK_ADMIN_JSON`, `PK_VECTORS`, `PK_ARTIFACTS` i `PLAYWRIGHT_MODULE`. Namenski test nalog mora imati prazne lokalne test scope-ove.

@@ -119,7 +119,10 @@
             "pagoda",
             "book",
             "toolchest",
-            "cylinder"
+            "cylinder",
+            "typecase",
+            "signalbox",
+            "survey-case"
           ]
         },
         "finish": {
@@ -150,11 +153,22 @@
         },
         "assembly": {
           "enum": [
-            "linked-v1"
+            "linked-v1",
+            "workbench-v1"
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {"shape": {"enum": ["typecase", "signalbox", "survey-case"]}}
+      },
+      "then": {
+        "required": ["assembly"],
+        "properties": {"assembly": {"const": "workbench-v1"}}
+      },
+      "else": {
+        "properties": {"assembly": {"const": "linked-v1"}}
+      }
     },
     "interlocks": {
       "type": "array",

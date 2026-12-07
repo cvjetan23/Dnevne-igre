@@ -1,5 +1,11 @@
 # Beleške repozitorijuma
 
+## Pod ključem 0.5.0 — tri nove zagonetke
+
+- Slovoslagačeva kaseta ima poprečne slogove sa usecima i klizni zasun. Signalna škrinja koristi ekscentre i spojnice u zasečenoj izbornoj gredi. Geometrov instrument spaja dva zarobljena klina, bajonet i unutrašnji poklopac.
+- Novi recepti dele mere delova i vođica sa proverom zazora. Zatvaranje prati legalan redosled, a potvrđeni pokreti čekaju da prethodni hod stigne do kraja.
+- Tri nova zapisa stižu u administratorski pregled i krug od deset dnevnih izazova za još neodabrane datume. [Konstrukcije i uređivanje](docs/pod-kljucem/WORKBENCH-RECIPES.md).
+
 ## Pod ključem 0.4.0 — povezani sklopovi
 
 - Mehanički pregled svih sedam kutija i tri vežbe. Nova nepromenljiva revizija 4 ima fiksne vođice, zarobljene klinove, stvarne prihvate i poravnate šarke. Pokretni zatvarač nosi svoje delove, a kućište zadržava svoje nosače.

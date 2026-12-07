@@ -4,7 +4,7 @@ import type {Construction} from './craft';
 import type {Tool} from './engine';
 import {MechanicalAudio} from './audio';
 import {tools,icon,nextTarget} from './tools';
-type Round={id:string;day:string;scope:string;revision:number;status:string;title:Record<string,string>;inscription:Record<string,string>|null;story:Record<string,string>;difficulty:string;material:string;construction:Construction|null;parts:Part[];moves:number;hints:Record<string,string>[];resets:number;active:number;canUndo:boolean;potential:number;score:number|null;optimal:number|null;artifact:Record<string,string>|null;puzzle:string;puzzleVersion:number};
+type Round={id:string;day:string;scope:string;revision:number;status:string;title:Record<string,string>;inscription:Record<string,string>|null;story:Record<string,string>;difficulty:string;material:string;construction:Construction|null;parts:Part[];moves:number;hints:Record<string,string>[];resets:number;active:number;canUndo:boolean;potential:number;score:number|null;optimal:number|null;artifact:Record<string,string>|null;puzzle:string;puzzleVersion:number;motionPath?:Record<string,number>[]};
 type Boot={day:string;title:Record<string,string>;story:Record<string,string>;difficulty:string;number:number;next:string;round:Round|null;preview:Round;practice:{id:string;title:Record<string,string>}[];archive:{day:string;title:Record<string,string>}[];statistics:{count:number;histogram:number[];compared:number;lower:number;percent:number|null}|null;account:{streak:number;rank:number|null}|null};
 const app=document.querySelector<HTMLElement>('#pk-app')!;
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById('pk-'+id) as T;
@@ -12,6 +12,7 @@ const tr=(key:string)=>t(key,lang);
 const loc=(v:Record<string,string>)=>localized(v,lang);
 let lang:Lang='sr',round:Round|null=null,boot:Boot|null=null,renderer:PuzzleRenderer|null=null,selected='',busy=false,pending:Record<string,unknown>|null=null,sound=false,audio:MechanicalAudio|null=null,alive=true,rendererLoading=false,rendererFailed=false,activity=Date.now();
 let tool:Tool='hand',preview:Round|null=null,bubbleTimer=0,contactAt:Contact|null=null;
+let deferredContact:{contact:Contact;tool:Tool}|null=null;
 const scene=()=>round??preview;
 const currentRound=():Round|null=>round;
 let storedTheme=false;try{const l=localStorage.getItem('pk-language');if(l==='sr'||l==='cy'||l==='en')lang=l;sound=localStorage.getItem('pk-sound')==='on';storedTheme=['dark','light'].includes(localStorage.getItem('dnevne-igrice-tema')??'');}catch{}
@@ -23,7 +24,7 @@ async function api(path:string,body?:Record<string,unknown>){const headers:Recor
  if(!response.ok)throw new APIError(data.code??'error',response.status);return data;
 }
 function message(key:string){$('message').classList.toggle('pk-message-info',['gate','renderReady','busy','sync'].includes(key));$('message').textContent=tr(key);}
-function setBusy(v:boolean){busy=v;app.setAttribute('aria-busy',String(v));renderer?.lock(v||!!pending);for(const el of document.querySelectorAll<HTMLButtonElement>('#pk-targets button,#pk-start,#pk-undo,#pk-reset,#pk-hint,#pk-abandon'))el.disabled=v||!!pending; if(!v&&scene())updateControls();}
+function setBusy(v:boolean){busy=v;app.setAttribute('aria-busy',String(v));renderer?.lock(v?pending?.command!=='heartbeat':!!pending);for(const el of document.querySelectorAll<HTMLButtonElement>('#pk-targets button,#pk-start,#pk-undo,#pk-reset,#pk-hint,#pk-abandon'))el.disabled=v||!!pending; if(!v&&scene())updateControls();}
 function beep(kind='tap',completed=round?.status==='completed'){if(!sound)return;try{audio??=new MechanicalAudio();audio.play(kind,completed);}catch{}}
 function make(tag:string,text?:string){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
 function button(text:string,action:()=>void){const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',action);return b;}
@@ -36,10 +37,15 @@ async function ensureRenderer(){if(renderer||rendererLoading||rendererFailed||!s
 function fallback(){$('render-loading').textContent=tr('webgl');$<HTMLDetailsElement>('accessible').open=true;message('webgl');}
 function renderTools(){const focused=(document.activeElement as HTMLElement)?.dataset.tool;$('tools').replaceChildren(...tools.map(value=>{const b=button('',()=>{tool=value;renderTools();});b.innerHTML=icon(value);b.append(make('span',tr('tool_'+value)));b.dataset.tool=value;b.setAttribute('aria-pressed',String(tool===value));b.title=tr('tool_'+value);return b;}));$('stage').dataset.tool=tool;renderer?.toolCursor(icon(tool));if(focused)$('tools').querySelector<HTMLButtonElement>(`[data-tool="${focused}"]`)?.focus();}
 function bubble(text:string,at:Contact|null=contactAt){clearTimeout(bubbleTimer);const el=$('bubble'),r=$('stage').getBoundingClientRect();$('bubble-text').textContent=text;el.hidden=false;const x=at?at.x-r.left:r.width/2,y=at?at.y-r.top:r.height*.55;el.style.left=Math.max(12,Math.min(x-110,r.width-el.offsetWidth-12))+'px';el.style.top=Math.max(12,Math.min(y-el.offsetHeight-20,r.height-el.offsetHeight-12))+'px';bubbleTimer=window.setTimeout(()=>el.hidden=true,6500);}
-async function interact(c:Contact){
+async function interact(c:Contact, chosenTool=tool){
+ if(busy && pending?.command==='heartbeat'){
+  // Keep a contact made during a timer update. Its move uses the confirmed revision.
+  deferredContact={contact:c,tool:chosenTool};
+  return;
+ }
  if(busy||pending||!scene())return;contactAt=c;
  if(!c.id){if(c.inscription){bubble(tr('engraved')+': '+c.inscription);return;}const inscription=scene()!.inscription;bubble(scene()!.construction?tr('inspect'):inscription?loc(inscription):tr('inspect'));return;}
- const chosenTool=tool;selected=c.id;renderer?.select(selected);updateControls();
+ selected=c.id;renderer?.select(selected);updateControls();
  if(round&&round.status!=='in_progress'){bubble(tr('finished'));return;}
  const before=scene()!,part=before.parts.find(p=>p.id===c.id);if(!part)return;
  let target=nextTarget(part.value,part.targets,c.direction);
@@ -68,7 +74,43 @@ function renderResult(announce:boolean){if(!round)return;const result=$('result'
  if(round.scope==='daily'&&round.status==='completed'&&boot?.statistics&&chart){const card=make('section');card.className='di-score-card';result.append(card);chart(card,round.score!,boot.statistics,{language:lang==='cy'?'sr-Cyrl':lang==='en'?'en':'sr',labels:{title:tr('results'),distribution:tr('distribution'),points:tr('points'),range:tr('range'),ownRange:tr('ownRange'),early:tr('early'),better:tr('better')}});}
  document.dispatchEvent(new CustomEvent('dnevneigre:completed',{detail:{game:'pod-kljucem',mode:round.scope,date:round.day,score:round.score,animate:announce}}));if(announce&&!round.construction){result.focus({preventScroll:true});result.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});}}
 async function action(command:string,params:Record<string,unknown>={}){if(busy||pending||!round)return;pending={id:round.id,revision:round.revision,requestId:crypto.randomUUID(),command,...params};await sendPending();}
-async function sendPending(){if(!pending||busy)return;setBusy(true);try{const command=pending.command,partId=pending.part;const oldPart=round?.parts.find(p=>p.id===partId);const updated=await api('action',pending);pending=null;const terminal=round?.status==='in_progress'&&updated.status!=='in_progress';round=updated;if(terminal&&round?.scope==='daily'){try{boot=await api('bootstrap');}catch{}}render(terminal);$('retry').hidden=true;message('gate');if(command==='move'){const current=round?.parts.find(p=>p.id===partId);if(round?.status!=='completed'&&oldPart?.appearance==='ring'&&oldPart.visual?.face!=='top'&&current)bubble(loc(current.label)+' · '+current.value);else bubble(tr(round?.status==='completed'?'unlocked':oldPart?.appearance==='cord'?'cut':oldPart?.appearance==='peg'?'tapped':oldPart?.appearance==='screw'?'unscrewed':'moved'));}if(command!=='heartbeat')beep(oldPart?.appearance??oldPart?.type??String(command),round?.status==='completed');channel?.postMessage({id:round!.id,revision:round!.revision});}catch(e){if(e instanceof APIError&&e.status<500){pending=null;if(e.code==='pk_conflict'){message('conflict');await resync();}else if(e.code==='pk_expired'){await resync();message('expired');}else if(e.code==='pk_blocked'||e.code==='pk_tool'){renderer?.feedback(String(contactAt?.id??''));beep('blocked',false);bubble(tr(e.code==='pk_tool'?'wrongTool':'blocked'));message('gate');}else message(e.code in {'pk_session':1,'pk_rate':1,'pk_owner':1,'pk_unavailable':1}?e.code:'error');}else{message('offline');$('retry').hidden=false;}}finally{setBusy(false);}}
+async function sendPending(){
+ if(!pending||busy)return;
+ setBusy(true);
+ let accepted=false;
+ try {
+  const {command,part:partId}=pending;
+  const oldPart=round?.parts.find(p=>p.id===partId);
+  const updated=await api('action',pending);
+  pending=null;
+  const terminal=round?.status==='in_progress'&&updated.status!=='in_progress';
+  round=updated;
+  if(terminal&&round?.scope==='daily'){try{boot=await api('bootstrap');}catch{}}
+  render(terminal);$('retry').hidden=true;message('gate');
+  if(command==='move'){
+   const current=round?.parts.find(p=>p.id===partId);
+   if(round?.status!=='completed'&&oldPart?.appearance==='ring'&&oldPart.visual?.face!=='top'&&current)bubble(loc(current.label)+' · '+current.value);
+   else bubble(tr(round?.status==='completed'?'unlocked':oldPart?.appearance==='cord'?'cut':oldPart?.appearance==='peg'?'tapped':oldPart?.appearance==='screw'?'unscrewed':'moved'));
+  }
+  if(command!=='heartbeat')beep(oldPart?.appearance??oldPart?.type??String(command),round?.status==='completed');
+  channel?.postMessage({id:round!.id,revision:round!.revision});
+  accepted=true;
+ }catch(e){
+  if(e instanceof APIError&&e.status<500){
+   pending=null;
+   if(e.code==='pk_conflict'){message('conflict');await resync();}
+   else if(e.code==='pk_expired'){await resync();message('expired');}
+   else if(e.code==='pk_blocked'||e.code==='pk_tool'){
+    renderer?.feedback(String(contactAt?.id??''));beep('blocked',false);bubble(tr(e.code==='pk_tool'?'wrongTool':'blocked'));message('gate');
+   }else message(e.code in {'pk_session':1,'pk_rate':1,'pk_owner':1,'pk_unavailable':1}?e.code:'error');
+  }else{message('offline');$('retry').hidden=false;}
+ }finally{
+  const contact=deferredContact;
+  deferredContact=null;
+  setBusy(false);
+  if(accepted&&contact)void interact(contact.contact,contact.tool);
+ }
+}
 async function resync(){if(!round)return;try{round=await api('state?id='+encodeURIComponent(round.id));render(false);$('retry').hidden=true;message('sync');}catch(e){handleError(e);}}
 async function fallbackMove(part:string,target:number){contactAt=null;const before=scene();if(!round){await start();const created=currentRound();if(!created||!before||created.puzzle!==before.puzzle||created.puzzleVersion!==before.puzzleVersion)return;}await action('move',{part,target,tool});}
 function handleError(e:unknown){message(e instanceof APIError&&['pk_session','pk_rate','pk_owner','pk_unavailable'].includes(e.code)?e.code:'error');$('retry').hidden=false;}
