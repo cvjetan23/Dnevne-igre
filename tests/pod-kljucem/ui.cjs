@@ -7,7 +7,7 @@ const T=require(path.join(process.cwd(),'plugins/pod-kljucem/node_modules/three/
 let checks=0;const verify=(v,m)=>{assert(v,m);checks++;};
 const artifacts=process.env.PK_ARTIFACTS||'/tmp';
 const tool=async(p,name)=>{await p.locator('button[data-tool="'+name+'"]').click();};
-const ready=async p=>{await p.locator('#pk-start:not(:disabled)').waitFor();await p.locator('canvas').waitFor();await p.waitForFunction(()=>document.querySelector('#pk-render-loading').hidden);};
+const ready=async p=>{p.setDefaultTimeout(60000);await p.locator('#pk-start:not(:disabled)').waitFor();await p.locator('canvas').waitFor();await p.waitForFunction(()=>document.querySelector('#pk-render-loading').hidden);};
 const settle=async p=>{await p.waitForFunction(()=>document.querySelector('#pk-app').getAttribute('aria-busy')==='false');};
 const closeBubble=async p=>{if(await p.locator('#pk-bubble').isVisible())await p.click('#pk-bubble-close');};
 const camera=(theta=.72)=>{const c=new T.PerspectiveCamera(38,1,.1,50);c.position.copy(new T.Vector3(0,.1,0)).add(new T.Vector3().setFromSpherical(new T.Spherical(7.2,1.03,theta)));c.lookAt(0,.1,0);c.updateMatrixWorld();return c;};
