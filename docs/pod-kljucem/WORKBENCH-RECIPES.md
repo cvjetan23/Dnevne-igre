@@ -12,6 +12,8 @@ Pravila i raspored dele postojeći engine. Optimum se dokazuje pretragom stanja.
 
 ## Kako dodati sledeću kutiju
 
+Za istraživanje mehanizama, karton konstrukcije i merljivu proveru zatvaranja koristi [osnovu za projektovanje zagonetki](FOUNDATIONS.md).
+
 1. Izaberi obrazac koji odgovara predmetu. Dve poprečne prepreke u vođici, ekscentar sa prorezom i bajonet već imaju delove za ponovnu upotrebu u `src/workbench.ts`. Uobičajeni niz susednih položaja pravi `PK_Recipe::part`, a `holds` i `crossing` određuju gde prolaz zauzima drugi deo.
 2. Za novu priču na postojećoj konstrukciji koristi **Nova verzija / dupliraj**. Promeni ID ili reviziju, naslove, opis, trag, gravure i završnu obradu. Editor proverava da raspored, hodovi, artefakt i uslovi i dalje odgovaraju montiranom sklopu. Za drugačiju geometriju uvedi novu konstrukciju u kodu i uskladi njenu definiciju i model.
 3. Za nov sklop definiši položaj, osu, hod, broj položaja i blokade u `data/`. Kreiraj stvarne vođice, graničnike i otvore u modelu. `block` iz istih mera pravi vidljivi deo i zapreminu za proveru zazora. Otvori savladiv blokirani položaj u oba smera. Dodaj što korisnik na modelu može da uoči kao trag.

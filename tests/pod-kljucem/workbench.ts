@@ -3,27 +3,40 @@ import { readFileSync } from 'node:fs';
 import * as T from '../../plugins/pod-kljucem/node_modules/three/build/three.module.js';
 import { OBB } from '../../plugins/pod-kljucem/node_modules/three/examples/jsm/math/OBB.js';
 import { CraftModel } from '../../plugins/pod-kljucem/src/craft';
-import { apply, initial, requiredTool, won } from '../../plugins/pod-kljucem/src/engine';
-import type { State } from '../../plugins/pod-kljucem/src/engine';
-import type { RenderState } from '../../plugins/pod-kljucem/src/renderer';
+import { won } from '../../plugins/pod-kljucem/src/engine';
+import type { Puzzle, State } from '../../plugins/pod-kljucem/src/engine';
+import type { Construction } from '../../plugins/pod-kljucem/src/craft';
+import type { Part, RenderState } from '../../plugins/pod-kljucem/src/renderer';
 import { motionSteps } from '../../plugins/pod-kljucem/src/motion';
 import { fitAssembly, inspectionRadius } from '../../plugins/pod-kljucem/src/framing';
+import { retrace, routesFrom, stateGraph } from './workbench-graph';
 
 // Only texture painting is mocked. All mounts, transforms and clearance envelopes are real.
 (globalThis as any).document = { createElement: () => ({ width: 512, height: 512,
     getContext: () => new Proxy({}, { get: () => () => undefined }) }) };
-const puzzles = JSON.parse(readFileSync(0,'utf8')).filter((v: any) => v.puzzle.construction?.assembly === 'workbench-v1');
-assert.equal(puzzles.length,3);
-const solveLengths: Record<string,number> = { 'slovoslagaceva-kaseta':9, 'signalna-skrinja':11, 'geometrov-instrument':10 };
+type Recipe = Puzzle & { id: string; version: number; optimal: number; material: string; construction: Construction;
+    parts: (Puzzle['parts'][number] & Pick<Part,'visual'>)[] };
+type Vector = { puzzle: Recipe; events: { result: State }[] };
+const references: Record<string,{moves:number; required:number; optional:string[]}> = {
+    'slovoslagaceva-kaseta@1': { moves:9, required:5, optional:['counter'] },
+    'signalna-skrinja@1': { moves:11, required:5, optional:[] },
+    'geometrov-instrument@1': { moves:10, required:6, optional:[] },
+};
+const recipeName = (puzzle: Recipe) => `${puzzle.id}@${puzzle.version}`;
+const all = (JSON.parse(readFileSync(0,'utf8')) as Vector[]).filter(v => v.puzzle.construction?.assembly === 'workbench-v1');
+const [requested,...extra] = process.argv.slice(2);
+assert(!extra.length,'Use one optional puzzle ID or ID@revision');
+const puzzles = requested ? all.filter(({puzzle}) => requested===puzzle.id || requested===recipeName(puzzle)) : all;
+assert(puzzles.length,`No matching workbench recipe. Available: ${all.map(v => recipeName(v.puzzle)).join(', ')}`);
+for (const name of Object.keys(references)) assert(all.some(({puzzle}) => recipeName(puzzle)===name),`Missing reference recipe ${name}`);
 const samples = 24;
 let total = 0;
 
 for (const vector of puzzles) {
-    const p = vector.puzzle, start = initial(p);
+    const p = vector.puzzle, name = recipeName(p);
+    const graph = stateGraph(p), start = graph.home.values;
     const scene = (s: State): RenderState => ({ id: p.id, material: p.material, construction: p.construction,
-        status: won(p,s) ? 'completed' : 'in_progress', parts: p.parts.map((m:any) => ({...m,value:s[m.id],targets:[]})) });
-    assert.equal(p.optimal, solveLengths[p.id]);
-    assert(new Set(vector.events.map((e:any) => e.action.part)).size >= 5, 'Five independent mechanisms in an optimal solution');
+        status: won(p,s) ? 'completed' : 'in_progress', parts: p.parts.map(m => ({...m,value:s[m.id],targets:[]})) });
     const model = new CraftModel(scene(start));
     const machine = model.workbench!;
     const components = machine.solids.map(s => {
@@ -64,34 +77,63 @@ for (const vector of puzzles) {
         }
         return null;
     }
-    const key=(s:State)=>Object.values(s).join(',');
-    const queue=[start], seen=new Set([key(start)]), checked=new Set<string>();
-    const predecessors=new Map<string,string[]>(), end:string[]=[];
-    while (queue.length) {
-        const s=queue.shift()!, k=key(s);
-        if(won(p,s)){end.push(k);continue;}
-        for(const m of p.parts) for (const a of m.actions) {
-            if(a.from!==s[m.id]) continue;
-            let next:State;
-            try { next=apply(p,s,m.id,a.id,requiredTool(m,a)); } catch { continue; }
-            const nk=key(next);
-            const edge=[k,nk].sort().join('/');
-            if(!checked.has(edge)) {
-                assert.deepEqual(sweep(s,next),null,`${p.id}: ${m.id} ${k} → ${nk}`);
-                checked.add(edge);
+    const checked = new Set<string>();
+    for (const from of graph.nodes) for (const {part,to} of from.outgoing) {
+        const edge = [from.key,to.key].sort().join('/');
+        if (checked.has(edge)) continue;
+        assert.deepEqual(motionSteps(scene(from.values),scene(to.values)),[to.values],`${name}: ${part} must animate one detent at a time`);
+        assert.deepEqual(sweep(from.values,to.values),null,`${name}: ${part} ${from.key} → ${to.key}`);
+        checked.add(edge);
+    }
+
+    const inPlay = (node: typeof graph.home) => node.won ? [] : node.outgoing;
+    const playable = routesFrom([graph.home],node => inPlay(node).map(edge => edge.to));
+    const endings = [...playable.keys()].filter(node => node.won);
+    assert(endings.length,`${name}: no winning state`);
+    const minimum = retrace(playable,endings[0]).length;
+    assert.equal(minimum,p.optimal,`${name}: browser rules match the server's minimum`);
+    const canWin = routesFrom(endings,node => node.incoming);
+    const canClose = routesFrom([graph.home],node => node.incoming);
+    const movable = new Set<string>();
+    const review = new Map<string,{ count: number; example: State }>();
+    let contacts = 0, rejected = 0;
+    for (const node of playable.keys()) {
+        assert(canWin.has(node),`${name}: no solution from ${JSON.stringify(node.values)}`);
+        assert(canClose.has(node),`${name}: no return to the initial pose from ${JSON.stringify(node.values)}`);
+        for (const edge of inPlay(node)) movable.add(edge.part);
+        if (node.won) continue;
+        for (const attempt of node.rejected) {
+            rejected++;
+            if (sweep(node.values,attempt.values)) {
+                contacts++;
+                continue;
             }
-            const prev=predecessors.get(nk)??[];prev.push(k);predecessors.set(nk,prev);
-            if(!seen.has(nk)){seen.add(nk);queue.push(next);}
+            const move = `${attempt.part} ${node.values[attempt.part]}→${attempt.values[attempt.part]}`;
+            const entry = review.get(move)??{count:0,example:node.values};
+            entry.count++;
+            review.set(move,entry);
         }
     }
-    const canWin=new Set(end);
-    for(let i=0;i<end.length;i++) for(const before of predecessors.get(end[i])??[]) if(!canWin.has(before)){canWin.add(before);end.push(before);}
-    assert.equal(canWin.size,seen.size,'All reachable positions can still be solved');
+    const required = [...movable].filter(part => {
+        const without = routesFrom([graph.home],node => inPlay(node).filter(edge => edge.part!==part).map(edge => edge.to));
+        return !endings.some(ending => without.has(ending));
+    });
+    const optional = [...movable].filter(part => !required.includes(part)).sort();
+    const immovable = p.parts.filter(part => !movable.has(part.id)).map(part => part.id);
+    const baseline = references[name];
+    if (baseline) {
+        assert.equal(minimum,baseline.moves,`${name}: intended length`);
+        assert.equal(required.length,baseline.required,`${name}: intended number of necessary controls`);
+        assert.deepEqual(optional,baseline.optional,`${name}: intended optional controls`);
+        assert.deepEqual(immovable,[],`${name}: every control has a usable motion`);
+    }
 
-    const finish=vector.events.at(-1).result;
-    const reverse=vector.events.map((e:any)=>e.state).reverse();
-    assert.equal(motionSteps(scene(finish),scene(start)),null,'Never interpolate several detents in one motion');
-    assert.deepEqual(motionSteps(scene(finish),{...scene(start),motionPath:reverse}),reverse);
+    const finish = vector.events.at(-1)!.result;
+    const finishNode = graph.find(finish);
+    assert(finishNode?.won&&playable.has(finishNode),`${name}: server's solution reaches a playable ending`);
+    const closing = retrace(canClose,finishNode);
+    if (closing.length>1) assert.equal(motionSteps(scene(finish),scene(start)),null,'Never interpolate several detents in one motion');
+    assert.deepEqual(motionSteps(scene(finish),{...scene(start),motionPath:closing}),closing);
     assert.equal(motionSteps({...scene(start),revision:2},{...scene(vector.events[0].result),revision:4}),null,'A skipped revision has no proven safe intermediate path');
     for(const aspect of [.84,1.95]){
         const artifact=model.root.getObjectByName('artifact-inlay')!;
@@ -119,28 +161,36 @@ for (const vector of puzzles) {
         }
     }
     const verifyStops=(list:[State,State,string][])=>{
-        for(const [from,to,label] of list) assert(sweep(from,to),`${p.id}: ${label} has a physical stop`);
+        for (const [from,to,label] of list) {
+            const node = graph.find(from);
+            assert(node&&!node.won&&playable.has(node),`${name}: ${label} starts in a playable state`);
+            assert(node.rejected.some(attempt => p.parts.every(part => attempt.values[part.id]===to[part.id])),`${name}: rules reject ${label}`);
+            assert(sweep(from,to),`${name}: ${label} has a physical stop`);
+        }
     };
-    if(p.id==='slovoslagaceva-kaseta') verifyStops([
+    if(name==='slovoslagaceva-kaseta@1') verifyStops([
         [start,{...start,reader:1},'wrong near notch'],
         [{...start,'near-type':1,reader:1},{...start,'near-type':1,reader:2},'wrong far notch'],
         [start,{...start,latch:1},'probe tail blocks cross bolt'],
         [start,{...start,tray:1},'engaged cross bolt blocks tray'],
     ]);
-    if(p.id==='signalna-skrinja') verifyStops([
+    if(name==='signalna-skrinja@1') verifyStops([
         [start,{...start,selector:1},'engaged stop blocks selector'],
         [start,{...start,'west-signal':1},'selector blocks wrong route'],
         [start,{...start,lid:1},'dual catches hold lid'],
         [{...start,stop:1,selector:1,'west-signal':3},{...start,stop:1,selector:1,'west-signal':3,lid:1},'one catch still holds lid'],
     ]);
-    if(p.id==='geometrov-instrument') verifyStops([
+    if(name==='geometrov-instrument@1') verifyStops([
         [start,{...start,'upper-pin':1},'fork blocks pin'],
         [start,{...start,collar:1},'pin blocks collar'],
         [start,{...start,carrier:1},'bayonet lugs meet keepers'],
         [{...finish,carrier:2,cover:0},{...finish,carrier:2,cover:1},'sleeve blocks inner cover'],
     ]);
     total+=checked.size;
-    console.log(`PASS ${p.id}: ${seen.size} reachable poses, ${checked.size} strokes, ${samples+1} clearance samples per stroke, physical stops and return route.`);
+    console.log(`PASS ${name}: ${playable.size} playable poses, ${checked.size} legal strokes, ${samples+1} clearance samples per stroke. Every playable pose has a solution and a return route.`);
+    console.log(`  Minimum ${minimum} moves; necessary controls: ${required.join(', ')}; optional: ${optional.join(', ')||'none'}; no legal motion: ${immovable.join(', ')||'none'}.`);
+    console.log(`  Physical contact detected in ${contacts}/${rejected} rejected strokes.`);
+    for (const [move,{count,example}] of review) console.log(`  Review ${move}: ${count} refused attempts without a sampled contact, for example ${JSON.stringify(example)}.`);
     model.dispose();model.root.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()});
 }
-console.log(`PASS ${total} separate strokes across three mounted constructions.`);
+console.log(`PASS ${total} separate strokes across ${puzzles.length} mounted constructions.`);
