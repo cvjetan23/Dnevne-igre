@@ -35,3 +35,8 @@
 .pk-crafted #pk-stage{min-height:420px}
 @media(max-width:740px){.pk-crafted #pk-stage{height:360px;min-height:360px}.pk-crafted .pk-stage-footer{align-items:center}.pk-crafted .pk-stage-footer .pk-caption{font-size:10px}.pk-view-tools{gap:5px}}
 @media(max-width:360px){.pk-crafted #pk-stage{height:320px;min-height:320px}}
+
+@media(max-width:360px){
+ .pk-header .pk-brand{min-width:0;white-space:normal;font-size:19px;gap:8px}
+ .pk-header [data-di-menu-toggle]{flex-shrink:0}
+}

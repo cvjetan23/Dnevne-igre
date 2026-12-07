@@ -1,4 +1,4 @@
-# Pod ključem · 0.6.1
+# Pod ključem · 0.7.0
 
 Dnevna 3D mehanička zagonetka za Dnevne igre sa 13 originalnih kutija i tri stalne vežbe. Podržava srpsku latinicu, ćirilicu i engleski, svetlu i tamnu temu, miš, dodir i tastaturu.
 
@@ -6,7 +6,7 @@ Dnevna 3D mehanička zagonetka za Dnevne igre sa 13 originalnih kutija i tri sta
 
 ## Instalacija i pregled
 
-1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.6.1.zip`.
+1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.7.0.zip`.
 2. Aktiviraj oba dodatka. Stranica `/pod-kljucem/` nastaje jednom; status igre ostaje **Neaktivna**.
 3. U admin meniju **Pod ključem** otvori **3D pregled** odabrane zagonetke. Taj pristup zahteva prijavljenog administratora; partija ima test scope i ne ulazi u javne rezultate.
 4. Alternativno u **Naše igre** izaberi **U testiranju**. Tada direktnu stranicu i API može koristiti administrator, dok gost dobija 404.
@@ -28,6 +28,8 @@ Deaktivacija čuva tabele, raspored i partije, a svoju stranicu privremeno posta
 - `assets/dist/`: izgrađeni lokalni ES moduli; Three.js se učitava za pregled predmeta; sam pregled ne započinje partiju. Nema CDN-a.
 
 ## Konstrukcije i fizički povezani mehanizmi
+
+Sve kutije i vežbe imaju kućišta sa diskretnim početnim tragovima. Profil `enclosure: concealed` uvodi obloge, vođene proreze i uvučene hvatove u 15 novih revizija. Signalna škrinja ima osigurač poklopca duž hoda klizača. Geometrov instrument zadržava položaj klinova i bajoneta tokom izvlačenja. Reset u povezanim sklopovima vraća potvrđene položaje u nizu, pa poklopac, zasuni i delovi prenosa imaju zasebne hodove.
 
 Kolosečni blok u reviziji 2 dobija orahovo kućište. Intarzirana letvica otkriva pločicu koja povlači zaklopku sa staze. Fioka ima udubljen hvat uz ivicu kućišta. Revizija 2 dostupna je kroz **3D pregled** i za novo zakazivanje.
 

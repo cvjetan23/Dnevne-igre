@@ -26,6 +26,11 @@ const references: Record<string,{moves:number; required:number; optional:string[
     'kolosecni-blok@2': { moves:10, required:5, optional:[], allStops:true },
     'merna-stega@1': { moves:11, required:5, optional:[], allStops:true },
     'filmski-magazin@1': { moves:10, required:5, optional:[], allStops:true },
+    'slovoslagaceva-kaseta@2': { moves:9, required:5, optional:['counter'], allStops:true },
+    'signalna-skrinja@2': { moves:11, required:5, optional:[], allStops:true },
+    'geometrov-instrument@2': { moves:10, required:6, optional:[], allStops:true },
+    'merna-stega@2': { moves:11, required:5, optional:[], allStops:true },
+    'filmski-magazin@2': { moves:10, required:5, optional:[], allStops:true },
 };
 const recipeName = (puzzle: Recipe) => `${puzzle.id}@${puzzle.version}`;
 const all = (JSON.parse(readFileSync(0,'utf8')) as Vector[]).filter(v => v.puzzle.construction?.assembly === 'workbench-v1');

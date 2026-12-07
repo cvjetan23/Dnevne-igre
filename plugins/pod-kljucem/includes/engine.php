@@ -56,17 +56,22 @@ final class PK_Engine {
     }
     /** Return only the closing moves, so a reset cannot sweep through occupied parts. */
     public static function reset_path(array $p, array $state): array {
-        $p['win'] = self::initial($p);
+        $initial = self::initial($p);
+        $rewind = ($p['construction']['assembly'] ?? '') === 'linked-v1';
+        // Some steps, such as cutting a cord, cannot be undone as an ordinary move.
+        // For reset, show reassembly by playing a valid route to the current pose in reverse.
+        $p['win'] = $rewind ? $state : $initial;
+        if ($rewind) $state = $initial;
         $path = self::solve($p, $state);
         if ($path === null) {
             throw new InvalidArgumentException('No safe closing path.');
         }
-        $frames = array();
+        $frames = array($state);
         foreach ($path as $move) {
             $state = self::apply($p, $state, $move['part'], $move['action'], $move['tool']);
             $frames[] = $state;
         }
-        return $frames;
+        return array_slice($rewind ? array_reverse($frames) : $frames, 1);
     }
 
     /** The mounted hardware belongs to a specific recipe. Editors can change copy and finish. */
@@ -114,6 +119,8 @@ final class PK_Engine {
         if(isset($p['construction'])){
             $c=$p['construction'];if(!is_array($c)||!is_string($c['shape']??null)||!in_array($c['finish']??'',array('walnut','oak','ebony','copper','steel','ivory'),true)||!in_array($c['treasure']??'',array('key','compass','star','scroll','film'),true))$fail('Invalid construction.');
             $profile = $c['assembly'] ?? null;
+            if (array_key_exists('enclosure', $c) && ($c['enclosure'] !== 'concealed' || !$profile ||
+                in_array($c['shape'], array('rail-block', 'covered-rail-block'), true))) $fail('Invalid enclosure.');
             if (isset(self::WORKBENCH[$c['shape']])) {
                 if ($profile !== 'workbench-v1') $fail('This construction needs the workbench assembly.');
             } elseif (!in_array($c['shape'], array('joinery','cabinet','astrolabe','labyrinth','vault','reliquary','pagoda','book','toolchest','cylinder'), true) || !in_array($profile, array(null,'linked-v1'), true)) {

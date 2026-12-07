@@ -161,7 +161,15 @@
             "linked-v1",
             "workbench-v1"
           ]
+        },
+        "enclosure": {
+          "const": "concealed"
         }
+      },
+      "dependentRequired": {"enclosure": ["assembly"]},
+      "not": {
+        "required": ["enclosure"],
+        "properties": {"shape": {"enum": ["rail-block", "covered-rail-block"]}}
       },
       "additionalProperties": false,
       "if": {

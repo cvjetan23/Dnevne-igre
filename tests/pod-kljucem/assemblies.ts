@@ -5,12 +5,13 @@ import { PuzzleRenderer } from '../../plugins/pod-kljucem/src/renderer';
 import {fitAssembly,inspectionRadius} from '../../plugins/pod-kljucem/src/framing';
 import { CraftModel } from '../../plugins/pod-kljucem/src/craft';
 import type { Part, RenderState } from '../../plugins/pod-kljucem/src/renderer';
+import { motionSteps } from '../../plugins/pod-kljucem/src/motion';
 
 // Geometry-only fixture: texture drawing is tested in Chromium, not imitated here.
 (globalThis as any).document = { createElement: () => ({ width: 512, height: 512, getContext: () => new Proxy({}, { get: (_t, key) => key === 'measureText' ? () => ({ width: 100 }) : () => undefined }) }) };
 const input = readFileSync(0, 'utf8');
-const vectors = JSON.parse(input).filter((v: any) => v.puzzle.version === 4);
-assert.equal(vectors.length, 10);
+const vectors = JSON.parse(input).filter((v: any) => v.puzzle.construction?.assembly === 'linked-v1' && v.puzzle.version >= 4);
+assert.equal(vectors.length, 20);
 let checks = 0;
 function check(ok: boolean, text: string) { assert(ok, text); checks++; }
 function close(a: number, b: number, text: string, epsilon = 1e-7) { check(Math.abs(a - b) < epsilon, text + ': ' + a + ' / ' + b); }
@@ -133,6 +134,11 @@ for (const v of vectors) {
     }
     const endView=(PuzzleRenderer.prototype as any).endView(state);
     for(const aspect of[2,.85]){const fit=fitAssembly(model.root,endView.phi,.72,aspect,endView.radius);assertFrame({...fit,phi:endView.phi},aspect,'Opened assembly');}
+    if (v.closing) {
+        const open = {...state, revision: 10};
+        const closed = {...scene(p, initial), revision: 11, motionPath: v.closing};
+        assert.deepEqual(motionSteps(open, closed), v.closing, p.id + ': closing animates each detent and its coupled parts');
+    }
     if (p.construction.shape === 'astrolabe') {
         const old = Object.fromEntries(p.parts.map((m: any) => [m.id, m.initial])); old.gear = 1; old.rack = 1;
         const confirmed = scene(p, old); model.reconcile(confirmed); model.setState(confirmed);
@@ -170,6 +176,6 @@ for (const v of vectors) {
     // Renderer-owned hierarchy: all geometry must remain finite before WebGL sees it.
     model.root.traverse(o => check(o.matrixWorld.elements.every(Number.isFinite), p.id + ': finite world geometry'));
     model.dispose(); model.root.traverse(o => { if (o instanceof T.Mesh) o.geometry.dispose(); });
-    console.log('PASS linked assembly', p.id);
+    console.log('PASS linked assembly', `${p.id}@${p.version}`);
 }
-console.log('PASS', checks, 'geometry/attachment invariants across ten assemblies and intermediate animation poses.');
+console.log('PASS', checks, `geometry/attachment invariants across ${vectors.length} assembly revisions and intermediate animation poses.`);

@@ -11,7 +11,7 @@ Pregled dopunjen 7. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 | vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
-| pod-kljucem | 0.6.1 | 13 dnevnih kutija i tri vežbe, Kolosečni blok sa skrivenim prenosom |
+| pod-kljucem | 0.7.0 | 13 dnevnih kutija i tri vežbe sa skrivenim mehanizmima |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 

@@ -33,8 +33,8 @@ final class PK_Content {
         return $complete;
     }
     public static function upgrade(): void {
-        if ((int)get_option('pk_content_seed_version') < 7 && self::seed()) {
-            update_option('pk_content_seed_version',7,false);
+        if ((int)get_option('pk_content_seed_version') < 8 && self::seed()) {
+            update_option('pk_content_seed_version',8,false);
         }
     }
     public static function save(array $p) {

@@ -99,11 +99,12 @@ final class PK_Store {
         }elseif($command==='undo'){
             if(!$s['undo'])return new WP_Error('pk_undo','Nema prethodnog poteza.',array('status'=>422));$s['values']=array_pop($s['undo']);$s['moves']++;
         }elseif($command==='reset'){
-            if (($p['construction']['assembly'] ?? '') === 'workbench-v1') {
+            $workbench = ($p['construction']['assembly'] ?? '') === 'workbench-v1';
+            if ($workbench || ($p['construction']['enclosure'] ?? '') === 'concealed') {
                 try {
                     $motion_path = PK_Engine::reset_path($p, $s['values']);
                 } catch (InvalidArgumentException $e) {
-                    return new WP_Error('pk_blocked','Mehanizam ne može da se vrati u početni položaj.',array('status'=>422));
+                    if ($workbench) return new WP_Error('pk_blocked','Mehanizam ne može da se vrati u početni položaj.',array('status'=>422));
                 }
             }
             $s['values']=PK_Engine::initial($p);$s['undo']=array();$s['resets']++;

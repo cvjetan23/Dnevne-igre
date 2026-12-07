@@ -22,4 +22,13 @@ pk_assert(PK_Engine::apply($toolPuzzle,$initial,'cord','to-1-from-0','scissors')
 $override=$toolPuzzle;$override['parts'][0]['tool']='hammer';$override['parts'][0]['actions'][0]['tool']='hand';pk_assert(PK_Engine::tool($override['parts'][0],$override['parts'][0]['actions'][0])==='hand','Action overrides part and appearance');
 foreach(array('tool','appearance') as $field){$bad=$toolPuzzle;$bad['parts'][0][$field]='unknown';try{PK_Engine::validate($bad);pk_assert(false,'Unknown workshop enum');}catch(InvalidArgumentException $e){pk_assert(true,'Unknown workshop enum');}}
 $bad=$toolPuzzle;$bad['parts'][0]['appearance']='cord';try{PK_Engine::validate($bad);pk_assert(false,'Mismatched appearance');}catch(InvalidArgumentException $e){pk_assert(true,'Mismatched appearance');}
+foreach ($vectors as &$vector) {
+    $puzzle = $vector['puzzle'];
+    if (($puzzle['construction']['assembly'] ?? '') !== 'linked-v1' || ($puzzle['construction']['enclosure'] ?? '') !== 'concealed') continue;
+    $steps = $vector['events'];
+    $closing = PK_Engine::reset_path($puzzle, end($steps)['result']);
+    pk_assert($closing === array_reverse(array_column($steps, 'state')), $puzzle['id'].' resets through the same detents in reverse');
+    $vector['closing'] = $closing;
+}
+unset($vector);
 if(in_array('--vectors',$argv,true))echo json_encode($vectors);else echo "PASS $checks puzzle logic checks\n";
