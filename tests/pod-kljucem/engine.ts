@@ -8,3 +8,8 @@ assert.equal(score(6,3,0,0),98);assert.equal(score(100,3,3,5),10);console.log(`P
 
 
 assert.equal(nextTarget(1,[0,2],1),2);assert.equal(nextTarget(1,[0,2],-1),0);assert.equal(nextTarget(2,[1],1),undefined);console.log('PASS 3 gesture target checks');
+
+const maze=vectors.find((v:any)=>v.puzzle.id==='drveni-lavirint'&&v.puzzle.version===3).puzzle;
+const atCorner=apply(maze,initial(maze),'maze-x','0-to-1');assert.throws(()=>apply(maze,atCorner,'maze-x','1-to-2'),/blocked/);
+const gear=vectors.find((v:any)=>v.puzzle.id==='tajna-casovnicara'&&v.puzzle.version===3).puzzle;
+assert.throws(()=>apply(gear,initial(gear),'rack','0-to-1'),/blocked/);assert.equal(apply(gear,initial(gear),'gear','0-to-1').rack,1);console.log('PASS 3 physical interlock parity checks');

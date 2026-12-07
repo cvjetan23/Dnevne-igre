@@ -2,7 +2,7 @@
 /** Pure finite-state rules. No WordPress, rendering or client clocks. */
 final class PK_Engine {
     const TOOLS = array('hand','screwdriver','scissors','hammer');
-    const APPEARANCES = array('mechanism','screw','cord','peg');
+    const APPEARANCES = array('mechanism','screw','cord','peg','panel','gear','rack','bolt','drawer','door','iris','ring','cap','wheel');
     const TOOL_BY_APPEARANCE = array('screw'=>'screwdriver','cord'=>'scissors','peg'=>'hammer');
     public static function tool(array $part,array $action): string {return $action['tool']??$part['tool']??self::TOOL_BY_APPEARANCE[$part['appearance']??'']??'hand';}
     const TYPES = array('slider','rotator','button','lever','hinge','removable','lock');
@@ -12,10 +12,18 @@ final class PK_Engine {
         return true;
     }
     public static function visible(array $part,array $s): bool {return self::matches($part['reveal']??array(),$s);}
+    /** Physical interlocks apply to the resulting state, including coupled effects. */
+    public static function valid_state(array $p,array $s): bool {
+        foreach($p['interlocks']??array() as $rule)if(self::matches($rule['when'],$s)&&!self::matches($rule['requires'],$s))return false;
+        foreach($p['channels']??array() as $channel){$cell=array();foreach($channel['parts'] as $id)$cell[]=$s[$id];if(!in_array($cell,$channel['cells'],true))return false;}
+        return true;
+    }
     public static function actions(array $p,array $s): array {
         $out=array();foreach($p['parts'] as $part) {
             if(!self::visible($part,$s))continue;
-            foreach($part['actions'] as $a)if($s[$part['id']]===$a['from']&&self::matches($a['requires']??array(),$s))$out[]=array('part'=>$part['id'],'action'=>$a['id'],'tool'=>self::tool($part,$a));
+            foreach($part['actions'] as $a)if($s[$part['id']]===$a['from']){
+                $tool=self::tool($part,$a);try{self::apply($p,$s,$part['id'],$a['id'],$tool);$out[]=array('part'=>$part['id'],'action'=>$a['id'],'tool'=>$tool);}catch(InvalidArgumentException $e){}
+            }
         }return $out;
     }
     public static function apply(array $p,array $s,string $part,string $action,string $tool='hand'): array {
@@ -23,7 +31,7 @@ final class PK_Engine {
             if($a['id']!==$action||$s[$part]!==$a['from'])continue;
             if(self::tool($m,$a)!==$tool)throw new InvalidArgumentException('tool');
             if(!self::matches($a['requires']??array(),$s))continue;
-            $s[$part]=$a['to']; foreach($a['effects']??array() as $id=>$value)$s[$id]=$value;return $s;
+            $s[$part]=$a['to'];foreach($a['effects']??array() as $id=>$value)$s[$id]=$value;if(!self::valid_state($p,$s))throw new InvalidArgumentException('blocked');return $s;
         }throw new InvalidArgumentException('blocked');
     }
     public static function won(array $p,array $s): bool {return self::matches($p['win'],$s);}
@@ -58,6 +66,19 @@ final class PK_Engine {
             $states[$m['id']]=$m['max'];
         }
         $conditions=static function($map)use($states,$fail){if(!is_array($map))$fail('Expected condition map.');foreach($map as $id=>$v)if(!isset($states[$id])||!is_int($v)||$v<0||$v>$states[$id])$fail('Unknown reference/state.');};
+        if(isset($p['construction'])){
+            $c=$p['construction'];if(!is_array($c)||!in_array($c['shape']??'',array('joinery','cabinet','astrolabe','labyrinth','vault','reliquary','pagoda','book','toolchest','cylinder'),true)||!in_array($c['finish']??'',array('walnut','oak','ebony','copper','steel','ivory'),true)||!in_array($c['treasure']??'',array('key','compass','star','scroll'),true))$fail('Invalid construction.');
+            if(!is_array($c['marks']??array())||count($c['marks']??array())>8)$fail('Invalid engraving list.');foreach($c['marks']??array() as $mark)if(!is_string($mark)||strlen($mark)>160)$fail('Invalid engraving.');
+        }
+        foreach($p['parts'] as $m)if(isset($m['visual'])){
+            $v=$m['visual'];if(!is_array($v)||!in_array($v['face']??'front',array('front','back','left','right','top','bottom'),true))$fail('Invalid part mount.');
+            if(isset($v['mark'])&&(!is_string($v['mark'])||strlen($v['mark'])>80))$fail('Invalid part engraving.');
+            if(isset($v['cross'])&&(!is_string($v['cross'])||!isset($states[$v['cross']])))$fail('Invalid cross-axis reference.');
+            if(isset($v['motion'])){$motion=$v['motion'];if(!is_array($motion)||!in_array($motion['mode']??'',array('translate','rotate'),true)||!in_array($motion['axis']??'',array('x','y','z'),true)||(!is_int($motion['travel']??null)&&!is_float($motion['travel']??null))||!is_finite((float)$motion['travel'])||abs((float)$motion['travel'])>($motion['mode']==='rotate'?6.4:4))$fail('Invalid mechanical motion.');if(isset($motion['pivot'])){if(!is_array($motion['pivot'])||array_keys($motion['pivot'])!==array(0,1,2))$fail('Invalid pivot.');foreach($motion['pivot'] as $n)if((!is_int($n)&&!is_float($n))||!is_finite((float)$n)||abs((float)$n)>4)$fail('Invalid pivot.');}}
+        }
+        if(!is_array($p['interlocks']??array())||count($p['interlocks']??array())>48)$fail('Invalid interlocks.');foreach($p['interlocks']??array() as $rule){if(!is_array($rule)||empty($rule['when'])||empty($rule['requires']))$fail('Invalid interlock.');$conditions($rule['when']);$conditions($rule['requires']);}
+        if(!is_array($p['channels']??array())||count($p['channels']??array())>4)$fail('Invalid channels.');foreach($p['channels']??array() as $channel){if(!is_array($channel)||!is_array($channel['parts']??null)||count($channel['parts'])<2||count($channel['parts'])>3||!is_array($channel['cells']??null)||!count($channel['cells'])||count($channel['cells'])>64)$fail('Invalid channel.');foreach($channel['parts'] as $id)if(!is_string($id)||!isset($states[$id]))$fail('Unknown channel part.');if(count(array_unique($channel['parts']))!==count($channel['parts']))$fail('Repeated channel axis.');foreach($channel['cells'] as $cell){if(!is_array($cell)||count($cell)!==count($channel['parts'])||array_keys($cell)!==range(0,count($cell)-1))$fail('Invalid channel cell.');foreach($cell as $i=>$value)if(!is_int($value)||$value<0||$value>$states[$channel['parts'][$i]])$fail('Invalid channel position.');}}
+        if(!self::valid_state($p,self::initial($p)))$fail('Initial state violates physical interlocks.');
         $conditions($p['win']??null);if(empty($p['win']))$fail('Missing win condition.');
         foreach($p['parts'] as $m){$conditions($m['reveal']??array());if(!is_array($m['actions']??null)||!count($m['actions'])||count($m['actions'])>16)$fail('Invalid actions.');$ids=array();$pairs=array();foreach($m['actions'] as $a){
             if(!is_string($a['id']??null)||!preg_match('/^[a-z0-9-]{1,32}$/D',$a['id'])||isset($ids[$a['id']]))$fail('Duplicate/invalid action.');$ids[$a['id']]=1;

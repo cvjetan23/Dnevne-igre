@@ -23,7 +23,7 @@ final class PK_Content {
         // dbDelta SQL needs a separated DEFAULT literal on MySQL and SQLite.
         foreach(glob(dirname(__DIR__).'/data/*.php') as $f){$p=require $f;if(!self::get($p['id'],$p['version']))self::save($p);}
     }
-    public static function upgrade(): void {if((int)get_option('pk_content_seed_version')<2){self::install();foreach(glob(dirname(__DIR__).'/data/*-v2.php') as $f){$p=require $f;if(!self::get($p['id'],$p['version']))return;}update_option('pk_content_seed_version',2,false);}}
+    public static function upgrade(): void {if((int)get_option('pk_content_seed_version')<3){self::install();foreach(glob(dirname(__DIR__).'/data/*-v3.php') as $f){$p=require $f;if(!self::get($p['id'],$p['version']))return;}update_option('pk_content_seed_version',3,false);}}
     public static function save(array $p) {
         global $wpdb;try{$p=PK_Engine::validate($p);}catch(InvalidArgumentException $e){return new WP_Error('pk_invalid',$e->getMessage());}
         if(self::get($p['id'],$p['version']))return new WP_Error('pk_immutable','Verzija već postoji. Povećaj version; objavljene verzije se ne prepisuju.');

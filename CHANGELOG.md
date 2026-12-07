@@ -1,5 +1,14 @@
 # Beleške repozitorijuma
 
+## Pod ključem 0.3.0 — konstrukcije i povezani mehanizmi
+
+- Deset originalnih konstrukcija u novoj reviziji 3: različiti spojevi, materijali, kućišta, zatvarači i unutrašnje komore. Vidljivi zupci/letve, šarke, vođice, gravure, fioke i višeslojno otvaranje zamenjuju generički izgled.
+- Novi opcioni fizički interlock-i i kanali proveravaju celo naredno stanje, uključujući spojene efekte. Zupčanik zaista pomera letvu, klinovi zadržavaju brojčanike u zahvatu, a lavirint i fioke prate dozvoljene hodove. Sve postojeće revizije ostaju podržane.
+- PBR materijali sa sopstvenim teksturama, refleksije, senke, završno otvaranje i postolje artefakta. Kamera pokazuje unutrašnjost bez odvođenja na rezultat; korisnički unos prekida automatsko kretanje.
+- Statična geometrija se spaja po materijalu, otkrivanje dela čuva ostatak modela, skrivena geometrija ne prima dodir. Nova automatska provera obilazi dostupna stanja i traži pozicije bez rešenja.
+- Lokalno sintetizovani opcioni zvuci za različite materijale i radnje. Gravure imaju komentar na dodir i dostupan tekstualni ekvivalent. Dokumentovani izvori i licence; tuđi modeli/nacrti/zvuci nisu uključeni.
+- Nema promene šeme partija, naloga ili bodovanja. Stari snapshot-i, raspored i status javne dostupnosti ostaju sačuvani. Izdanje ostaje test izdanje.
+
 ## Pod ključem 0.2.0 — direktno istraživanje kutije
 
 - Radni sto sa izborom ruke, šrafcigera, makaza i čekića. Dodir i prevlačenje mehanizma izvode potez; telo/pozadina okreću predmet. Kratki komentari ostaju unutar scene.
