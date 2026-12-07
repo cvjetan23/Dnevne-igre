@@ -6,6 +6,11 @@ final class PK_Engine {
     const TOOL_BY_APPEARANCE = array('screw'=>'screwdriver','cord'=>'scissors','peg'=>'hammer');
     public static function tool(array $part,array $action): string {return $action['tool']??$part['tool']??self::TOOL_BY_APPEARANCE[$part['appearance']??'']??'hand';}
     const TYPES = array('slider','rotator','button','lever','hinge','removable','lock');
+    const WORKBENCH = array(
+        'typecase' => 'slovoslagaceva-kaseta',
+        'signalbox' => 'signalna-skrinja',
+        'survey-case' => 'geometrov-instrument',
+    );
     public static function initial(array $p): array { $s=array(); foreach($p['parts'] as $part)$s[$part['id']]=$part['initial']; return $s; }
     public static function matches(array $conditions,array $s): bool {
         foreach($conditions as $id=>$value) if(!array_key_exists($id,$s)||$s[$id]!==$value)return false;
@@ -45,6 +50,42 @@ final class PK_Engine {
         }
         if($found<0)return null;$path=array();while($nodes[$found][1]>=0){array_unshift($path,$nodes[$found][2]);$found=$nodes[$found][1];}return $path;
     }
+    /** Return only the closing moves, so a reset cannot sweep through occupied parts. */
+    public static function reset_path(array $p, array $state): array {
+        $p['win'] = self::initial($p);
+        $path = self::solve($p, $state);
+        if ($path === null) {
+            throw new InvalidArgumentException('No safe closing path.');
+        }
+        $frames = array();
+        foreach ($path as $move) {
+            $state = self::apply($p, $state, $move['part'], $move['action'], $move['tool']);
+            $frames[] = $state;
+        }
+        return $frames;
+    }
+
+    /** The mounted hardware belongs to a specific recipe. Editors can change copy and finish. */
+    private static function check_workbench(array $p): void {
+        $shape = $p['construction']['shape'];
+        $recipe = require dirname(__DIR__).'/data/'.self::WORKBENCH[$shape].'.php';
+        $footprint = static function (array $p): array {
+            $parts = array();
+            foreach ($p['parts'] as $part) {
+                unset($part['label'], $part['visual']['mark']);
+                $parts[] = $part;
+            }
+            return array($parts, $p['interlocks'] ?? array(), $p['channels'] ?? array(), $p['win']);
+        };
+        // JSON export can round equivalent numeric types. Compare numeric values as well as keys.
+        if ($footprint($p) != $footprint($recipe)) {
+            throw new InvalidArgumentException('Raspored, hod i pravila ove konstrukcije uređuju se zajedno sa 3D modelom.');
+        }
+        if ($p['construction']['treasure'] !== $recipe['construction']['treasure']) {
+            throw new InvalidArgumentException('Predmet mora odgovarati obliku ležišta.');
+        }
+    }
+
     public static function score(int $moves,int $optimal,int $hints,int $resets): int {return max(10,100-2*max(0,$moves-$optimal-2)-array(0,5,15,30)[min(3,max(0,$hints))]-5*$resets);}
     public static function validate(array $p,bool $prove=true): array {
         $fail=static function($message){throw new InvalidArgumentException($message);};
@@ -67,8 +108,13 @@ final class PK_Engine {
         }
         $conditions=static function($map)use($states,$fail){if(!is_array($map))$fail('Expected condition map.');foreach($map as $id=>$v)if(!isset($states[$id])||!is_int($v)||$v<0||$v>$states[$id])$fail('Unknown reference/state.');};
         if(isset($p['construction'])){
-            $c=$p['construction'];if(!is_array($c)||!in_array($c['shape']??'',array('joinery','cabinet','astrolabe','labyrinth','vault','reliquary','pagoda','book','toolchest','cylinder'),true)||!in_array($c['finish']??'',array('walnut','oak','ebony','copper','steel','ivory'),true)||!in_array($c['treasure']??'',array('key','compass','star','scroll'),true))$fail('Invalid construction.');
-            if(isset($c['assembly'])&&$c['assembly']!=='linked-v1')$fail('Invalid mechanical assembly.');
+            $c=$p['construction'];if(!is_array($c)||!is_string($c['shape']??null)||!in_array($c['finish']??'',array('walnut','oak','ebony','copper','steel','ivory'),true)||!in_array($c['treasure']??'',array('key','compass','star','scroll'),true))$fail('Invalid construction.');
+            $profile = $c['assembly'] ?? null;
+            if (isset(self::WORKBENCH[$c['shape']])) {
+                if ($profile !== 'workbench-v1') $fail('This construction needs the workbench assembly.');
+            } elseif (!in_array($c['shape'], array('joinery','cabinet','astrolabe','labyrinth','vault','reliquary','pagoda','book','toolchest','cylinder'), true) || !in_array($profile, array(null,'linked-v1'), true)) {
+                $fail('Invalid mechanical assembly.');
+            }
             if(!is_array($c['marks']??array())||count($c['marks']??array())>8)$fail('Invalid engraving list.');foreach($c['marks']??array() as $mark)if(!is_string($mark)||strlen($mark)>160)$fail('Invalid engraving.');
         }
         foreach($p['parts'] as $m)if(isset($m['visual'])){
@@ -87,6 +133,7 @@ final class PK_Engine {
             if(isset($a['tool'])&&!in_array($a['tool'],self::TOOLS,true))$fail('Unknown action tool.');
             if($a['from']===$a['to'])$fail('No-op action.');$pair=$a['from'].':'.$a['to'];if(isset($pairs[$pair]))$fail('Ambiguous transition.');$pairs[$pair]=1;if(isset($a['effects'][$m['id']]))$fail('Primary state cannot be overridden by effects.');$conditions($a['requires']??array());$conditions($a['effects']??array());
         }}
+        if (($p['construction']['assembly'] ?? '') === 'workbench-v1') self::check_workbench($p);
         if(self::won($p,self::initial($p)))$fail('Puzzle already solved.');
         if($prove){$path=self::solve($p);if($path===null)$fail('No proven solution within50000states.');$p['optimal']=count($path);}
         return $p;

@@ -1,6 +1,8 @@
 import * as T from 'three';
 
 export function inspectionRadius(shape: string, aspect: number) {
+    const workbench: Record<string, number> = { typecase: 8.45, signalbox: 8.30, 'survey-case': 8.75 };
+    if (workbench[shape]) return workbench[shape] * Math.max(1,1.055 / Math.max(.3,aspect));
     const round = ['astrolabe', 'reliquary', 'cylinder'].includes(shape);
     return (round ? 7.7 : 7.2) * Math.max(1, (round ? .97 : .93) / Math.max(.3, aspect));
 }

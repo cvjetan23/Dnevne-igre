@@ -11,7 +11,7 @@ Pregled dopunjen 7. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 | vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
-| pod-kljucem | 0.4.0 | test izdanje sa povezanim sklopovima i nepromenljivom revizijom 4; produkcija nije menjana ovim radom |
+| pod-kljucem | 0.5.0 | tri nove dnevne kutije, provereni hodovi i postepeno zatvaranje |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 
@@ -79,3 +79,7 @@ Verzija 0.3.0 nije postavljena uživo. Ponovna provera 7. decembra i dalje dobij
 ## Pod ključem 0.4.0 — pregled veza
 
 Po prijavi vlasnika da je igra postavljena, pregledani su i dorađeni smisao pokreta i veza na svih deset konstrukcija. [Nalazi i dorade po predmetu](pod-kljucem/MECHANICAL-AUDIT.md) i [granice provere](qa/2026-12-07-pod-kljucem-linked-assemblies.md). Izvor dodaje nepromenljivu reviziju 4; započete partije i zaključani datumi zadržavaju prethodni prikaz. Ovaj rad nije promenio produkcionu instalaciju. Direktni i zahtevi bez keširanja sa ovog pristupa i dalje dobijaju nedostupnu javnu igru; to nije dokaz da vlasnikov administratorski pregled ili pristup sa drugog uređaja ne radi.
+
+## Pod ključem 0.5.0
+
+Tri nove kutije proširuju dnevni krug na deset. Provera 297 dostupnih stanja i 663 hoda obuhvatila je i konkretne blokade na prorezima, ekscentrima i bajonetu. Nadogradnja izolovanog WordPressa sa 0.4.0 sačuvala je svih 40 prethodnih konfiguracija, partije, raspored, stranicu i status igre. [Konstrukcije, izvori i dodavanje sledeće kutije](pod-kljucem/WORKBENCH-RECIPES.md)

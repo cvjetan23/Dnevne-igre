@@ -98,7 +98,15 @@ final class PK_Store {
             $s['undo'][]=$s['values'];$s['undo']=array_slice($s['undo'],-128);$s['values']=$next;$s['moves']++;
         }elseif($command==='undo'){
             if(!$s['undo'])return new WP_Error('pk_undo','Nema prethodnog poteza.',array('status'=>422));$s['values']=array_pop($s['undo']);$s['moves']++;
-        }elseif($command==='reset'){$s['values']=PK_Engine::initial($p);$s['undo']=array();$s['resets']++;
+        }elseif($command==='reset'){
+            if (($p['construction']['assembly'] ?? '') === 'workbench-v1') {
+                try {
+                    $motion_path = PK_Engine::reset_path($p, $s['values']);
+                } catch (InvalidArgumentException $e) {
+                    return new WP_Error('pk_blocked','Mehanizam ne može da se vrati u početni položaj.',array('status'=>422));
+                }
+            }
+            $s['values']=PK_Engine::initial($p);$s['undo']=array();$s['resets']++;
         }elseif($command==='hint'){
             $tier=count($s['hints']);if($tier>=3)return new WP_Error('pk_hints','Sva tri nagoveštaja su otkrivena.',array('status'=>422));
             $path=PK_Engine::solve($p,$s['values']);$next=$path[0]??null;$label=array('sr'=>'Vrati prethodni potez ili resetuj predmet.','en'=>'Undo your last move or reset the object.');
@@ -108,6 +116,7 @@ final class PK_Store {
         }elseif($command!=='heartbeat')return new WP_Error('pk_command','Nepoznata akcija.',array('status'=>400));
         if(PK_Engine::won($p,$s['values'])){$s['status']='completed';$s['score']=PK_Engine::score($s['moves'],$p['optimal'],count($s['hints']),$s['resets']);$s['completed_at']=gmdate('c');}
         $next=$row;$next['state']=wp_json_encode($s);$next['revision']=$version+1;$result=self::view($next);
+        if (!empty($motion_path)) $result['motionPath'] = $motion_path;
         if($wpdb->query('START TRANSACTION')===false)return new WP_Error('pk_save','Potez nije potvrđen. Pokušaj ponovo.',array('status'=>503));
         $saved=$wpdb->query($wpdb->prepare("UPDATE $table SET state=%s, revision=revision+1,updated_at=%s WHERE round_id=%s AND revision=%d",$next['state'],gmdate('Y-m-d H:i:s'),$id,$version));
         if($saved!==1){$wpdb->query('ROLLBACK');$receipt=$wpdb->get_row($wpdb->prepare("SELECT * FROM $receipts WHERE round_id=%s AND request_id=%s",$id,$request),ARRAY_A);if($receipt&&hash_equals($receipt['request_hash'],$fingerprint))return json_decode($receipt['response'],true);return new WP_Error('pk_conflict','Učitaj potvrđeno stanje.',array('status'=>409));}

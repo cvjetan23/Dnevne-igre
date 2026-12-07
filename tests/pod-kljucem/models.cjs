@@ -21,9 +21,9 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
         await Promise.all([admin.waitForURL(/wp-admin/), admin.click('#wp-submit')]);
         await admin.goto(base + '/wp-admin/admin.php?page=pod-kljucem');
         const rows = await admin.locator('table.widefat tbody tr').evaluateAll(rs => rs.map(r => ({ title: r.cells[0].innerText, url: [...r.querySelectorAll('a')].find(a => a.textContent.includes('3D pregled')).href })));
-        assert.equal(rows.length, 10);
+        assert.equal(rows.length, new Set(vectors.map(v => v.puzzle.id)).size);
         const only = (process.env.PK_ONLY_MODELS || '').split(',').filter(Boolean);
-        const titles = only.map(id => vectors.find(v => v.puzzle.id === id && v.puzzle.version === 4)?.puzzle.title.sr);
+        const titles = only.map(id => vectors.filter(v => v.puzzle.id === id).sort((a,b) => b.puzzle.version - a.puzzle.version)[0]?.puzzle.title.sr);
         const links = rows.filter(r => !only.length || titles.includes(r.title)).map(r => r.url);
         assert(links.length > 0);
         let checks = 1;
@@ -42,11 +42,11 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
             const [started] = await Promise.all([p.waitForResponse(r => r.url().includes('/start') && r.request().method() === 'POST'), click(p, '#pk-start')]);
             let state = await started.json();
             await idle(p);
-            assert.equal(state.puzzleVersion, 4);
+            assert.equal(state.puzzleVersion, Math.max(...vectors.filter(v => v.puzzle.id === state.puzzle).map(v => v.puzzle.version)));
             assert.equal(state.moves, 0, 'Use a fresh local test account or clear only its test scopes');
             assert(state.construction);
             const inspectionDistance = ['astrolabe','reliquary','cylinder'].includes(state.construction.shape) ? 7.7 : 7.2;
-            const id = state.puzzle, v = vectors.find(v => v.puzzle.id === id && v.puzzle.version === 4);
+            const id = state.puzzle, v = vectors.find(v => v.puzzle.id === id && v.puzzle.version === state.puzzleVersion);
             assert(v);
             checks += 4;
             await p.locator('canvas').screenshot({ path: path.join(artifacts, id + '-closed.png') });

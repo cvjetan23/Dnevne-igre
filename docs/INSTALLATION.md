@@ -45,6 +45,6 @@ Ako ažuriranje zakaže, vrati prethodni poznati ZIP i proceni da li migracija z
 
 Od portala 3.0.0 koristi se jedan popup i privatni Moj nalog za naše igre. Ažurirati zajednički dodatak i instalirane dodatke igara zajedno i otvoriti admin za migracije. Podešavanja: **Dnevne igre → Nalozi**. Postojeći korisnici i Google veze ostaju isti. [Tokovi, podaci i povratak](PLAYER-ACCOUNTS.md).
 
-## Pod ključem — neaktivno test izdanje
+## Pod ključem
 
-Najpre instalirati portal 3.1.4+, zatim Pod ključem 0.1.0. Aktivacija kreira stranicu jednom i ostavlja status Neaktivna. Privatni pregled je u meniju Pod ključem; ne koristi javnu analitiku. Zajednički stiker je jedan odvojen Code Snippets uvoz. [Detalji instalacije, sadržaja i provera](../plugins/pod-kljucem/README.md).
+Pod ključem zahteva portal 3.1.4 ili noviji. Instalacioni ZIP igre dostupan je u [test izdanjima](https://github.com/cvjetan23/Dnevne-igre/releases). Prva aktivacija kreira stranicu i postavlja status **Neaktivna**. Nadogradnja zadržava postojeći status i raspored. U meniju **Pod ključem → 3D pregled** možeš otvoriti svaku kutiju izvan dnevnog izazova. [Detalji instalacije i sadržaja](../plugins/pod-kljucem/README.md)

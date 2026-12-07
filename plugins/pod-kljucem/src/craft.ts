@@ -4,12 +4,14 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { Part, RenderState } from './renderer';
 import { MechanicalAssembly } from './assembly';
 import { irisJoint, tiedCord } from './kinematics';
+import { Workbench } from './workbench';
+import type { WorkbenchShape } from './workbench';
 export type Construction = {
-    shape: 'joinery' | 'cabinet' | 'astrolabe' | 'labyrinth' | 'vault' | 'reliquary' | 'pagoda' | 'book' | 'toolchest' | 'cylinder';
+    shape: 'joinery' | 'cabinet' | 'astrolabe' | 'labyrinth' | 'vault' | 'reliquary' | 'pagoda' | 'book' | 'toolchest' | 'cylinder' | WorkbenchShape;
     finish: 'walnut' | 'oak' | 'ebony' | 'copper' | 'steel' | 'ivory';
     treasure: 'key' | 'compass' | 'star' | 'scroll';
     marks: string[];
-    assembly?: 'linked-v1';
+    assembly?: 'linked-v1' | 'workbench-v1';
 };
 export type Visual = {
     face?: 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
@@ -45,6 +47,7 @@ export class CraftModel {
     private treasureBase = -.43;
     private linked = false;
     private rig: MechanicalAssembly | null = null;
+    readonly workbench?: Workbench;
     constructor(state: RenderState) {
         this.state = state;
         const c = state.construction!;
@@ -56,6 +59,23 @@ export class CraftModel {
         this.steel = this.material(0x89999e, .92, .24, 'metal');
         this.dark = this.material(0x181b19, .45, .48);
         this.lining = this.material(0x16382e, .01, .97, 'felt');
+        if (c.assembly === 'workbench-v1') {
+            this.workbench = new Workbench({
+                root: this.root, wood: this.wood, lightWood: this.lightWood, brass: this.brass,
+                steel: this.steel, dark: this.dark, lining: this.lining,
+                box: (...args) => this.box(...args), cylinder: (...args) => this.cylinder(...args),
+                mesh: (...args) => this.mesh(...args), engraving: (...args) => this.engraving(...args),
+                batch: group => this.batch(group),
+            }, state);
+            for (const [id, group] of this.workbench.parts) this.parts.set(id, group);
+            for (const part of state.parts) this.values.set(part.id, part.value);
+            this.treasure.name = 'artifact-inlay';
+            this.workbench.seat.add(this.treasure);
+            if (c.shape === 'survey-case') this.treasure.scale.setScalar(.83);
+            this.artifact(c.treasure, c.shape === 'survey-case' ? .39 : .58);
+            this.batch(this.treasure);
+            return;
+        }
         this.body();
         this.interior(c.treasure);
         this.batch(this.root);
@@ -98,7 +118,7 @@ export class CraftModel {
             parent.add(combined);
         }
     }
-    reconcile(state: RenderState) { this.state = state; const ids = new Set(state.parts.map(p => p.id)); for (const [id, g] of this.parts)
+    reconcile(state: RenderState) { this.state = state; if (this.workbench) return; const ids = new Set(state.parts.map(p => p.id)); for (const [id, g] of this.parts)
         g.visible = ids.has(id); for (const p of state.parts) {
         if (!this.parts.has(p.id))
             this.part(p);
@@ -432,7 +452,10 @@ export class CraftModel {
         this.treasure.position.y = this.treasureBase;
         if (!this.linked) { this.cylinder(.13, .18, [0, floor + .07, 0], this.brass);
         this.cylinder(.08, this.shape === 'astrolabe' ? .6 : .35, [0, this.shape === 'astrolabe' ? -.36 : -.23, 0], this.steel, this.treasure); }
-        this.cylinder(.58, .045, [0, -.04, 0], this.lining, this.treasure);
+        this.artifact(treasure);
+    }
+    private artifact(treasure: Construction['treasure'], inlayRadius = .58) {
+        this.cylinder(inlayRadius, .045, [0, -.04, 0], this.lining, this.treasure);
         if (treasure === 'compass') {
             const cup = this.cylinder(.39, .1, [0, 0, 0], this.brass, this.treasure);
             const face = this.cylinder(.33, .018, [0, .06, 0], this.lightWood, this.treasure);
@@ -813,6 +836,7 @@ export class CraftModel {
         if (!g)
             return;
         this.values.set(p.id, value);
+        if (this.workbench) return;
         const v = value / p.max;
         g.position.fromArray(p.position);
         g.quaternion.identity();
@@ -908,6 +932,10 @@ export class CraftModel {
         }
     }
     linkPose() {
+        if (this.workbench) {
+            this.workbench.update(this.values);
+            return;
+        }
         if (this.rig) {
             for (const p of this.state.parts) this.apply(p, this.values.get(p.id) ?? p.value);
             this.rig.update(this.state, this.values);
@@ -952,6 +980,6 @@ export class CraftModel {
         }
     }
     setState(state: RenderState) { this.state = state; }
-    setCompletion(progress: number) { if (this.linked) { this.treasure.visible = true; this.treasure.position.y = this.treasureBase; this.treasure.rotation.y = 0; return; } this.treasure.visible = progress > 0; this.treasure.position.y = this.treasureBase + progress * .24; this.treasure.rotation.y = (1 - progress) * .35; }
+    setCompletion(progress: number) { if (this.workbench) return; if (this.linked) { this.treasure.visible = true; this.treasure.position.y = this.treasureBase; this.treasure.rotation.y = 0; return; } this.treasure.visible = progress > 0; this.treasure.position.y = this.treasureBase + progress * .24; this.treasure.rotation.y = (1 - progress) * .35; }
     dispose() { this.materials.forEach(m => m.dispose()); this.textures.forEach(t => t.dispose()); }
 }

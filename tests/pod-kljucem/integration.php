@@ -12,7 +12,8 @@ try{
  update_option('dnevne_igrice_native_game_status_'.PK_SLUG,'test',false);pk_check(pk_call('bootstrap')->get_status()===404,'Test API forbidden to guest');
  update_option('dnevne_igrice_native_game_status_'.PK_SLUG,'active',false);
  $p=PK_Content::get('prvi-kljuc',1);$key=$wpdb->get_var('SELECT puzzle_key FROM '.PK_Content::table('puzzles')." WHERE puzzle_id='prvi-kljuc' AND revision=1");$wpdb->replace($schedule,array('day_key'=>$day,'puzzle_key'=>$key,'fallback'=>0));
- $page=pk_page();pk_install();pk_check(pk_page()===$page,'Reinstall preserves page');pk_check(pk_active(),'Reinstall preserves status');pk_check(count(PK_Content::all())>=7&&count(PK_Content::all(true))>=3,'7+3content');
+ $page=pk_page();pk_install();pk_check(pk_page()===$page,'Reinstall preserves page');pk_check(pk_active(),'Reinstall preserves status');pk_check(count(PK_Content::all())>=10&&count(PK_Content::all(true))>=3,'Ten daily puzzles and three exercises');
+ pk_check(PK_Content::day($day)['version'] === 1,'Upgrade retains a locked schedule entry');
  $boot=pk_call('bootstrap');pk_check($boot->get_data()['preview']['status']==='not_started','Read-only scene preview');pk_check(!isset($boot->get_data()['preview']['parts'][0]['tool'],$boot->get_data()['preview']['parts'][0]['actions']),'Preview does not leak rules');pk_check(pk_call('bootstrap?preview=bad')->get_status()===403,'Guest cannot request admin preview');pk_check($boot->get_status()===200,'Bootstrap');pk_check(!PK_Store::native($actor,$day),'Loading not a round start');
  $start=pk_call('start','POST',array('mode'=>'daily'));pk_check($start->get_status()===200,'Start');$r=$start->get_data();$ids[]=$r['id'];$r0=$r;
  pk_check(pk_call('start','POST',array('mode'=>'daily'))->get_data()['id']===$r['id'],'Start idempotent');pk_check(!isset($r['win'],$r['solution'],$r['snapshot']),'Private rules hidden');pk_check(count($r['parts'])===2,'Hidden pin absent');
@@ -49,6 +50,31 @@ try{
  $expiredRow=PK_Store::row($second['id']);$wpdb->update($table,array('day_key'=>$yesterday),array('round_id'=>$second['id']));$expiredRow['day_key']=$yesterday;pk_check(PK_Store::view($expiredRow)['status']==='expired','Unfinished daily expires');pk_check(is_wp_error(PK_Store::mutate($expiredRow,pk_cmd($second,'heartbeat'))),'New expired move refused');$wpdb->update($table,array('day_key'=>$day),array('round_id'=>$second['id']));
  $actorBefore=PK_Store::actor();$r=pk_call('state?id='.$first['id'])->get_data();pk_check($r['status']==='completed','Refresh restores completed result');
  $p=PK_Content::get('prvi-kljuc',1);pk_check(is_wp_error(PK_Content::save($p)),'Published configuration immutable');
+ // The browser uses this sole ordered path for a multi-part closing animation.
+ get_userdata($user)->set_role('administrator');
+ wp_set_current_user(0); wp_set_current_user($user);
+ $puzzle = PK_Content::get('geometrov-instrument',1);
+ $key = $wpdb->get_var('SELECT puzzle_key FROM '.PK_Content::table('puzzles')." WHERE puzzle_id='geometrov-instrument' AND revision=1");
+ $response = pk_call('start','POST',array('mode'=>'test','puzzle'=>$key));
+ pk_check($response->get_status()===200,'New construction starts from admin');
+ $test = $response->get_data(); $ids[] = $test['id'];
+ pk_check($test['construction']['assembly']==='workbench-v1'&&strpos($test['scope'],'test-')===0,'Test glides use new profile');
+ foreach (PK_Engine::solve($puzzle) as $step) {
+     foreach ($puzzle['parts'] as $part) if ($part['id']===$step['part']) {
+         foreach ($part['actions'] as $action) if ($action['id']===$step['action']) $target=$action['to'];
+     }
+     $reply = pk_call('action','POST',pk_cmd($test,'move',array('part'=>$step['part'],'target'=>$target)));
+     pk_check($reply->get_status()===200,'New construction move '.$step['part']);
+     $test = $reply->get_data();
+ }
+ pk_check($test['status']==='completed'&&$test['score']===100,'Ten-pose bayonet opening saves completion');
+ $closing = pk_cmd($test,'reset');
+ $closed = pk_call('action','POST',$closing)->get_data();
+ pk_check($closed['status']==='in_progress'&&count($closed['motionPath'])===10,'Reset declares all adjacent detents');
+ pk_check($closed['motionPath'][0]['cover']===0&&$closed['motionPath'][0]['carrier']===3,'Lid closes outside sleeve before retraction');
+ pk_check(end($closed['motionPath'])===PK_Engine::initial($puzzle),'Closing ends at initial pose');
+ pk_check(pk_call('action','POST',$closing)->get_data()===$closed,'Closing animation receipt is idempotent');
+ pk_check(!isset(pk_call('state?id='.$test['id'])->get_data()['motionPath']),'No old motion sequence when reading state');
  $bad=PK_API::permit(new WP_REST_Request('POST','/pod-kljucem/v1/start'));pk_check(is_wp_error($bad),'CSRF refused');
  // DST day boundary is based on the configured IANA zone, not a fixed24h offset.
  foreach(array('2026-03-29'=>23,'2026-10-25'=>25) as $d=>$hours){$a=new DateTimeImmutable($d,new DateTimeZone('Europe/Belgrade'));pk_check(($a->modify('+1 day')->getTimestamp()-$a->getTimestamp())/3600===$hours,'DST'.$d);}
