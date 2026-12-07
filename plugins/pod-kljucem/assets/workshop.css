@@ -24,3 +24,14 @@
 @media(prefers-reduced-motion:reduce){.pk-bubble{animation:none}}
 
 .pk-bubble{max-height:calc(100% - 24px);overflow-y:auto}
+
+/* A lit object on a dark workbench, in both site themes. */
+.pk-crafted .pk-stage-wrap{background:radial-gradient(ellipse at 50% 36%,#36312b 0%,#20211f 63%,#151817 100%)}
+.pk-crafted .pk-stage-footer{border-top:1px solid #ffffff12;background:var(--pk-bg)}
+.pk-view-tools{display:flex;align-items:center;gap:7px;flex:none}
+.pk-page #pk-sound{font-size:0;width:36px;min-width:36px;padding:4px;position:relative;overflow:hidden}
+.pk-page #pk-sound:before{content:'♫';font:19px/1 system-ui;color:var(--pk-muted)}
+.pk-page #pk-sound[aria-pressed=false]:after{content:'';width:22px;height:1px;position:absolute;left:7px;top:17px;background:var(--pk-muted);transform:rotate(-45deg)}
+.pk-crafted #pk-stage{min-height:420px}
+@media(max-width:740px){.pk-crafted #pk-stage{height:360px;min-height:360px}.pk-crafted .pk-stage-footer{align-items:center}.pk-crafted .pk-stage-footer .pk-caption{font-size:10px}.pk-view-tools{gap:5px}}
+@media(max-width:360px){.pk-crafted #pk-stage{height:320px;min-height:320px}}

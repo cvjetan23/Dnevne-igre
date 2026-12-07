@@ -1,4 +1,4 @@
-# Pod ključem · 0.2.0
+# Pod ključem · 0.3.0
 
 Dnevna 3D mehanička zagonetka za Dnevne igre. Sedam originalnih proceduralnih kutija i tri stalne vežbe. Srpska latinica, ćirilica i engleski; svetla/tamna tema; miš, dodir i HTML kontrole za tastaturu.
 
@@ -6,7 +6,7 @@ Dnevna 3D mehanička zagonetka za Dnevne igre. Sedam originalnih proceduralnih k
 
 ## Instalacija i pregled
 
-1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.2.0.zip`.
+1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.3.0.zip`.
 2. Aktiviraj oba dodatka. Stranica `/pod-kljucem/` nastaje jednom; status igre ostaje **Neaktivna**.
 3. U admin meniju **Pod ključem** otvori **3D pregled** odabrane zagonetke. Taj pristup zahteva prijavljenog administratora; partija ima test scope i ne ulazi u javne rezultate.
 4. Alternativno u **Naše igre** izaberi **U testiranju**. Tada direktnu stranicu i API može koristiti administrator, dok gost dobija 404.
@@ -27,18 +27,26 @@ Deaktivacija čuva tabele, raspored i partije, a svoju stranicu privremeno posta
 - `src/`: TypeScript interfejs, lokalizacija, Three.js prikaz i paritetna implementacija pravila za testove.
 - `assets/dist/`: izgrađeni lokalni ES moduli; Three.js se učitava za pregled predmeta; sam pregled ne započinje partiju. Nema CDN-a.
 
+## Konstrukcije i fizički povezani mehanizmi
+
+Revizija 3 donosi deset originalnih konstrukcija: lastine spojeve, komodu, astrolab sa zupčastom letvom i blendom, otvoreni lavirint, metalni sef, šestougaoni relikvijar, ukrštene fioke, knjigu, radionički kovčežić i valjak sa obručima. `interlocks` proverava međusobni zahvat delova, a `channels` dozvoljene položaje kočije/fioka. Provera svih dostupnih stanja otkriva blokirane položaje iz kojih nema rešenja.
+
+Detalji: [konstrukcije i održavanje](../../docs/pod-kljucem/CRAFTSMANSHIP.md), [izvori/licence](../../docs/pod-kljucem/SOURCES.md). Ovo su originalni proceduralni digitalni modeli, a ne proizvodni CAD nacrti. Revizije 1 i 2 i njihove započete partije ostaju sačuvane.
+
+Prikaz koristi sopstvene teksture, gravure, refleksije, senke, stvarne zatvarače i unutrašnja ležišta. Statična geometrija se spaja po materijalu. Dodir gravure ima komentar i tekstualni ekvivalent u odeljku o predmetu. Zvuk je sintetizovan lokalno, opcion i podrazumevano isključen; izbor se pamti samo na uređaju.
+
 ## Direktno istraživanje
 
 Alati su sa strane, odnosno iznad predmeta na telefonu. Prevlačenje tela/pozadine okreće kutiju; tap ili prevlačenje mehanizma izvodi jedan potez izabranim alatom. Za povratak koristi suprotan smer ili Shift + klik na računaru. Pogrešan alat i blokiran deo daju kratak oblačić bez kazne. Podaci o priči, pravila, vežbe i numeričke kontrole su sklopljeni. Bez WebGL-a pomoćne kontrole se otvaraju automatski.
 
-Verzija 2 početnih konfiguracija dodaje šrafove, vezice i klinove. Stare verzije, raspored i započete partije ostaju sačuvani; stari delovi bez `tool` koriste ruku. Administratorski pregled prikazuje izabranu najnoviju konfiguraciju. Nadogradnja sadržaja je idempotentna i ne uključuje igru javno.
+Verzija 2 početnih konfiguracija je dodala šrafove, vezice i klinove. Stare verzije, raspored i započete partije ostaju sačuvani; stari delovi bez `tool` koriste ruku. Administratorski pregled prikazuje izabranu najnoviju konfiguraciju. Nadogradnja sadržaja je idempotentna i ne uključuje igru javno.
 
 ## Dodavanje nove zagonetke
 
 1. U **Pod ključem** klikni **Nova verzija / dupliraj** ili nalepi izvezeni JSON.
 2. Za novu kutiju promeni `id`, naziv, priču, natpis, artefakt i raspored delova. Za izmenu postojeće povećaj `version`.
 3. Definiši mehanizme: `id`, `type`, lokalizovani `label`, `position`, `size`, `initial`, `max`, `actions`; po potrebi `reveal`, `appearance` i `tool`. Izgled `screw` koristi šrafciger, `cord` makaze, `peg` čekić; ostali delovi ruku. `tool` na delu ili akciji može izričito promeniti zahtev; akcija ima prednost.
-4. Akcija ima `id`, `from`, `to`, opcioni `requires` i `effects`. Uslovi su jednakosti svih navedenih stanja. `effects` menja povezane delove u istom potezu. Ista kombinacija from/to po delu mora biti jednoznačna.
+4. Akcija ima `id`, `from`, `to`, opcioni `requires` i `effects`. Uslovi su jednakosti svih navedenih stanja. `effects` menja povezane delove u istom potezu. Opcioni `interlocks` i `channels` ograničavaju ceo naredni položaj; `visual.motion` prikazuje tu istu mehaniku. Ista kombinacija from/to po delu mora biti jednoznačna.
 5. `win` navodi uslove pobede. `hint` je prvi tekstualni trag; drugi se izvodi iz sledećeg rešivog mehanizma, treći iz jedne konkretne sledeće akcije.
 6. Navedi autora, licencu, izvore i datum provere. Potvrdi ručni pregled. **Proveri rešivost i sačuvaj** odbija neispravan/neproveren sadržaj. BFS dokazuje najkraći put do 50000 stanja; prekoračenje ograničenja nije dokaz optimalnosti i sprečava snimanje.
 7. Otvori 3Dpregled, proveri obe teme, sve strane, vidljivost delova, natpise i fizički smisao zavisnosti. Validator geometrije proverava veličine/granice; ne zamenjuje uredničku proveru kolizija.
@@ -81,6 +89,7 @@ npm --prefix plugins/pod-kljucem ci --ignore-scripts
 npm --prefix plugins/pod-kljucem run build
 npm --prefix plugins/pod-kljucem test
 php tests/pod-kljucem/logic.php
+php tests/pod-kljucem/mechanics.php
 WP_ROOT=/putanja/do/izdvojenog-wordpressa php tests/pod-kljucem/integration.php
 python3 tools/build.py pod-kljucem dnevne-igrice
 ```
@@ -89,7 +98,7 @@ python3 tools/build.py pod-kljucem dnevne-igrice
 
 ## Privatnost i licence
 
-Neophodni gostujući kolačić 31 dan; tema/jezik u localStorage. Gostujuće partije, vežbe, testovi i prijave brišu se nakon 90 dana bez ažuriranja; zvanična lična istorija ostaje do brisanja. WP izvoz i brisanje uključuju partije. Centralna agregatna evidencija ima sopstveni rok 90 dana. Aktivna politika dobija dodatni odeljak i WP predlog teksta. Za tačne rokove videti kod održavanja i politiku.
+Neophodni gostujući kolačić 31 dan; tema/jezik/zvuk u localStorage. Gostujuće partije, vežbe, testovi i prijave brišu se nakon 90 dana bez ažuriranja; zvanična lična istorija ostaje do brisanja. WP izvoz i brisanje uključuju partije. Centralna agregatna evidencija ima sopstveni rok 90 dana. Aktivna politika dobija dodatni odeljak i WP predlog teksta. Za tačne rokove videti kod održavanja i politiku.
 
 Kod/sadržaj: GPL-2.0-or-later prema repozitorijumu. Three.js MIT obaveštenje je u `assets/LICENSE-three.txt`. Kutije, SVG znak, OG i priče su originalni proceduralni sadržaj; priče su fikcija. Autorska ikonica je postojeći resurs platforme.
 
@@ -101,3 +110,5 @@ Kod/sadržaj: GPL-2.0-or-later prema repozitorijumu. Three.js MIT obaveštenje j
 - Globalni stiker nije kopiran u ovaj dodatak: prema dokumentaciji repozitorijuma njime upravlja zajednički site snippet. Zajednički PHP i Code Snippets JSON pripremljeni su u tools/site-snippets; zahtevaju jednu globalnu instalaciju i proveru pre javne aktivacije.
 - Zajednički popup/nalog koriste postojeći jezik portala. Sama igra ima sva tri tražena jezička prikaza.
 - Automatski testovi u browseru koriste mobilne dimenzije; nisu zamena za fizički iPhone/Android i urednički pregled modela.
+
+Dodatni pregled svih modela i ograničenja broja poziva crtanja: `node tests/pod-kljucem/models.cjs`, uz `PK_ADMIN_JSON`, `PK_VECTORS`, `PK_ARTIFACTS` i `PLAYWRIGHT_MODULE`. Namenski test nalog mora imati prazne lokalne test scope-ove.

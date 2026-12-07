@@ -32,6 +32,7 @@ def main():
         run(['node', '--check', file], quiet=True)
     print(f'Syntax OK: {len(php_files)} PHP and {len(js_files)} JavaScript files.', flush=True)
     run([PHP, ROOT / 'tests/pod-kljucem/logic.php'])
+    run([PHP, ROOT / 'tests/pod-kljucem/mechanics.php'])
     for file in FRONTEND:
         run(['node', ROOT / 'tests/srbija-na-dlanu' / file])
     if args.wordpress:
