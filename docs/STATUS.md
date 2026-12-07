@@ -1,6 +1,6 @@
 # Stanje izvora i granice provere
 
-Pregled dopunjen 4. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne prenosi produkcione korisnike ili konfiguraciju. Google Identity Services 4.3.0 je zasebno postavljen na živi WordPress 3. decembra, uz proveru i rezervnu kopiju postojećih izmenjenih fajlova.
+Pregled dopunjen 7. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne prenosi produkcione korisnike ili konfiguraciju. Google Identity Services 4.3.0 je zasebno postavljen na živi WordPress 3. decembra, uz proveru i rezervnu kopiju postojećih izmenjenih fajlova.
 
 ## Poreklo
 
@@ -11,7 +11,7 @@ Pregled dopunjen 4. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 | vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
-| pod-kljucem | 0.2.0 | test izdanje, direktna 3D radionica sa alatima; lokalno i CI provereno, postavljanje nove verzije na produkciju nije potvrđeno |
+| pod-kljucem | 0.3.0 | test izdanje, deset originalnih konstrukcija i povezani mehanizmi; lokalno i CI provereno, nije postavljeno na produkciju |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 
@@ -69,3 +69,9 @@ Dodat je šesti instalacioni dodatak i deveta naša igra. Nova igra ostaje neakt
 Direktne interakcije na predmetu, četiri stvarna alata, kratki oblačići i sklopljene pomoćne kontrole. Sedam kutija i tri vežbe imaju nove nepromenljive verzije; postojeće partije i raspored ostaju sačuvani. Lokalno su provereni direktni dodiri/povlačenja, 10 rešivih konfiguracija, četiri širine/obe teme/tri jezika, tastatura bez WebGL-a i nadogradnja stvarnog ZIP-a sa 0.1.0. [Detalji i granice provere](qa/2026-12-04-pod-kljucem-workshop.md).
 
 Produkcioni HTTPS pregled i dalje pokazuje CAPTCHA na `/wp-login.php` i `di_game_unavailable` za novu igru. To potvrđuje trenutnu nedostupnost javnog igranja, a ne uspešnu instalaciju 0.2.0. Ovim radom nije promenjen produkcioni status igre.
+
+## Pod ključem 0.3.0 (7. decembar 2026)
+
+Nova revizija 3 dodaje deset različitih konstrukcija, fizički povezane zasune, vođice i zupčanike, originalne proceduralne materijale, obložene komore i opcion sintetički zvuk. Proširen je postojeći engine; stari snapshot-i, rezultati, raspored i status ostaju sačuvani. Provereno je svih 335 dostupnih stanja novih konstrukcija bez zaglavljivanja, svih deset otvaranja kroz interfejs, direktni alati/dodiri i rad tastaturom bez WebGL-a. [Provere i granice](qa/2026-12-07-pod-kljucem-craftsmanship.md), [konstrukcije](pod-kljucem/CRAFTSMANSHIP.md) i [izvori/licence](pod-kljucem/SOURCES.md).
+
+Verzija 0.3.0 nije postavljena uživo. Ponovna provera 7. decembra i dalje dobija CAPTCHA na prijavi, `di_game_unavailable` i nedostupnu javnu stranicu. Odobrena promena NSS store-a nije rešila Chromiumovu grešku sertifikata; TLS provera nije isključivana.
