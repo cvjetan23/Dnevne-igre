@@ -110,7 +110,6 @@ async function tapDuringHeartbeat(page, xyz) {
         await tap(page,xyz,false);
     } finally {
         release();
-        await page.unroute(path,hold);
     }
 }
 
