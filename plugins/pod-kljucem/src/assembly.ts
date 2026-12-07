@@ -157,6 +157,9 @@ export class MechanicalAssembly {
         this.b.batch(dog);
     }
     private cabinet() {
+        const keeper = this.group('drawer-rear-keeper', false, 'drawer');
+        this.line('drawer-keeper-arm', [0, .33, -.34], [0, .48, -1.03], .035, keeper, this.b.brass);
+        this.b.torus(.075, .015, [0, .48, -1.03], this.b.brass, keeper);
         const g = this.group('cabinet-shaft', true);
         this.b.box([.45, .25, .06], [.90, .14, 1.02], this.b.dark, g);
         this.line('release-spindle', [.90, .14, 1.01], [.90, .14, 1.22], .035, g);
@@ -209,7 +212,7 @@ export class MechanicalAssembly {
     }
     private astrolabe() {
         const g = this.group('astrolabe-bearings', true);
-        this.line('gear-axle', [-.55, .12, 1.42], [-.55, .12, 1.68], .045, g);
+        this.line('gear-axle', [-.55, .12, 1.42], [-.55, .12, 1.60], .045, g);
         this.sleeve('gear-bearing', [-.55, .12, 1.51], Z, .10, .16, g);
         for (const x of [-.28, .72]) {
             this.b.box([.12, .34, .055], [x, -.30, 1.49], this.b.brass, g);

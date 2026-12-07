@@ -10,8 +10,8 @@ return json_decode(<<<'PUZZLE_JSON'
     "en": "The joiner’s vow"
   },
   "story": {
-    "sr": "Dva lastina repa čuvaju poklopac. Mali useci na drvetu pokazuju redosled.",
-    "en": "Two dovetails guard the lid. Small cuts in the wood show their order."
+    "sr": "Prednja i bočna letvica povezane su zapornim jezičkom. Usek određuje kada druga letvica sme da prođe.",
+    "en": "The front and side rails share a retaining dog. The notch determines when the second rail can pass."
   },
   "hint": {
     "sr": "Kratki hod prednje letvice oslobađa bočnu. Tek tada možeš nastaviti prvi hod.",

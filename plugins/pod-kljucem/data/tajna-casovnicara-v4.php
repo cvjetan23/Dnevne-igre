@@ -10,8 +10,8 @@ return json_decode(<<<'PUZZLE_JSON'
     "en": "The clockmaker’s astrolabe"
   },
   "story": {
-    "sr": "Zubi venca zahvataju bronzanu letvu. Ispod male pločice nalazi se osigurač šestolisne blende.",
-    "en": "The crown’s teeth engage a bronze rack. A small plate conceals the six-leaf iris safety."
+    "sr": "Zupčanik i letva pomeraju breg koji spušta zaporni klin. Ispod pločice nalazi se dugme osigurača blende.",
+    "en": "The gear and rack move a cam that lowers the retaining pin. A cover conceals the iris safety button."
   },
   "hint": {
     "sr": "Prati zupčastu letvu i breg koji spušta klin ispod pločice.",

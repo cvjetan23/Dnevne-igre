@@ -10,8 +10,8 @@ return json_decode(<<<'PUZZLE_JSON'
     "en": "The master’s crossed drawers"
   },
   "story": {
-    "sr": "Dve fioke se ukrštaju kroz zareze. Svaka na jednom položaju oslobađa sledeći hod druge.",
-    "en": "Two drawers cross through notches. Each releases the other’s next travel at one position."
+    "sr": "Fioke u dva smera imaju zasebne bregove. Pratioci preko zajedničke poluge zadržavaju jedan hod dok drugi ne oslobodi put.",
+    "en": "The drawers moving in two directions carry separate cams. Their followers share a slotted link that retains one stroke until the other clears it."
   },
   "hint": {
     "sr": "Prati oba brega i polugu između pratilaca. Smenjuj fioke da nijedan zaporni zub ne ostane u zahvatu.",

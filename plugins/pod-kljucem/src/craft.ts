@@ -295,7 +295,12 @@ export class CraftModel {
             this.box([3.12, .2, 2.3], [0, -.83, 0]);
             if (shape !== 'pagoda')
                 this.box([3.12, .18, 2.3], [0, .77, 0]);
-            this.box([3, 1.5, .16], [0, -.02, -1.03]);
+            if (this.linked && shape === 'cabinet') {
+                // Mortise for the drawer's rear keeper; the captive screw enters through it.
+                for (const x of [-.825, .825]) this.box([1.35, 1.5, .16], [x, -.02, -1.03]);
+                this.box([.30, 1.15, .16], [0, -.195, -1.03]);
+                this.box([.30, .15, .16], [0, .655, -1.03]);
+            } else this.box([3, 1.5, .16], [0, -.02, -1.03]);
             for (const x of [-1.43, 1.43]) {
                 if (shape === 'pagoda' && x > 0) {
                     this.box([.16, .72, 2.2], [x, -.4, 0]);
@@ -530,10 +535,12 @@ export class CraftModel {
             head.rotation.x = Math.PI / 2;
             this.box([w * .68, .035, .018], [0, 0, d * .53], this.dark, g, .005);
             if (!this.linked) this.torus(w * .58, .022, [0, 0, -d * .4], this.brass, g);
-            const thread = this.cylinder(w * .16, .5, [0, 0, -.2], this.steel, g, 16);
-            thread.rotation.x = Math.PI / 2;
-            for (let i = 0; i < 7; i++)
-                this.torus(w * .18, .009, [0, 0, -i * .046 - .1], this.brass, g);
+            const thread = this.cylinder(w * .16, this.linked ? .20 : .5, [0, 0, this.linked ? -.10 : -.2], this.steel, g, 16);
+            thread.rotation.x = Math.PI / 2; thread.name = 'screw-thread-shaft'; thread.userData.dynamic = this.linked;
+            if (this.linked) {
+                const points = Array.from({ length: 65 }, (_, i) => { const t = i / 64, angle = t * Math.PI * 2 * (.20 / .12); return new T.Vector3(Math.cos(angle) * w * .17, Math.sin(angle) * w * .17, -.20 + .20 * t); });
+                this.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points), 64, .008, 5, false), this.brass, g);
+            } else for (let i = 0; i < 7; i++) this.torus(w * .18, .009, [0, 0, -i * .046 - .1], this.brass, g);
         }
         else if (appearance === 'cord') {
             const rope = this.material(0x8e744e, .01, .95, 'felt');

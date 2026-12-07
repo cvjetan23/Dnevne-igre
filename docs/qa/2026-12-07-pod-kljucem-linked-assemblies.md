@@ -6,7 +6,9 @@ Datum: 7. decembar 2026. Izdvojeni WordPress 6.7.4 / PHP 8.4 / SQLite; Chromium 
 
 Pregledani su svih sedam dnevnih konstrukcija i tri vežbe, uključujući redosled, oslonce, skrivena mesta i zatvoreno/otvoreno stanje. [Nalazi i rešenja po kutiji](../pod-kljucem/MECHANICAL-AUDIT.md).
 
-Izvršene čiste provere: 103 PHP tvrdnje za svih 40 konfiguracija revizija 1–4; PHP/TypeScript paritet; obilazak dostupnih stanja revizija 3 i 4 bez zaglavljivanja; postojeće frontend regresije; TypeScript/Vite build. Geometrijski testovi prolaze kroz stvarne modele i međupoložaje, a ne samo kroz deklaracije JSON-a. Proveravaju konkretne kontakte, dužine i položaje, uz zasebne testove starih konfiguracija.
+Izvršene čiste provere: 103 PHP tvrdnje za svih 40 konfiguracija revizija 1–4; 547 PHP/TypeScript prelaza uz provere gestova i fizičkih veza; obilazak dostupnih stanja revizija 3 i 4 bez zaglavljivanja; postojeće frontend regresije; TypeScript/Vite build. Geometrijski testovi prolaze kroz stvarne modele i međupoložaje, a ne samo kroz deklaracije JSON-a. Proveravaju konkretne kontakte, dužine i položaje, uz zasebne testove starih konfiguracija. Granice stvarnih modela proverene su i kroz projekciju kamere u širokom i uskom kadru, za svih deset zatvorenih i otvorenih sklopova.
+
+Posebne regresije proveravaju da odbijen potez ne prekida legalnu animaciju i ne odvaja letvu od zupčanika, da promena scene zaustavlja staru animaciju i da gravura na pokretnom delu ne preuzima njegovu komandu. Provereni su i ostajanje klina u profilu brega i izlazak vrha zarobljenog šrafa iz njegovog prihvata tek posle poslednjeg koraka.
 
 Provere u pregledaču koriste lokalni namenski administratorski nalog i novi test scope; svaki rezultat iz tog pregleda ostaje van zvanične rang-liste. Snimci sadrže samo scenu predmeta. Prikaz kroz pomoćne HTML kontrole i stvarni 3D pointer potezi beleže se odvojeno. Konačni rezultati browser i ZIP provera navedeni su uz izdanje i PR.
 

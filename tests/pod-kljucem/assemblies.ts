@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as T from '../../plugins/pod-kljucem/node_modules/three/build/three.module.js';
+import { PuzzleRenderer } from '../../plugins/pod-kljucem/src/renderer';
+import {fitAssembly,inspectionRadius} from '../../plugins/pod-kljucem/src/framing';
 import { CraftModel } from '../../plugins/pod-kljucem/src/craft';
 import type { Part, RenderState } from '../../plugins/pod-kljucem/src/renderer';
 
@@ -26,6 +28,11 @@ function nearest(point: T.Vector2, path: number[][]) {
 for (const v of vectors) {
     const p = v.puzzle, initial = Object.fromEntries(p.parts.map((m: any) => [m.id, m.initial]));
     let state = scene(p, initial); const model = new CraftModel(state);
+    const assertFrame = (view: {radius:number;phi:number;look:T.Vector3}, aspect:number, label:string) => {
+        const camera = new T.PerspectiveCamera(38, aspect, .1, 50);camera.position.copy(view.look).add(new T.Vector3().setFromSpherical(new T.Spherical(view.radius,view.phi,.72)));camera.lookAt(view.look);camera.updateMatrixWorld();model.root.updateMatrixWorld(true);
+        model.root.traverse((o:any)=>{if(!o.isMesh)return;for(let parent:any=o;parent;parent=parent.parent)if(!parent.visible)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const projected=new T.Vector3(x,y,z).applyMatrix4(o.matrixWorld).project(camera);check(Math.abs(projected.x)<=1.001&&Math.abs(projected.y)<=1.001,p.id+': '+label+' fits '+aspect);}});
+    };
+    for(const aspect of [2,.85]) assertFrame({radius:inspectionRadius(p.construction.shape,aspect),phi:1.03,look:new T.Vector3(0,.1,0)},aspect,'Closed assembly');
     const artifact = model.root.getObjectByName('artifact-inlay')!; const artifactPosition = artifact.position.clone();
     const supports = new Map<T.Object3D, T.Matrix4>();
     model.root.updateMatrixWorld(true);
@@ -74,6 +81,15 @@ for (const v of vectors) {
             const pin = new T.Vector3().fromArray(upper.userData.contactPoint).applyMatrix4(upper.matrixWorld), local = beam.worldToLocal(pin);
             close(local.y, 0, 'Upper follower stays in the rigid beam slot'); check(local.x > .03 && local.x < .57, 'Follower stays between slot end stops');
         }
+        const screw = state.parts.find(m => m.appearance === 'screw');
+        if (screw) {
+            const part = model.parts.get(screw.id)!, shaft = part.getObjectByName('screw-thread-shaft')!;
+            const amount = (part.position.z - screw.position[2]) / -.12;
+            if (Math.abs(amount * screw.max - Math.round(amount * screw.max)) < 1e-7) {
+                const keeper = p.construction.shape === 'cabinet' ? -1.03 : -1.07, tip = new T.Box3().setFromObject(shaft).max.z;
+                check(amount >= .9999 ? tip < keeper - .015 : tip >= keeper - .015, 'Screw thread remains engaged until the final turn and then clears its keeper');
+            }
+        }
         if (p.construction.shape === 'cabinet') {
             const tail = model.root.getObjectByName('cabinet-cable-tail') as T.Mesh, spool = model.root.getObjectByName('cable-spool-drum') as T.Mesh;
             const release = model.parts.get('release')!, angle = Math.abs(new T.Euler().setFromQuaternion(release.quaternion).z), radius = (spool.geometry as any).parameters.radiusTop;
@@ -114,6 +130,34 @@ for (const v of vectors) {
                 check(.55 - (current.position.y - previous.position.y) >= .0999, 'Telescopic stages retain at least 0.1 overlap');
             }
         }
+    }
+    const endView=(PuzzleRenderer.prototype as any).endView(state);
+    for(const aspect of[2,.85]){const fit=fitAssembly(model.root,endView.phi,.72,aspect,endView.radius);assertFrame({...fit,phi:endView.phi},aspect,'Opened assembly');}
+    if (p.construction.shape === 'astrolabe') {
+        const old = Object.fromEntries(p.parts.map((m: any) => [m.id, m.initial])); old.gear = 1; old.rack = 1;
+        const confirmed = scene(p, old); model.reconcile(confirmed); model.setState(confirmed);
+        for (const part of confirmed.parts) model.apply(part, ['gear', 'rack'].includes(part.id) ? .5 : part.value); model.linkPose();
+        const rack = model.parts.get('rack')!.position.clone(), gear = model.parts.get('gear')!.quaternion.clone();
+        let picked: T.Object3D; model.parts.get('gear')!.traverse(o => { if (o.userData.inscription) picked = o; });
+        const selector = Object.assign(Object.create(PuzzleRenderer.prototype), { host: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) }, camera: new T.PerspectiveCamera(), object: model.root, ray: { setFromCamera: () => undefined, intersectObject: () => [{ object: picked }] } });
+        let hit = selector.hit({ clientX: 50, clientY: 50 }); check(hit.id === 'gear' && hit.inscription === undefined, 'Mark on an interactive part does not swallow its action');
+        picked = model.root.children.find(o => o.userData.inscription)!; hit = selector.hit({ clientX: 50, clientY: 50 }); check(hit.id === null && !!hit.inscription, 'Fixed clue plate remains available for inspection');
+        const saved = { performance: globalThis.performance, requestAnimationFrame: globalThis.requestAnimationFrame, cancelAnimationFrame: globalThis.cancelAnimationFrame, matchMedia: globalThis.matchMedia };
+        let clock = 0, next = 1; const queue = new Map<number, FrameRequestCallback>(), cancelled: number[] = [];
+        Object.defineProperty(globalThis, 'performance', { configurable: true, value: { now: () => clock } });
+        globalThis.requestAnimationFrame = fn => { queue.set(next, fn); return next++; }; globalThis.cancelAnimationFrame = id => { cancelled.push(id); queue.delete(id); };
+        globalThis.matchMedia = (() => ({ matches: false })) as any;
+        const harness = Object.assign(Object.create(PuzzleRenderer.prototype), { last: confirmed, parts: model.parts, craft: model, object: model.root, disposed: false, animation: 999, resistanceAnimation: 0, resistanceTarget: null, draw: () => undefined });
+        harness.feedback('rack');
+        for (clock = 40; clock <= 280; clock += 40) { const pending = [...queue.values()]; queue.clear(); for (const fn of pending) fn(clock); }
+        check(!cancelled.includes(999), 'Blocked feedback does not cancel the active valid animation');
+        close(model.parts.get('rack')!.position.distanceTo(rack), 0, 'Blocked feedback leaves the meshed rack at its current stroke');
+        close(model.parts.get('gear')!.quaternion.angleTo(gear), 0, 'Blocked feedback leaves the gear coupled to its rack');
+        close(model.root.rotation.z, 0, 'Resistance returns the entire assembly to rest');
+        Object.assign(harness, { rendered: new Map(), craft: null, object: new T.Group(), materials: [], textures: [], parts: new Map() }); harness.clear();
+        check(cancelled.includes(999), 'Changing scenes cancels the previous scene animation');
+        Object.defineProperty(globalThis, 'performance', { configurable: true, value: saved.performance });
+        globalThis.requestAnimationFrame = saved.requestAnimationFrame; globalThis.cancelAnimationFrame = saved.cancelAnimationFrame; globalThis.matchMedia = saved.matchMedia;
     }
     // Renderer-owned hierarchy: all geometry must remain finite before WebGL sees it.
     model.root.traverse(o => check(o.matrixWorld.elements.every(Number.isFinite), p.id + ': finite world geometry'));

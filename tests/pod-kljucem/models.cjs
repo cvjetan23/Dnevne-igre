@@ -45,6 +45,7 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
             assert.equal(state.puzzleVersion, 4);
             assert.equal(state.moves, 0, 'Use a fresh local test account or clear only its test scopes');
             assert(state.construction);
+            const inspectionDistance = ['astrolabe','reliquary','cylinder'].includes(state.construction.shape) ? 7.7 : 7.2;
             const id = state.puzzle, v = vectors.find(v => v.puzzle.id === id && v.puzzle.version === 4);
             assert(v);
             checks += 4;
@@ -60,10 +61,10 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
                 await p.locator('canvas').scrollIntoViewIfNeeded();
                 await p.waitForTimeout(300);
                 const rect = await p.locator('canvas').boundingBox(), camera = new T.PerspectiveCamera(38, rect.width / rect.height, .1, 50);
-                camera.position.copy(new T.Vector3(0, .1, 0)).add(new T.Vector3().setFromSpherical(new T.Spherical(7.2, 1.03, .72)));
+                camera.position.copy(new T.Vector3(0, .1, 0)).add(new T.Vector3().setFromSpherical(new T.Spherical(inspectionDistance, 1.03, .72)));
                 camera.lookAt(0, .1, 0);
                 camera.updateMatrixWorld();
-                const point = new T.Vector3(-.55, .12, 1.56).project(camera);
+                const point = new T.Vector3(-.55, .12, 1.67).project(camera);
                 const [response] = await Promise.all([p.waitForResponse(r => r.url().includes('/action') && r.request().postDataJSON()?.command === 'move'), p.mouse.click(rect.x + (point.x + 1) / 2 * rect.width, rect.y + (1 - point.y) / 2 * rect.height)]);
                 assert.equal(response.status(), 200);
                 state = await response.json();
@@ -79,7 +80,7 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
                 const direct = async (xyz, tool) => {
                     await click(p, 'button[data-tool="' + tool + '"]');
                     const rect = await p.locator('canvas').boundingBox(), camera = new T.PerspectiveCamera(38, rect.width / rect.height, .1, 50);
-                    camera.position.copy(new T.Vector3(0, .1, 0)).add(new T.Vector3().setFromSpherical(new T.Spherical(7.2, 1.03, .72))); camera.lookAt(0, .1, 0); camera.updateMatrixWorld();
+                    camera.position.copy(new T.Vector3(0, .1, 0)).add(new T.Vector3().setFromSpherical(new T.Spherical(inspectionDistance, 1.03, .72))); camera.lookAt(0, .1, 0); camera.updateMatrixWorld();
                     const point = new T.Vector3(...xyz).project(camera);
                     const [response] = await Promise.all([p.waitForResponse(r => r.url().includes('/action') && r.request().postDataJSON()?.command === 'move'), p.mouse.click(rect.x + (point.x + 1) / 2 * rect.width, rect.y + (1 - point.y) / 2 * rect.height)]);
                     assert.equal(response.status(), 200); const state = await response.json(); await idle(p); checks++;
