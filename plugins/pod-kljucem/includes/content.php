@@ -33,8 +33,8 @@ final class PK_Content {
         return $complete;
     }
     public static function upgrade(): void {
-        if ((int)get_option('pk_content_seed_version') < 5 && self::seed()) {
-            update_option('pk_content_seed_version',5,false);
+        if ((int)get_option('pk_content_seed_version') < 6 && self::seed()) {
+            update_option('pk_content_seed_version',6,false);
         }
     }
     public static function save(array $p) {
@@ -66,6 +66,15 @@ final class PK_Content {
         if ($date < $start) {
             $weekly = array('prvi-kljuc','skriveni-mehanizam','tajna-casovnicara','drveni-lavirint','zaboravljeni-sef','alhemicareva-tajna','majstor-mehanizama');
             return $weekly[(int)$date->format('N') - 1];
+        }
+        $expanded = new DateTimeImmutable('2026-12-09', $zone);
+        if ($date >= $expanded) {
+            $order = array(
+                'kolosecni-blok', 'prvi-kljuc', 'slovoslagaceva-kaseta', 'skriveni-mehanizam',
+                'merna-stega', 'tajna-casovnicara', 'signalna-skrinja', 'drveni-lavirint',
+                'filmski-magazin', 'zaboravljeni-sef', 'geometrov-instrument', 'alhemicareva-tajna', 'majstor-mehanizama',
+            );
+            return $order[$expanded->diff($date)->days % count($order)];
         }
         $order = array(
             'slovoslagaceva-kaseta', 'skriveni-mehanizam', 'tajna-casovnicara',

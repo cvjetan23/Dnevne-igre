@@ -11,7 +11,7 @@ Pregled dopunjen 7. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 | vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
-| pod-kljucem | 0.5.0 | tri nove dnevne kutije, provereni hodovi i postepeno zatvaranje |
+| pod-kljucem | 0.6.0 | 13 dnevnih kutija i tri vežbe, provereni hodovi i postepeno zatvaranje |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 
@@ -83,3 +83,7 @@ Po prijavi vlasnika da je igra postavljena, pregledani su i dorađeni smisao pok
 ## Pod ključem 0.5.0
 
 Tri nove kutije proširuju dnevni krug na deset. Provera 297 dostupnih stanja i 663 hoda obuhvatila je i konkretne blokade na prorezima, ekscentrima i bajonetu. Nadogradnja izolovanog WordPressa sa 0.4.0 sačuvala je svih 40 prethodnih konfiguracija, partije, raspored, stranicu i status igre. [Konstrukcije, izvori i dodavanje sledeće kutije](pod-kljucem/WORKBENCH-RECIPES.md)
+
+## Pod ključem 0.6.0
+
+Kolosečni blok, Merna stega i Filmski magazin dodaju transportni most, navojni prenos čeljusti i obodni breg sa slobodnim početnim hodom. Iz svih 52 dostupna položaja novih kutija potvrđen je put do rešenja i početka. Geometrijska provera proverava 64 legalna hoda i 144 blokirana pokušaja sa stvarnim kontaktom. [Novi sklopovi](pod-kljucem/WORKBENCH-RECIPES.md#kolosečni-blok-merna-stega-i-filmski-magazin)

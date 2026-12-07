@@ -1,5 +1,11 @@
 # Beleške repozitorijuma
 
+## Pod ključem 0.6.0 — Kolosečni blok, Merna stega i Filmski magazin
+
+- Pokretni most prenosi zadržani žeton do proreza za zasun bočne fioke. Navoj u stezi podiže čeljust, pa merna letva oslobađa uložak sa zasebnom koricom. Filmski magazin koristi obodni breg sa ravnim početkom i pokretnim pratiocem.
+- Svaka kutija ima pet neophodnih kontrola, redosled od 10 ili 11 poteza i fizički povratak u početni položaj. Izvlačenje otkriva predmet koji je već u svom ležištu.
+- Tri nove konfiguracije dostupne su u administratorskom 3D pregledu i krugu od 13 izazova za još nezakazane datume. [Sklopovi i provere](docs/pod-kljucem/WORKBENCH-RECIPES.md#kolosečni-blok-merna-stega-i-filmski-magazin)
+
 ## Pod ključem 0.5.0 — tri nove zagonetke
 
 - Slovoslagačeva kaseta ima poprečne slogove sa usecima i klizni zasun. Signalna škrinja koristi ekscentre i spojnice u zasečenoj izbornoj gredi. Geometrov instrument spaja dva zarobljena klina, bajonet i unutrašnji poklopac.

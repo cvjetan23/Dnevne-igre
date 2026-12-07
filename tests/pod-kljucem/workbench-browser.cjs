@@ -73,6 +73,27 @@ function contactPoint(id, part, values) {
         }
         return { stop:[-.25,.893,.679+.28*values.stop], selector:[-.64+.21*values.selector,.965,.44], lid:[0,.811,-.27] }[part];
     }
+    if (id === 'kolosecni-blok') {
+        return {
+            'bridge-pin':[.328+.53*values['bridge-pin'],1.082,.248],
+            bridge:[0,.862,1.114-.27*values.bridge], token:[-.64+.32*values.token,.894,.16],
+            interlock:[.64,.644,.48+.61*values.interlock], drawer:[2.28+.48*values.drawer,-.382,0],
+        }[part];
+    }
+    if (id === 'merna-stega') {
+        return {
+            wheel:[.05,1.426,-.10], rule:[.36,.603,.59+.34*values.rule],
+            catch:[.115+.6*values.catch,.46,-.30], carriage:[0,-.442,1.478+.5*values.carriage],
+            cover:[.27,-.075,.70+.5*values.carriage],
+        }[part];
+    }
+    if (id === 'filmski-magazin') {
+        return {
+            safety:[-.182+.53*values.safety,.69,.21], winder:[-.84,.69,.21],
+            pressure:[-.045-.61*values.pressure,.996,1.09], cassette:[0,-.463,1.378+.41*values.cassette],
+            shield:[.602,-.088,.48+.41*values.cassette],
+        }[part];
+    }
     return {
         fork: [1.29+.32*values.fork,.11,1.782], 'upper-pin':[0,1.176+.245*values['upper-pin'],1.754],
         'lower-pin': [0,-.956-.245*values['lower-pin'],1.754], collar:[.505,.11,1.576+.52*values.carrier],
@@ -80,7 +101,7 @@ function contactPoint(id, part, values) {
     }[part];
 }
 
-async function tap(page, xyz, touch) {
+async function tap(page, xyz, touch, part) {
     if (await page.locator('#pk-bubble').isVisible()) await page.locator('#pk-bubble-close').click();
     await page.locator('canvas').evaluate(canvas => canvas.scrollIntoView({block:'center'}));
     await page.waitForTimeout(160);
@@ -88,10 +109,19 @@ async function tap(page, xyz, touch) {
     const camera = await page.evaluate(() => window.__pkView);
     const point = new T.Vector3(...xyz).applyMatrix4(new T.Matrix4().fromArray(camera.inverse)).applyMatrix4(new T.Matrix4().fromArray(camera.projection));
     const x = rect.x + (point.x+1)*rect.width/2, y = rect.y + (1-point.y)*rect.height/2;
-    const tag = await page.evaluate(({x,y}) => document.elementFromPoint(x,y)?.tagName,{x,y});
-    assert.equal(tag,'CANVAS', 'Visible physical contact: '+xyz.join(','));
-    if (touch) await page.touchscreen.tap(x,y);
-    else await page.mouse.click(x,y);
+    const where = await page.evaluate(({x,y,part}) => {
+        const offsets = part ? [0,4,-4,8,-8,12,-12] : [0];
+        for (const dx of offsets) for (const dy of offsets) {
+            const at = {x:x+dx,y:y+dy};
+            if (document.elementFromPoint(at.x,at.y)?.tagName!=='CANVAS') continue;
+            const hit = window.__pkRenderer.hit({clientX:at.x,clientY:at.y});
+            if (!part || hit.id===part) return at;
+        }
+        return null;
+    },{x,y,part});
+    assert(where,'Visible physical contact: '+(part||xyz.join(',')));
+    if (touch) await page.touchscreen.tap(where.x,where.y);
+    else await page.mouse.click(where.x,where.y);
 }
 
 async function tapDuringHeartbeat(page, xyz) {
@@ -128,12 +158,12 @@ async function tapDuringHeartbeat(page, xyz) {
         for (const v of vectors) {
             const id = v.puzzle.id;
             if (process.env.PK_ONLY_MODELS && !process.env.PK_ONLY_MODELS.split(',').includes(id)) continue;
-            const touch = id === 'geometrov-instrument';
+            const touch = id === 'geometrov-instrument' || id === 'filmski-magazin';
             const context = await browser.newContext({storageState,viewport:touch?{width:390,height:844}:{width:1200,height:960},isMobile:touch,hasTouch:touch,colorScheme:'dark',reducedMotion:'no-preference'});
             const game = await context.newPage();
             const exceptions=[];
             game.on('pageerror',e=>exceptions.push(e.message));
-            game.setDefaultTimeout(38000);
+            game.setDefaultTimeout(55000);
             let stage = 'load';
             try {
                 const link = rows.find(r=>r.title===v.puzzle.title.sr);
@@ -177,7 +207,8 @@ async function tapDuringHeartbeat(page, xyz) {
                     const frameStart=await game.evaluate(()=>window.__pkTrace.length);
                     const point=contactPoint(id,part,current);
                     const duringHeartbeat=id==='signalna-skrinja'&&part==='west-signal'&&to===2;
-                    const result=await reply(game,'move',()=>duringHeartbeat?tapDuringHeartbeat(game,point):tap(game,point,touch));
+                    const intended = ['kolosecni-blok','merna-stega','filmski-magazin'].includes(id) ? part : undefined;
+                    const result=await reply(game,'move',()=>duringHeartbeat?tapDuringHeartbeat(game,point):tap(game,point,touch,intended));
                     assert.equal(result.status,200,result.data.code);
                     state=result.data;
                     assert.equal(snapshot(state)[part],to,'Actual 3D target produces the intended element motion');

@@ -10,6 +10,9 @@ final class PK_Engine {
         'typecase' => 'slovoslagaceva-kaseta',
         'signalbox' => 'signalna-skrinja',
         'survey-case' => 'geometrov-instrument',
+        'rail-block' => 'kolosecni-blok',
+        'gauge-clamp' => 'merna-stega',
+        'film-magazine' => 'filmski-magazin',
     );
     public static function initial(array $p): array { $s=array(); foreach($p['parts'] as $part)$s[$part['id']]=$part['initial']; return $s; }
     public static function matches(array $conditions,array $s): bool {
@@ -108,7 +111,7 @@ final class PK_Engine {
         }
         $conditions=static function($map)use($states,$fail){if(!is_array($map))$fail('Expected condition map.');foreach($map as $id=>$v)if(!isset($states[$id])||!is_int($v)||$v<0||$v>$states[$id])$fail('Unknown reference/state.');};
         if(isset($p['construction'])){
-            $c=$p['construction'];if(!is_array($c)||!is_string($c['shape']??null)||!in_array($c['finish']??'',array('walnut','oak','ebony','copper','steel','ivory'),true)||!in_array($c['treasure']??'',array('key','compass','star','scroll'),true))$fail('Invalid construction.');
+            $c=$p['construction'];if(!is_array($c)||!is_string($c['shape']??null)||!in_array($c['finish']??'',array('walnut','oak','ebony','copper','steel','ivory'),true)||!in_array($c['treasure']??'',array('key','compass','star','scroll','film'),true))$fail('Invalid construction.');
             $profile = $c['assembly'] ?? null;
             if (isset(self::WORKBENCH[$c['shape']])) {
                 if ($profile !== 'workbench-v1') $fail('This construction needs the workbench assembly.');

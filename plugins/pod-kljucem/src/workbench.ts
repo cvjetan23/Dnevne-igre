@@ -1,9 +1,11 @@
 import * as T from 'three';
 import type { Part, RenderState } from './renderer';
+import { workshopModels } from './workshop-models';
+import type { WorkshopShape } from './workshop-models';
 
-export type WorkbenchShape = 'typecase' | 'signalbox' | 'survey-case';
-type XYZ = [number, number, number];
-type Surfaces = 'wood' | 'lightWood' | 'brass' | 'steel' | 'dark' | 'lining';
+export type WorkbenchShape = 'typecase' | 'signalbox' | 'survey-case' | WorkshopShape;
+export type XYZ = [number, number, number];
+export type Surfaces = 'wood' | 'lightWood' | 'brass' | 'steel' | 'dark' | 'lining';
 type Mounts = Record<Surfaces, T.Material> & {
     root: T.Group;
     box(size: number[], position: number[], material: T.Material, parent: T.Object3D, bevel?: number): T.Mesh;
@@ -25,6 +27,7 @@ export class Workbench {
     private readonly shape: WorkbenchShape;
     private readonly rods = new Map<string, T.Group>();
     private readonly fixed: T.Group;
+    private workshopPose?: (values: ReadonlyMap<string, number>) => void;
 
     constructor(private readonly m: Mounts, state: RenderState) {
         this.shape = state.construction!.shape as WorkbenchShape;
@@ -39,12 +42,28 @@ export class Workbench {
         this.seat.name = 'workbench-seat';
         if (this.shape === 'typecase') this.typecase();
         else if (this.shape === 'signalbox') this.signalBox();
-        else this.surveyCase();
-        const rear = this.shape === 'typecase' ? -1.769 : this.shape === 'signalbox' ? -1.492 : -1.485;
+        else if (this.shape === 'survey-case') this.surveyCase();
+        else {
+            this.workshopPose = workshopModels[this.shape].build({
+                fixed: this.fixed, seat: this.seat, part: id => this.part(id), config: id => this.config(id),
+                block: (...args) => this.block(...args), fixture: (...args) => this.fixture(...args),
+                drum: (...args) => this.drum(...args), mark: (...args) => this.mark(...args),
+                rivets: (...args) => this.rivets(...args), bar: (...args) => this.bar(...args),
+                hinge: (...args) => this.hinge(...args), auxiliary: name => {
+                    const group = this.group(name);
+                    this.rods.set(name,group);
+                    return group;
+                },
+                mesh: (geometry,material,owner,position) => this.m.mesh(geometry,this.m[material],owner,position),
+                envelope: (name,owner,center,size) => this.solids.push({name,owner,center,size}),
+            });
+        }
+        const [rear, plateY] = this.shape === 'typecase' ? [-1.769,.19] : this.shape === 'signalbox' ? [-1.492,.19] :
+            this.shape === 'survey-case' ? [-1.485,.19] : [workshopModels[this.shape].rear,-.33];
         const marks = state.construction!.marks.join('  ·  ');
         if (marks) {
-            this.fixture([1.44,.248,.028], [0,.19,rear+.005], 'brass');
-            this.mark(marks, [0,.19,rear-.011], 1.36,.205,'back');
+            this.fixture([1.44,.248,.028], [0,plateY,rear+.005], 'brass');
+            this.mark(marks, [0,plateY,rear-.011], 1.36,.205,'back');
         }
         this.m.batch(this.fixed);
         for (const part of this.parts.values()) this.m.batch(part);
@@ -87,10 +106,14 @@ export class Workbench {
     }
 
     /** A real aperture made with two rail sections. Gaps are in local coordinates. */
-    private bar(name: string, owner: T.Group, from: number, to: number, gaps: [number, number][], height: number, depth: number, y = 0, z = 0, material: Surfaces = 'brass') {
+    private bar(name: string, owner: T.Group, from: number, to: number, gaps: [number, number][], height: number, depth: number, y = 0, cross = 0, material: Surfaces = 'brass', along: 'x'|'z' = 'x') {
         let start = from;
         for (const [left, right] of [...gaps, [to, to] as [number, number]]) {
-            if (left > start) this.block(name, [left - start, height, depth], [(left + start) / 2, y, z], material, owner);
+            if (left > start) {
+                const length = left-start, center = (left+start)/2;
+                if (along==='x') this.block(name,[length,height,depth],[center,y,cross],material,owner);
+                else this.block(name,[depth,height,length],[cross,y,center],material,owner);
+            }
             start = right;
         }
     }
@@ -367,5 +390,6 @@ export class Workbench {
             this.part('collar').position.z += offset;
             this.part('cover').position.z += offset;
         }
+        this.workshopPose?.(values);
     }
 }
