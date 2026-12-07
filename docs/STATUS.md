@@ -11,7 +11,7 @@ Pregled dopunjen 7. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 | vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
-| pod-kljucem | 0.3.0 | test izdanje, deset originalnih konstrukcija i povezani mehanizmi; lokalno i CI provereno, nije postavljeno na produkciju |
+| pod-kljucem | 0.4.0 | test izdanje sa povezanim sklopovima i nepromenljivom revizijom 4; produkcija nije menjana ovim radom |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 
@@ -75,3 +75,7 @@ Produkcioni HTTPS pregled i dalje pokazuje CAPTCHA na `/wp-login.php` i `di_game
 Nova revizija 3 dodaje deset različitih konstrukcija, fizički povezane zasune, vođice i zupčanike, originalne proceduralne materijale, obložene komore i opcion sintetički zvuk. Proširen je postojeći engine; stari snapshot-i, rezultati, raspored i status ostaju sačuvani. Provereno je svih 335 dostupnih stanja novih konstrukcija bez zaglavljivanja, svih deset otvaranja kroz interfejs, direktni alati/dodiri i rad tastaturom bez WebGL-a. [Provere i granice](qa/2026-12-07-pod-kljucem-craftsmanship.md), [konstrukcije](pod-kljucem/CRAFTSMANSHIP.md) i [izvori/licence](pod-kljucem/SOURCES.md).
 
 Verzija 0.3.0 nije postavljena uživo. Ponovna provera 7. decembra i dalje dobija CAPTCHA na prijavi, `di_game_unavailable` i nedostupnu javnu stranicu. Odobrena promena NSS store-a nije rešila Chromiumovu grešku sertifikata; TLS provera nije isključivana.
+
+## Pod ključem 0.4.0 — pregled veza
+
+Po prijavi vlasnika da je igra postavljena, pregledani su i dorađeni smisao pokreta i veza na svih deset konstrukcija. [Nalazi i dorade po predmetu](pod-kljucem/MECHANICAL-AUDIT.md) i [granice provere](qa/2026-12-07-pod-kljucem-linked-assemblies.md). Izvor dodaje nepromenljivu reviziju 4; započete partije i zaključani datumi zadržavaju prethodni prikaz. Ovaj rad nije promenio produkcionu instalaciju. Direktni i zahtevi bez keširanja sa ovog pristupa i dalje dobijaju nedostupnu javnu igru; to nije dokaz da vlasnikov administratorski pregled ili pristup sa drugog uređaja ne radi.

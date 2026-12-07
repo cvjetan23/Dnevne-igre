@@ -127,7 +127,7 @@ export class PuzzleRenderer {
  lock(value:boolean){this.locked=value;}
  toolCursor(svg:string){const source=svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/currentColor/g,'#c9a66b');this.cursor=`url("data:image/svg+xml,${encodeURIComponent(source)}") 12 12, pointer`;}
  reset(){this.cameraInput++;const done=!!this.last?.construction&&this.last.status==='completed';const end=this.last?this.endView(this.last):{radius:8.4,phi:1.03,y:.1};this.look.y=done?end.y:.1;this.orbit.set(done?end.radius:this.last?.construction?7.2:8.4,done?end.phi:1.03,.72);this.pose();this.draw();}
- private endView(state:RenderState){const shape=state.construction?.shape;return shape==='vault'||shape==='cabinet'?{radius:8.8,phi:1.25,y:-.1}:shape==='book'||shape==='cylinder'?{radius:11.4,phi:.73,y:.7}:{radius:9.4,phi:.73,y:.4};}
+ private endView(state:RenderState){const shape=state.construction?.shape;if(state.construction?.assembly==='linked-v1'){if(shape==='cabinet')return{radius:8.8,phi:1.45,y:-.25};if(shape==='vault')return{radius:8.8,phi:1.32,y:-.15};if(shape==='astrolabe')return{radius:8.4,phi:.35,y:.1};if(shape==='reliquary')return{radius:9.4,phi:.73,y:.4};return{radius:shape==='book'||shape==='cylinder'?11.4:9.4,phi:.50,y:.4};}return shape==='vault'||shape==='cabinet'?{radius:8.8,phi:1.25,y:-.1}:shape==='book'||shape==='cylinder'?{radius:11.4,phi:.73,y:.7}:{radius:9.4,phi:.73,y:.4};}
  private draw(){if(!this.disposed&&!document.hidden)this.renderer.render(this.scene,this.camera);}
  private hit(e:PointerEvent):{id:string|null;object:boolean;inscription?:string}{
   const r=this.host.getBoundingClientRect();this.ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),this.camera);

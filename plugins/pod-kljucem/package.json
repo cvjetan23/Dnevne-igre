@@ -1,11 +1,12 @@
 {
   "name": "pod-kljucem",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build",
-    "test": "\"${PHP_BIN:-php}\" ../../tests/pod-kljucem/logic.php --vectors | node --import tsx ../../tests/pod-kljucem/engine.ts"
+    "test": "\"${PHP_BIN:-php}\" ../../tests/pod-kljucem/logic.php --vectors | node --import tsx ../../tests/pod-kljucem/engine.ts && npm run test:assemblies",
+    "test:assemblies": "\"${PHP_BIN:-php}\" ../../tests/pod-kljucem/logic.php --vectors | node --import tsx ../../tests/pod-kljucem/assemblies.ts"
   },
   "dependencies": {
     "three": "0.181.2"

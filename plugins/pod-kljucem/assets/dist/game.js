@@ -203,7 +203,7 @@ async function ue() {
   if (!(l || K || ae || !z())) {
     K = !0, a("render-loading").hidden = !1;
     try {
-      const t = await import("./renderer-DwWo8qsK.js");
+      const t = await import("./renderer-BBNZmTr_.js");
       if (!re || !z()) return;
       l = new t.PuzzleRenderer(a("stage"), (e) => void Te(e), (e) => {
         v(e), e === "contextLost" && ne();

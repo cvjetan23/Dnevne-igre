@@ -1,4 +1,4 @@
-# Pod ključem · 0.3.0
+# Pod ključem · 0.4.0
 
 Dnevna 3D mehanička zagonetka za Dnevne igre. Sedam originalnih proceduralnih kutija i tri stalne vežbe. Srpska latinica, ćirilica i engleski; svetla/tamna tema; miš, dodir i HTML kontrole za tastaturu.
 
@@ -6,7 +6,7 @@ Dnevna 3D mehanička zagonetka za Dnevne igre. Sedam originalnih proceduralnih k
 
 ## Instalacija i pregled
 
-1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.3.0.zip`.
+1. Na izdvojenoj WordPress instalaciji instaliraj zajednički ZIP 3.1.4, zatim `pod-kljucem-0.4.0.zip`.
 2. Aktiviraj oba dodatka. Stranica `/pod-kljucem/` nastaje jednom; status igre ostaje **Neaktivna**.
 3. U admin meniju **Pod ključem** otvori **3D pregled** odabrane zagonetke. Taj pristup zahteva prijavljenog administratora; partija ima test scope i ne ulazi u javne rezultate.
 4. Alternativno u **Naše igre** izaberi **U testiranju**. Tada direktnu stranicu i API može koristiti administrator, dok gost dobija 404.
@@ -28,6 +28,10 @@ Deaktivacija čuva tabele, raspored i partije, a svoju stranicu privremeno posta
 - `assets/dist/`: izgrađeni lokalni ES moduli; Three.js se učitava za pregled predmeta; sam pregled ne započinje partiju. Nema CDN-a.
 
 ## Konstrukcije i fizički povezani mehanizmi
+
+Revizija 4 povezuje delove u konkretne sklopove: fiksne šine i čaure, zaporne jezičke, bregove, sajlu i kotur, ogradu sefa i krutu spojnicu, profilisane proreze blende i teleskopske nosače. Svaka kutija i svaka vežba imaju pregled razloga za pojedinačne pokrete i dorade povratnih hodova. [Mehanički pregled po predmetu](../../docs/pod-kljucem/MECHANICAL-AUDIT.md).
+
+Delovi ispod maske ili ploče fizički postoje od početka, a njihove akcije su uslovljene na serveru. Artefakt ostaje u ležištu i otvaranje ga otkriva. Nova revizija ne menja započete partije revizija 1–3, postojeći dnevni raspored ili rezultate. Profil `linked-v1` opisuje ove konkretne konstrukcije; drugačiji raspored zahteva usklađivanje modela i novu reviziju.
 
 Revizija 3 donosi deset originalnih konstrukcija: lastine spojeve, komodu, astrolab sa zupčastom letvom i blendom, otvoreni lavirint, metalni sef, šestougaoni relikvijar, ukrštene fioke, knjigu, radionički kovčežić i valjak sa obručima. `interlocks` proverava međusobni zahvat delova, a `channels` dozvoljene položaje kočije/fioka. Provera svih dostupnih stanja otkriva blokirane položaje iz kojih nema rešenja.
 

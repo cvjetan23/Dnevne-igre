@@ -23,7 +23,7 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
         const rows = await admin.locator('table.widefat tbody tr').evaluateAll(rs => rs.map(r => ({ title: r.cells[0].innerText, url: [...r.querySelectorAll('a')].find(a => a.textContent.includes('3D pregled')).href })));
         assert.equal(rows.length, 10);
         const only = (process.env.PK_ONLY_MODELS || '').split(',').filter(Boolean);
-        const titles = only.map(id => vectors.find(v => v.puzzle.id === id && v.puzzle.version === 3)?.puzzle.title.sr);
+        const titles = only.map(id => vectors.find(v => v.puzzle.id === id && v.puzzle.version === 4)?.puzzle.title.sr);
         const links = rows.filter(r => !only.length || titles.includes(r.title)).map(r => r.url);
         assert(links.length > 0);
         let checks = 1;
@@ -42,10 +42,10 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
             const [started] = await Promise.all([p.waitForResponse(r => r.url().includes('/start') && r.request().method() === 'POST'), click(p, '#pk-start')]);
             let state = await started.json();
             await idle(p);
-            assert.equal(state.puzzleVersion, 3);
+            assert.equal(state.puzzleVersion, 4);
             assert.equal(state.moves, 0, 'Use a fresh local test account or clear only its test scopes');
             assert(state.construction);
-            const id = state.puzzle, v = vectors.find(v => v.puzzle.id === id && v.puzzle.version === 3);
+            const id = state.puzzle, v = vectors.find(v => v.puzzle.id === id && v.puzzle.version === 4);
             assert(v);
             checks += 4;
             await p.locator('canvas').screenshot({ path: path.join(artifacts, id + '-closed.png') });
@@ -71,7 +71,23 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
                 assert.equal(state.parts.find(p => p.id === 'rack').value, 1);
                 await idle(p);
                 index = 1;
+                if (process.env.PK_CAPTURE_STEPS) { if (await p.locator('#pk-bubble').isVisible()) await click(p, '#pk-bubble-close'); await p.locator('canvas').screenshot({ path: path.join(artifacts, id + '-step-01.png') }); }
                 checks += 3;
+            }
+            if (id === 'vezba-tajna-casovnicara' || id === 'vezba-prvi-kljuc') {
+                await p.locator('canvas').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+                const direct = async (xyz, tool) => {
+                    await click(p, 'button[data-tool="' + tool + '"]');
+                    const rect = await p.locator('canvas').boundingBox(), camera = new T.PerspectiveCamera(38, rect.width / rect.height, .1, 50);
+                    camera.position.copy(new T.Vector3(0, .1, 0)).add(new T.Vector3().setFromSpherical(new T.Spherical(7.2, 1.03, .72))); camera.lookAt(0, .1, 0); camera.updateMatrixWorld();
+                    const point = new T.Vector3(...xyz).project(camera);
+                    const [response] = await Promise.all([p.waitForResponse(r => r.url().includes('/action') && r.request().postDataJSON()?.command === 'move'), p.mouse.click(rect.x + (point.x + 1) / 2 * rect.width, rect.y + (1 - point.y) / 2 * rect.height)]);
+                    assert.equal(response.status(), 200); const state = await response.json(); await idle(p); checks++;
+                    if (process.env.PK_CAPTURE_STEPS) { if (await p.locator('#pk-bubble').isVisible()) await click(p, '#pk-bubble-close'); await p.locator('canvas').screenshot({ path: path.join(artifacts, id + '-step-' + String(++index).padStart(2, '0') + '.png') }); } else index++;
+                    return state;
+                };
+                if (id === 'vezba-tajna-casovnicara') { const state = await direct([0, .58, 1.61], 'hammer'); assert.equal(state.parts.find(p => p.id === 'peg').value, 1); checks++; }
+                else { let state = await direct([1.696, .47, 0], 'hand'); assert.equal(state.parts.find(p => p.id === 'slide').value, 1); state = await direct([1.72, .70, 0], 'hand'); assert.equal(state.parts.find(p => p.id === 'pin').value, 1); checks += 2; }
             }
             for (const e of v.events.slice(index)) {
                 const m = v.puzzle.parts.find(m => m.id === e.action.part), a = m.actions.find(a => a.id === e.action.action);
@@ -81,9 +97,10 @@ const click = (p, selector) => p.waitForFunction(selector => { const b = documen
                 assert.equal(response.status(), 200, JSON.stringify(await response.json()));
                 await idle(p);
                 checks++;
+                if (process.env.PK_CAPTURE_STEPS) { if (await p.locator('#pk-bubble').isVisible()) await click(p, '#pk-bubble-close'); await p.locator('canvas').screenshot({ path: path.join(artifacts, id + '-step-' + String(++index).padStart(2, '0') + '.png') }); }
             }
             assert((await p.locator('#pk-result').innerText()).includes('100 / 100'));
-            await click(p, '#pk-bubble-close');
+            if (await p.locator('#pk-bubble').isVisible()) await click(p, '#pk-bubble-close');
             await p.locator('canvas').screenshot({ path: path.join(artifacts, id + '-open.png') });
             assert.deepEqual(errors, []);
             checks += 2;

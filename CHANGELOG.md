@@ -1,5 +1,13 @@
 # Beleške repozitorijuma
 
+## Pod ključem 0.4.0 — povezani sklopovi
+
+- Mehanički pregled svih sedam kutija i tri vežbe. Nova nepromenljiva revizija 4 ima fiksne vođice, zarobljene klinove, stvarne prihvate i poravnate šarke. Pokretni zatvarač nosi svoje delove, a kućište zadržava svoje nosače.
+- Vidljivi prenos: usek i bočni jezičak prve kutije, sajla/kotur i opružni zasun komode, profilisani prorezi blende, pravi kanali lavirinta, spojnica sefa stalne dužine, prorezani obruči i preklopljene teleskopske cevi, bregovi fioka, zglob kopče knjige i kosi klin za čekić.
+- Zaklonjeni delovi postoje od početka, a server zadržava uslove njihovog korišćenja. Povratak bočnog panela prve kutije traži poravnanje istog useka. Stare revizije se ne prepisuju.
+- Artefakti ostaju u svojim ležištima; završni ugao kamere otkriva unutrašnjost bez iznenadnog pojavljivanja ili podizanja predmeta.
+- Dodati testovi stvarne geometrije i kontakata u međupoložajima, uz postojeće pravila/API/UI provere. Nema promene naloga, bodovanja, šeme partija ili javnog statusa. [Pregled po kutiji](docs/pod-kljucem/MECHANICAL-AUDIT.md).
+
 ## Pod ključem 0.3.0 — konstrukcije i povezani mehanizmi
 
 - Deset originalnih konstrukcija u novoj reviziji 3: različiti spojevi, materijali, kućišta, zatvarači i unutrašnje komore. Vidljivi zupci/letve, šarke, vođice, gravure, fioke i višeslojno otvaranje zamenjuju generički izgled.
