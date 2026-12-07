@@ -2,6 +2,8 @@
 
 Pregledano 7. decembra 2026. Izvori su korišćeni za razumevanje mehaničkih principa, redosleda istraživanja, spojeva i tolerancija. U dodatak nisu kopirani njihovi nacrti, STL/SCAD modeli, ilustracije, teksture, tekstovi ili programski kod. Nova imena, rasporedi, geometrija i konfiguracije su originalni rad za Dnevne igre.
 
+Poređenje devet izvora i primena na postojeće sklopove dostupni su u [osnovi za projektovanje zagonetki](FOUNDATIONS.md).
+
 | Izvor | Šta je pregledano / primenjeno kao princip | Prava i odluka |
 |---|---|---|
 | [DIY Puzzles — puzzle boxes](https://diypuzzles.wordpress.com/category/puzzle-boxes/) | Opisi Dragon i Japanese puzzle box; međusobno zavisni klizni paneli i okvir koji zadržava poklopac | Besplatna dostupnost nacrta nije dozvola za preuzimanje u igru. Nacrti i fotografije nisu uključeni. Naša dvostepena letvica i raspored nisu reprodukcija tih kutija. |
