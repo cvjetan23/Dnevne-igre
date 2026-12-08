@@ -41,13 +41,13 @@ def main():
             parser.error('WP_ROOT must point to an isolated local/development WordPress installation')
         # The shared integration checks environment type before any test mutates data.
         run([PHP, ROOT / 'tests/integration.php'])
-        run([PHP, ROOT / 'tests/daily-replacements.php'])
         run([PHP, ROOT / 'tests/google-identity.php'])
         run([PHP, ROOT / 'tests/google-identity.php', 'shared'])
         run([PHP, ROOT / 'tests/player-accounts.php'])
         run([PHP, ROOT / 'tests/pod-kljucem/integration.php'])
         run([PHP, ROOT / 'tests/wordpress-fixture.php', 'enable'])
         try:
+            run([PHP, ROOT / 'tests/daily-replacements.php'])
             for file in SERVER:
                 print(f'WordPress: {file}', flush=True)
                 run([PHP, ROOT / 'tests/srbija-na-dlanu' / f'{file}.php'])

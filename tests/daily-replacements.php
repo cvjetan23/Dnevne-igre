@@ -92,11 +92,14 @@ try {
         unset($_COOKIE[VV_Game::COOKIE]);
         $actor = VV_Game::actor(true);
         $actors[] = $actor;
-        $wpdb->insert($players_table, array(
+        $created = $wpdb->insert($players_table, array(
             'day' => $date, 'actor' => $actor, 'history' => '[[0,0]]',
             'score' => 10, 'revision' => 1, 'started_at' => current_time('mysql', true)
         ));
-        $started = replacement_call('/vukov-vez/v1/daily')->get_data();
+        replacement_check($created === 1, 'The old player fixture is available');
+        $response = replacement_call('/vukov-vez/v1/daily');
+        replacement_check($response->get_status() === 200, 'Vukov vez is published in the isolated fixture');
+        $started = $response->get_data();
         replacement_check($started['edition'] === '' && in_array('komšika', array_column($started['word'], 'text'), true), 'The started board keeps its original word');
         replacement_check($started['score'] === 10 && count($started['solved']) === 1, 'The previous match and score are retained');
 
