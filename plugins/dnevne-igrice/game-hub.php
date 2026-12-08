@@ -121,6 +121,7 @@ final class DI_Game_Hub {
         }
         add_option(self::STATUS_OPTION, $upgrade ? self::legacy_statuses() : array(), '', false);
         DI_Game_Stats::install();
+        DI_Catalogue_Clicks::install();
         if (self::public_directory_exists()) {
             wp_update_post(array('ID'=>self::retired_page_id(), 'post_status'=>'draft'));
         }

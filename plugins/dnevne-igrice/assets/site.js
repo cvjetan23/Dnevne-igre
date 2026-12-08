@@ -44,6 +44,42 @@
         };
     });
     const grid = document.getElementById('igre');
+    const clickApi = grid.dataset.clickApi && new URL(grid.dataset.clickApi, location.href);
+    const clickStorageKey = 'dnevne-igre-katalog-posetilac';
+    const clickLifetime = Number(grid.dataset.clickDays) * 86400000;
+    const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+    let visitor;
+
+    function browserId() {
+        const now = Date.now();
+        if (!visitor) {
+            try { visitor = JSON.parse(localStorage.getItem(clickStorageKey)); } catch {}
+        }
+        if (!visitor || typeof visitor.id !== 'string' || !/^[a-f0-9]{32}$/.test(visitor.id) || !(visitor.expires > now)) {
+            visitor = {id: randomId()};
+        }
+        visitor.expires = now + clickLifetime;
+        try { localStorage.setItem(clickStorageKey, JSON.stringify(visitor)); } catch {}
+        return visitor.id;
+    }
+
+    function recordClick(game) {
+        if (clickApi?.origin !== location.origin || !game || !window.crypto?.getRandomValues || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+        const data = JSON.stringify({game, visitor: browserId(), click: randomId()});
+        const body = new Blob([data], {type: 'application/json'});
+        try {
+            if (navigator.sendBeacon?.(clickApi, body)) return;
+        } catch {}
+        fetch(clickApi, {method: 'POST', body, keepalive: true, credentials: 'same-origin'}).catch(() => {});
+    }
+
+    function trackCardClick(event) {
+        if (!event.isTrusted || event.defaultPrevented || event.button !== (event.type === 'auxclick' ? 1 : 0)) return;
+        const card = event.target.closest('h3 a[href]')?.closest('[data-game-id]');
+        if (card) recordClick(card.dataset.gameId);
+    }
+    grid.addEventListener('click', trackCardClick);
+    grid.addEventListener('auxclick', trackCardClick);
     const order = document.getElementById('redosled');
     const collator = new Intl.Collator('sr-Latn', {sensitivity: 'base', numeric: true});
     const alphabetical = [...cards].sort((a, b) => collator.compare(a.sortName, b.sortName));
@@ -78,7 +114,7 @@
                 && query.every(token => text.includes(token));
             if (matching) {
                 matches += 1;
-                if (url) destinations.push(url);
+                if (url) destinations.push({url, id: meta.gameId});
             }
             const hide = !matching || matches > limit;
             if (!hide && node.hidden && !firstNew) firstNew = node;
@@ -115,10 +151,11 @@
         grid.append(...orderedCards.map(card => card.node));
         filter();
     });
-    random.addEventListener('click', () => {
+    random.addEventListener('click', event => {
         if (!destinations.length) return;
-        const choice = Math.floor(Math.random() * destinations.length);
-        window.open(destinations[choice], '_blank', 'noopener');
+        const game = destinations[Math.floor(Math.random() * destinations.length)];
+        window.open(game.url, '_blank', 'noopener');
+        if (event.isTrusted) recordClick(game.id);
     });
     document.getElementById('ponisti').addEventListener('click', () => {
         changeCategory('sve');

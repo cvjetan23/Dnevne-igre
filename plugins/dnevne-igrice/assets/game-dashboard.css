@@ -29,6 +29,8 @@
 .di-admin-path{font-size:.75rem;color:var(--di-board-muted);font-weight:400;white-space:nowrap;margin:.25rem 0}
 .di-admin-game-description{display:block;color:var(--di-board-muted);font-weight:400}
 .di-admin-table tbody>tr th a{font-weight:400}
+.di-catalogue-table thead th:not(:first-child),.di-catalogue-table tbody td{text-align:right}
+.di-admin-pager{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin-block-start:.8rem}
 .di-admin-status{min-width:12rem}
 .di-admin-status select[data-status=active]{background-color:#ecf9d5}
 .di-admin-status select[data-status=test]{background-color:#fff0d0}
