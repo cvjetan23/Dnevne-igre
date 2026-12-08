@@ -185,7 +185,7 @@ final class VV_Admin {
                 printf('<h2>Stranica igre</h2><p><a href="%s">Vukov vez</a> · <code>[vukov_vez]</code></p>', esc_url(vv_url()));
                 echo '<p>Igra pamti partiju između poseta u istom pregledaču.</p>';
                 self::open_form('settings');
-                printf('<p><label><input type="checkbox" name="vv_3d" value="1"%s> Trodimenzionalna animacija niti kada je podržana</label></p>', checked(get_option('vv_3d', true), true, false));
+                printf('<p><label><input type="checkbox" name="vv_3d" value="1"%s> Animacija povezivanja koncem</label></p>', checked(get_option('vv_3d', true), true, false));
                 submit_button();
                 echo '</form>';
                 break;
@@ -283,7 +283,11 @@ final class VV_Admin {
         }
         echo '<h2>Dnevne partije</h2>';
         printf('<form method="get"><input type="hidden" name="page" value="vukov-vez"><input type="hidden" name="tab" value="daily"><label for="vv-preview-day">Datum</label> <input id="vv-preview-day" name="day" type="date" value="%s" required> <button class="button">Prikaži izazov</button></form>', esc_attr($date));
-        $snapshot = VV_Store::snapshot($date);
+        $replacement = VV_Store::replacement_snapshot($date);
+        $snapshot = $replacement ?: VV_Store::snapshot($date);
+        if ($replacement) {
+            echo '<p>Izbor za nove partije. Započete partije koriste prvobitne reči.</p>';
+        }
         if ($snapshot) {
             echo '<ul>';
             foreach ($snapshot as $word) {

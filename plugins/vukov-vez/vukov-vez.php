@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Vukov vez
  * Description: Dnevna igra spojnica sa starim srpskim rečima. Putanja: /vukov-vez/.
- * Version: 1.3.1
+ * Version: 1.3.2
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Đorđe Cvjetan
@@ -10,7 +10,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('VV_VERSION', '1.3.1');
+define('VV_VERSION', '1.3.2');
 define('VV_DIR', plugin_dir_path(__FILE__));
 require VV_DIR . 'includes/store.php';
 require VV_DIR . 'includes/game.php';

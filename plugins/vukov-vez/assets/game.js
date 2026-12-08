@@ -9,167 +9,80 @@
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const ns = 'http://www.w3.org/2000/svg';
 
-    class SvgThreadRenderer {
-        constructor(svg) {
-            this.svg = svg;
-        }
-
-        create(color) {
-            const group = document.createElementNS(ns, 'g');
-            group.classList.add('vv-thread');
-            group.style.setProperty('--vv-thread', 'var(' + color + ')');
-            for (const name of ['shadow', 'fiber', 'shine']) {
-                const path = document.createElementNS(ns, 'path');
-                path.classList.add('vv-thread-' + name);
-                path.setAttribute('pathLength', '1');
-                group.append(path);
-            }
-            this.svg.append(group);
-            return group;
-        }
-
-        draw(group, a, b, sag, fraction) {
-            const dx = b.x - a.x, dy = b.y - a.y;
-            const d = 'M' + a.x + ' ' + a.y + ' C' + (a.x + dx / 3) + ' ' + (a.y + dy / 3 + sag * 1.33) + ' '
-                + (b.x - dx / 3) + ' ' + (b.y - dy / 3 + sag * 1.33) + ' ' + b.x + ' ' + b.y;
-            group.style.setProperty('--vv-dash', String(1 - fraction));
-            for (const path of group.children) path.setAttribute('d', d);
-        }
-    }
-
     class ThreadRenderer {
         constructor(board, svg) {
             this.board = board;
-            this.svg = new SvgThreadRenderer(svg);
+            this.svg = svg;
             this.pairs = new Map();
             this.frame = 0;
             this.observer = new ResizeObserver(() => this.reflow());
             this.observer.observe(board);
         }
 
-        init3D() {
-            if (this.loading || !config.animation || reduce.matches || this.board.clientWidth < 580 || !window.WebGL2RenderingContext) return;
-            this.loading = true;
-            import(config.three).then(({ThreeThreadRenderer}) => {
-                if (this.disposed || !app.isConnected) return;
-                this.three = new ThreeThreadRenderer(this.board, () => {
-                    this.three?.dispose();
-                    this.three = null;
-                    this.reflow();
-                });
-            }).catch(() => {});
-        }
-
         anchor(card, box) {
-            const rect = card.getBoundingClientRect();
-            return {
-                x: (card.dataset.side === 'word' ? rect.right : rect.left) - box.left,
-                y: rect.top - box.top + rect.height / 2,
-            };
+            const knot = card.querySelector('.vv-knot').getBoundingClientRect();
+            return {x: knot.left + knot.width / 2 - box.left, y: knot.top + knot.height / 2 - box.top};
         }
 
-        make(a, b, color, state) {
-            return {a, b, color, state, node: this.svg.create(color), start: performance.now()};
-        }
-
-        drawPending(source, target = null) {
-            this.pending?.node.remove();
-            this.pending = source ? this.make(source, target, '--vv-thread-pending', 'pending') : null;
-            this.reflow();
-        }
-
-        drawSolved(word, definition, color, animate = false) {
+        connect(word, definition, color, source = null) {
             if (this.pairs.has(word.dataset.id)) return;
-            this.pairs.set(word.dataset.id, this.make(word, definition, color, animate ? 'moving' : 'solved'));
-            this.reflow();
-        }
 
-        animateSuccess(word, definition, color) {
-            this.drawSolved(word, definition, color, true);
-        }
-
-        animateError(source, target) {
-            if (reduce.matches) return;
-            this.error?.node.remove();
-            this.error = this.make(source, target, '--vv-thread-error', 'error');
+            const group = document.createElementNS(ns, 'g');
+            group.classList.add('vv-thread');
+            group.style.setProperty('--vv-thread', 'var(' + color + ')');
+            for (const layer of ['shadow', 'fiber', 'shine']) {
+                const path = document.createElementNS(ns, 'path');
+                path.classList.add('vv-thread-' + layer);
+                path.setAttribute('pathLength', '1');
+                group.append(path);
+            }
+            const from = source === definition ? definition : word;
+            const to = from === word ? definition : word;
+            this.pairs.set(word.dataset.id, {from, to, group, animate: !!source && config.animation && !reduce.matches});
+            this.observer.observe(word);
+            this.observer.observe(definition);
             this.reflow();
         }
 
         reflow() {
             if (!this.frame && !this.disposed) {
-                this.frame = requestAnimationFrame(now => this.render(now));
+                this.frame = requestAnimationFrame(() => this.render());
             }
         }
 
-        render(now) {
+        render() {
             this.frame = 0;
-            if (this.board.hidden) {
-                this.three?.clear();
-                return;
-            }
-            const box = this.board.getBoundingClientRect();
-            const canDraw3D = this.three && box.width >= 580 && !reduce.matches;
-            const moving = [...this.pairs.values()].filter(pair => pair.state === 'moving').pop();
-            let keepDrawing = false;
-            let using3D = false;
-            for (const pair of [...this.pairs.values(), this.pending, this.error].filter(Boolean)) {
-                const a = this.anchor(pair.a, box);
-                const b = pair.b ? this.anchor(pair.b, box) : {x: a.x + (pair.a.dataset.side === 'word' ? 1 : -1) * 12, y: a.y + 6};
-                const sag = Math.min(22, Math.abs(a.x - b.x) * .28, Math.max(2, box.height - Math.max(a.y, b.y) - 8));
-                let bend = sag, fraction = 1;
-                const age = now - pair.start;
-                if (pair.state === 'moving') {
-                    if (reduce.matches || age >= 730) {
-                        pair.state = 'solved';
-                    } else {
-                        keepDrawing = true;
-                        fraction = Math.min(1, age / 270);
-                        const spring = Math.max(0, age - 270) / 460;
-                        bend = sag * (1 - Math.exp(-4.7 * spring) * Math.cos(spring * Math.PI * 3.2));
-                    }
-                } else if (pair.state === 'error') {
-                    if (reduce.matches || age >= 420) {
-                        pair.node.remove();
-                        this.error = null;
-                        continue;
-                    }
-                    keepDrawing = true;
-                    fraction = age < 105 ? age / 105 : 1 - (age - 105) / 315;
-                    bend = Math.sin(age / 23) * 3;
+            if (this.board.hidden || !this.pairs.size) return;
+
+            const box = this.svg.getBoundingClientRect();
+            this.svg.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+            for (const {from, to, group, animate} of this.pairs.values()) {
+                const a = this.anchor(from, box);
+                const b = this.anchor(to, box);
+                const sag = Math.min(10, Math.abs(a.x - b.x) * .11);
+                const path = 'M' + a.x + ' ' + a.y + ' Q' + (a.x + b.x) / 2 + ' '
+                    + ((a.y + b.y) / 2 + sag * 2) + ' ' + b.x + ' ' + b.y;
+                for (const layer of group.children) layer.setAttribute('d', path);
+                if (!group.parentNode) {
+                    if (animate) group.setAttribute('data-draw', '');
+                    this.svg.append(group);
                 }
-                const draw3D = canDraw3D && pair === moving && pair.state === 'moving';
-                pair.node.style.visibility = draw3D ? 'hidden' : '';
-                if (draw3D) {
-                    const color = getComputedStyle(this.board).getPropertyValue(pair.color).trim();
-                    try {
-                        this.three.resize(Math.ceil(box.width), Math.ceil(box.height));
-                        this.three.draw(a, b, bend, fraction, color);
-                        using3D = true;
-                    } catch {
-                        this.three.dispose();
-                        this.three = null;
-                        pair.node.style.visibility = '';
-                    }
-                }
-                this.svg.draw(pair.node, a, b, bend, fraction);
             }
-            if (!using3D) this.three?.clear();
-            if (keepDrawing) this.reflow();
         }
 
         reset() {
+            cancelAnimationFrame(this.frame);
+            this.frame = 0;
+            this.observer.disconnect();
+            this.observer.observe(this.board);
             this.pairs.clear();
-            this.pending = null;
-            this.error = null;
-            this.svg.svg.replaceChildren();
-            this.three?.clear();
+            this.svg.replaceChildren();
         }
 
         dispose() {
             this.disposed = true;
             cancelAnimationFrame(this.frame);
             this.observer.disconnect();
-            this.three?.dispose();
         }
     }
 
@@ -249,7 +162,6 @@
                 loader.hidden = true;
                 this.loading = false;
             }
-            this.threads.init3D();
         }
 
         card(side, item) {
@@ -277,7 +189,6 @@
             this.selected?.setAttribute('aria-pressed', 'false');
             this.selected = card;
             card?.setAttribute('aria-pressed', 'true');
-            this.threads.drawPending(card);
         }
 
         async choose(card) {
@@ -297,7 +208,6 @@
                 button.dataset.attempt = '';
                 button.setAttribute('aria-busy', 'true');
             }
-            this.threads.drawPending(source, card);
             announce(labels.checking);
             const [word, definition] = card.dataset.side === 'word' ? [card, source] : [source, card];
             try {
@@ -307,8 +217,7 @@
                     word_token: word.dataset.id,
                     definition_token: definition.dataset.id,
                 }, this.state.csrf);
-                this.threads.drawPending(null);
-                this.update(result, result.correct && !result.duplicate ? word.dataset.id : '');
+                this.update(result, result.correct && !result.duplicate ? {word: word.dataset.id, source} : null);
                 if (result.correct === false && !source.hasAttribute('data-solved')) {
                     this.select(source);
                 }
@@ -319,19 +228,17 @@
                         this.missed = card;
                         card.dataset.missed = '';
                     }
-                    this.threads.animateError(source, card);
                     announce(labels.incorrect, 'error');
                 } else announce(labels.pick);
                 if (result.completed) {
-                    get('results').querySelector('h3').focus();
+                    get('results').querySelector('h3').focus({preventScroll: true});
                 }
             } catch (error) {
-                this.threads.drawPending(null);
                 this.select(source);
                 const expired = error.message === 'vv_expired';
                 const rate = error.message === 'vv_rate';
                 const editionChanged = error.message === 'vv_edition';
-                announce(editionChanged ? 'Partija je već započeta u drugom tabu. Učitaj započetu tablu.' :
+                announce(editionChanged ? labels.edition :
                     expired ? labels.expired : rate ? labels.rate : labels.network, 'error');
                 get('retry').hidden = rate;
             } finally {
@@ -343,7 +250,7 @@
             }
         }
 
-        update(data, animated = '') {
+        update(data, animated = null) {
             Object.assign(this.state, data);
             get('solved').textContent = data.solved.length + '/10';
             get('score').textContent = data.score + '/100';
@@ -362,8 +269,7 @@
                     button.style.setProperty('--vv-knot', 'var(' + color + ')');
                     button.querySelector('.vv-knot').textContent = index + 1;
                 }
-                if (animated === pair.word) this.threads.animateSuccess(word, meaning, color);
-                else this.threads.drawSolved(word, meaning, color);
+                this.threads.connect(word, meaning, color, animated?.word === pair.word ? animated.source : null);
             });
             if (data.completed) this.renderResult(data, Boolean(animated));
         }

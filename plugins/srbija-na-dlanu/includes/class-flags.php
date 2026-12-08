@@ -30,8 +30,8 @@ final class SND_Flags {
     public static function question($target, $seed, $fallback=false) {
         $flag = self::for_territory($target);
         $subtitle=$target['kind']==='district'?'Zastava grada-sedišta ovog okruga.':'Zastava ove opštine ili grada.';
-        if(!$flag && $fallback){
-            $districts=SND_Data::pool('district');$district=$target['kind']==='district'?$target:($districts[$target['district_id']??'']??null);
+        if (!$flag && $fallback && $target['kind'] !== 'district') {
+            $district = SND_Data::pool('district')[$target['district_id'] ?? ''] ?? null;
             if($district){$flag=self::for_territory($district);}
             if($flag){$subtitle='Lokalna zastava nije potvrđena; pogodi zastavu sedišta ove administrativne celine.';}
             else{$available=SND_Game::ordered(self::all(),$seed.':verified-flag');$flag=$available?reset($available):null;$subtitle='Lokalna zastava nije potvrđena; ovo je dodatno pitanje o drugom mestu navedenom u naslovu.';}

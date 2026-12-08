@@ -19,8 +19,23 @@ try{
     $s['solved']=false;rk_ok(SND_Scoring::calculate($s)['total']===40,'Missed territory can still earn quiz points');$s['answers']=array();$s['hint']=true;rk_ok(SND_Scoring::calculate($s)['total']===0,'Never negative');$s['hint']=false;$s['solved']=true;$s['challenge']['questions']=array();rk_ok(SND_Scoring::calculate($s)['total']===100,'No quiz: territory worth 100');$s['guesses'][]=array();rk_ok(SND_Scoring::calculate($s)['total']===94,'No quiz still penalizes guesses');unset($s['scoring']);rk_ok(SND_Scoring::calculate($s)===null,'No invented score for legacy game');
     foreach(array(0,30,60,100) as $base){foreach(array(0,6,100) as $step){foreach(array(0,10,100) as $hint){foreach(array(0,1,4) as $q){$fake=array('challenge'=>array('questions'=>array_fill(0,$q,array())),'scoring'=>array('territory'=>$base,'step'=>$step,'hint'=>$hint),'solved'=>true,'hint'=>true,'guesses'=>array_fill(0,12,array()),'answers'=>array_fill(0,$q,array('correct'=>true)));$p=SND_Scoring::calculate($fake);rk_ok($p['total']>=0 && $p['total']<=100,'Configured bounds');}}}}
     $invalid=SND_Settings::validate(array('points_territory'=>300,'points_step'=>-8,'points_hint'=>1000,'highlight_color'=>'url(x)','dark_button_color'=>'#35513d'));rk_ok($invalid['points_territory']===100 && $invalid['points_step']===0 && $invalid['points_hint']===100 && $invalid['highlight_color']==='#FFD447','Bounded backend settings');
-    // Every active territory retains an actual verified flag round by default.
-    foreach(array('district','municipality') as $kind){foreach(SND_Data::pool($kind) as $t){$q=SND_Game::questions($t,SND_Data::pool($kind),SND_Data::pool('district'),'rank:'.$t['id'])[2];rk_ok($q['type']==='flag' && count($q['options'])===4,'Actual flag round '.$t['id']);foreach(array('sr','en','de','ru') as $lang){SND_I18n::force($lang);$translated=SND_I18n::question($q,$t);rk_ok(strpos($translated['title'],SND_I18n::place($q['i18n_data']['place']))!==false,'Correctly named flag place '.$lang);}}}SND_I18n::force('sr');
+    foreach (array('district', 'municipality') as $kind) {
+        $pool = SND_Data::pool($kind);
+        foreach ($pool as $target) {
+            $q = SND_Game::questions($target, $pool, SND_Data::pool('district'), 'rank:' . $target['id'])[2];
+            if ($kind === 'district' && !SND_Flags::for_territory($target)) {
+                rk_ok($q['type'] === 'distance' && count($q['options']) === 4 && strpos($q['title'], $target['name']) !== false, 'Geographic question about the current district ' . $target['id']);
+                continue;
+            }
+            rk_ok($q['type'] === 'flag' && count($q['options']) === 4, 'Actual flag round ' . $target['id']);
+            foreach (array('sr', 'en', 'de', 'ru') as $lang) {
+                SND_I18n::force($lang);
+                $translated = SND_I18n::question($q, $target);
+                rk_ok(strpos($translated['title'], SND_I18n::place($q['i18n_data']['place'])) !== false, 'Correctly named flag place ' . $lang);
+            }
+        }
+    }
+    SND_I18n::force('sr');
     wp_set_current_user(0);$guest=rk_finish(rk_start());rk_ok($guest['state']['points']['total']===60 && !$guest['state']['rank_eligible'],'Guest sees score without ranking');$a=rk_user();$b=rk_user();wp_set_current_user($a);$r=rk_api('claim',array('token'=>$guest['token']));rk_ok($r->get_status()===200 && !$r->get_data()['state']['rank_eligible'],'Claim preserves progress without retroactive ranking');rk_ok(!(int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE user_id=%d",$a)),'No guest farming through claim');
     $g=rk_start();$policy=$g['state']['scoring_rules'];$settings=SND_Settings::all();$settings['points_territory']=90;update_option('snd_settings',$settings,false);SND_Settings::reset();$g=rk_finish($g);rk_ok($g['state']['points']['total']===60 && $g['state']['scoring_rules']===$policy,'Policy frozen and client-submitted points ignored');
     $row=$wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE user_id=%d AND points IS NOT NULL",$a),ARRAY_A);rk_ok((int)$row['points']===60 && $row['mode']==='practice','Durable practice score');$r=rk_api('resume',array('token'=>$g['token']));rk_api('resume',array('token'=>$g['token']));rk_ok($r->get_status()===200 && (int)$wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE user_id=%d AND points IS NOT NULL",$a))===1,'Resume never duplicates ranking');

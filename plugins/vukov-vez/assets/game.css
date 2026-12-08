@@ -5,7 +5,6 @@ body.vv-page{margin:0;background:#f8f1e5}
     --vv-border:#d8c8b1;--vv-soft:#f1e4d1;--vv-hero:#77282e;--vv-hero-text:#fff4e2;
     --vv-hero-muted:#f6d9c4;--vv-success:#42664e;--vv-error:#9a252e;
     --vv-thread-0:#ad3946;--vv-thread-1:#896119;--vv-thread-2:#3c7256;--vv-thread-3:#705375;
-    --vv-thread-error:var(--vv-error);--vv-thread-pending:var(--vv-primary);
     color-scheme:light;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;
     background:var(--vv-bg);color:var(--vv-text);font:1rem/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
 }
@@ -162,9 +161,10 @@ html:has(.vv-loader:not([hidden])){overflow:hidden}
 .vv-card:is([data-attempt],[aria-pressed=true]) .vv-knot{--vv-knot-fill:var(--vv-primary)}
 .vv-card[data-missed] .vv-knot{--vv-knot-fill:var(--vv-error)}
 .vv-card[data-solved] .vv-knot{--vv-knot-fill:var(--vv-knot);width:1.15rem;height:1.15rem}
-.vv-threads,.vv-threads-3d{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.vv-threads{overflow:visible}
-.vv-thread path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:var(--vv-dash,0)}
+.vv-threads{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.vv-thread path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.vv-thread[data-draw] path{animation:vv-connect .29s cubic-bezier(.28,.68,.46,1) both}
+@keyframes vv-connect{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .vv-thread-shadow{stroke:#171317;stroke-width:4;opacity:.28;transform:translateY(.6px)}
 .vv-thread-fiber{stroke:var(--vv-thread);stroke-width:2.85}
 .vv-thread-shine{stroke:#fff2d5;stroke-width:.73;opacity:.65;transform:translateY(-.53px)}
@@ -220,10 +220,9 @@ html:has(.vv-loader:not([hidden])){overflow:hidden}
     .vv-progress{margin:.45rem 0 0;max-width:none}
     .vv-progress i{height:6px}
     .vv-feedback{
-        position:sticky;top:0;z-index:4;display:flex;align-items:center;min-height:2.65rem;
+        position:sticky;top:var(--di-sticky-offset,0px);z-index:4;display:flex;align-items:center;min-height:2.65rem;
         background:var(--vv-surface);padding:.27rem 0
     }
-    .vv-feedback:has(.vv-status:empty){min-height:0;padding:0}
     .vv-game:has(.vv-results:not([hidden])) .vv-feedback{position:static}
     .vv-app .vv-status{margin:0;min-height:0;font-size:.82rem;line-height:1.25;overflow-wrap:anywhere}
     .vv-board{row-gap:.35rem}
