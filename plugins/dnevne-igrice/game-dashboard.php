@@ -207,25 +207,31 @@ final class DI_Game_Dashboard {
             <input type="hidden" name="page" value="<?php echo esc_attr(self::SLUG); ?>">
             <?php if ($catalogue) : ?>
                 <input type="hidden" name="tab" value="klikovi">
-                <label for="di-catalogue-search">Igra ili autor</label>
-                <input id="di-catalogue-search" type="search" name="igra" value="<?php echo esc_attr($search); ?>">
+                <div class="di-filter-field">
+                    <label for="di-catalogue-search">Igra ili autor</label>
+                    <input id="di-catalogue-search" type="search" name="igra" value="<?php echo esc_attr($search); ?>">
+                </div>
             <?php endif; ?>
             <?php if ($slug !== null) : ?>
                 <input type="hidden" name="tab" value="igra">
-                <label for="di-report-game">Igra</label>
-                <select id="di-report-game" name="game">
-                    <option value="">Sve naše igre</option>
-                    <?php foreach ($games as $key=>$game) : ?>
-                        <option value="<?php echo esc_attr($key); ?>"<?php selected($slug, $key); ?>><?php echo esc_html($game['name']); ?></option>
+                <div class="di-filter-field">
+                    <label for="di-report-game">Igra</label>
+                    <select id="di-report-game" name="game">
+                        <option value="">Sve naše igre</option>
+                        <?php foreach ($games as $key=>$game) : ?>
+                            <option value="<?php echo esc_attr($key); ?>"<?php selected($slug, $key); ?>><?php echo esc_html($game['name']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            <?php endif; ?>
+            <div class="di-filter-field">
+                <label for="di-stats-days">Period</label>
+                <select id="di-stats-days" name="days">
+                    <?php foreach ($periods as $value=>$label) : ?>
+                        <option value="<?php echo esc_attr($value); ?>"<?php selected($days, $value); ?>><?php echo esc_html($label); ?></option>
                     <?php endforeach; ?>
                 </select>
-            <?php endif; ?>
-            <label for="di-stats-days">Period</label>
-            <select id="di-stats-days" name="days">
-                <?php foreach ($periods as $value=>$label) : ?>
-                    <option value="<?php echo esc_attr($value); ?>"<?php selected($days, $value); ?>><?php echo esc_html($label); ?></option>
-                <?php endforeach; ?>
-            </select>
+            </div>
             <button class="button" type="submit">Prikaži</button>
         </form>
         <?php

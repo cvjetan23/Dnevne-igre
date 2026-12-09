@@ -40,7 +40,7 @@ final class DI_Game_Reports {
         if (!DI_Game_Analytics::ready()) {
             echo '<p class="di-admin-notice" role="status">Analitika se priprema. Osveži ovaj pregled za trenutak.</p>';
         } elseif ($since > $from) {
-            echo '<p class="di-admin-explainer">' . esc_html(sprintf('Ujednačeni podaci dostupni su od %s.', wp_date('j. n. Y.', strtotime($since . ' 12:00 UTC')))) . '</p>';
+            echo '<p class="di-admin-explainer">' . esc_html(sprintf('Ujednačeni podaci dostupni su od %s', wp_date('j. n. Y.', strtotime($since . ' 12:00 UTC')))) . '</p>';
         }
     }
 
@@ -61,7 +61,7 @@ final class DI_Game_Reports {
         ));
         self::coverage($days);
         ?>
-        <p class="di-admin-explainer">Početak se beleži kada server potvrdi prvi potez. Završeci pripadaju danu dnevnog izazova. Klikovi iz kataloga imaju podatke za poslednjih <?php echo esc_html($click_days); ?> dana.</p>
+        <p class="di-admin-explainer">Početak se beleži kada server potvrdi prvi potez. Završeci pripadaju danu dnevnog izazova. Klikovi iz kataloga prikazani su za <?php echo esc_html($click_days === 1 ? 'danas' : 'poslednjih ' . $click_days . ' dana'); ?>.</p>
         <div class="di-admin-table-wrap" tabindex="0" role="region" aria-label="Analitika autorskih igara">
             <table class="di-admin-table di-analytics-table">
                 <thead><tr><th scope="col">Igra</th><th scope="col">Klikovi</th><th scope="col">Otvaranja</th><th scope="col">Započete</th><th scope="col">Završene</th><th scope="col">Stopa</th><th scope="col">Status</th></tr></thead>
@@ -105,7 +105,7 @@ final class DI_Game_Reports {
             </div>
             <nav aria-label="Prečice igre">
                 <a class="button" href="#di-game-settings">Podešavanja</a>
-                <?php if ($status === 'active') : ?><a class="button" href="<?php echo esc_url($game['url']); ?>" target="_blank" rel="noopener">Otvori igru ↗</a><?php endif; ?>
+                <?php if ($status === 'active') : ?><a class="button" href="<?php echo esc_url($game['url']); ?>" target="_blank" rel="noopener">Otvori igru</a><?php endif; ?>
             </nav>
         </section>
         <?php

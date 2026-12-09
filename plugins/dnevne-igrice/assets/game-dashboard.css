@@ -94,3 +94,11 @@
 .di-game-tool-heading{display:flex;align-items:center;gap:.8rem;margin:.75rem 0 .55rem}
 .di-game-tool-links .di-tool-current{background:#e3fb8d;border-color:#8ea649;color:#271741}
 .di-workspace-tools{padding-bottom:.85rem;border-bottom:1px solid var(--di-board-line)}
+.di-filter-field{display:flex;align-items:center;gap:.45rem;min-width:0}
+@media(max-width:600px){
+    .di-admin-filter{align-items:end}
+    .di-filter-field{flex:1;min-width:8.5rem;flex-direction:column;align-items:stretch;gap:.25rem}
+    .di-filter-field select,.di-filter-field input{width:100%;min-width:0}
+    .di-analytics-table :is(thead th:first-child,th[scope=row]){position:sticky;inset-inline-start:0;z-index:1;background:#fff;border-inline-end:1px solid var(--di-board-line)}
+    .di-analytics-table thead th:first-child{background:var(--di-board-bg)}
+}
