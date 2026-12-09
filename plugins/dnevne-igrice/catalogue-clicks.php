@@ -5,6 +5,7 @@ final class DI_Catalogue_Clicks {
     const SCHEMA = 'dnevne_igrice_catalogue_clicks_schema';
     const RETENTION_DAYS = 30;
     const ROUTE = '/dnevne-igre/v1/catalogue-click';
+    const POPULARITY_CACHE = 'di_catalogue_popularity';
 
     private static function table() {
         global $wpdb;
@@ -119,6 +120,20 @@ final class DI_Catalogue_Clicks {
         $summary['clicks'] = array_sum(array_column($summary['games'], 'clicks'));
         $summary['visitors'] = (int) $wpdb->get_var("SELECT COUNT(DISTINCT visitor_key) FROM $table WHERE $where");
         return $summary;
+    }
+
+    public static function popularity($games) {
+        if (!self::ready()) { return array(); }
+
+        $day = DI_Game_Stats::today()->format('Y-m-d');
+        $cached = get_transient(self::POPULARITY_CACHE);
+        if (($cached['day'] ?? '') === $day && is_array($cached['games'] ?? null)) {
+            return $cached['games'];
+        }
+
+        $metrics = self::report(array_column($games, null, 'id'), 7)['games'];
+        set_transient(self::POPULARITY_CACHE, array('day' => $day, 'games' => $metrics), 10 * MINUTE_IN_SECONDS);
+        return $metrics;
     }
 
     public static function cleanup() {

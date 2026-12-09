@@ -7,3 +7,7 @@ Instalacija, testovi i objavljivanje: [glavno uputstvo](../../README.md). Verzij
 Zajednički nalozi: [podešavanje i tokovi](../../docs/PLAYER-ACCOUNTS.md).
 
 U WordPressu otvori **Dnevne igre → Naše igre → Klikovi iz kataloga** za pregled po igri i autoru. Izaberi današnji dan, poslednjih 7 ili 30 dana. Izveštaj obuhvata otvaranje kartica i dugme „Zaigraj nasumično“. Isti pregledač se broji jednom po igri u izabranom periodu, a svaki klik se dodaje zbiru. Beleženje počinje instalacijom 3.1.5. Zbirni izveštaj o započetim i završenim partijama naših igara dostupan je u „Igre i analitika“.
+
+U **Dnevne igre → Naše igre → Redosled kataloga** bira se početni redosled kartica. Podrazumevano se igre sortiraju po broju različitih pregledača koji su kliknuli u poslednjih sedam dana. Kod jednakog broja pregledača preporučene igre imaju prednost. Administrator može izabrati abecedni redosled ili prikaz sa preporučenim igrama na početku.
+
+Javni linkovi ka spoljnim igrama dobijaju `utm_source=dnevneigre.rs` i `utm_medium=referral`. Izvorni parametri odredišta i sidro se čuvaju. Linkovi unutar portala koriste adresu same igre. UTM oznake mogu videti vlasnici odredišnih sajtova u svojoj analitici.

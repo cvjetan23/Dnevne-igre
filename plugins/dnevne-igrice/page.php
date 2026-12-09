@@ -46,17 +46,7 @@ $featured_labels = array(
         '<path d="m2.7 19.6 7-11 2.5 4 3.5-7.9 5.7 14.9Z"/><path d="m6.4 13.8 3.4 1.6 2.4-2.8m1.7-3.9 2 1.6 1.7-1.2M4.7 6.2h3m-1.5-1.5v3"/>'),
 );
 $games_by_id = array_column($games, null, 'id');
-$recommended_ids = array('native-trag-krune', 'native-vukov-vez', 60, 'native-oko-kustosa', 6, 136, 24, 33, 28, 75, 134, 61);
-$first_cards = array_fill_keys($recommended_ids, null);
-$remaining_cards = array();
-foreach ($games as $game) {
-    if (array_key_exists($game['id'], $first_cards)) {
-        $first_cards[$game['id']] = $game;
-    } else {
-        $remaining_cards[] = $game;
-    }
-}
-$catalogue = array_merge(array_filter(array_values($first_cards)), $remaining_cards);
+$catalogue = dnevne_igrice_sort_catalogue($games);
 ?>
 <!doctype html>
 <html lang="sr-Latn">

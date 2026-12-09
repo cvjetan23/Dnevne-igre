@@ -37,6 +37,8 @@ $actor_key = static function ($actor) { return hash_hmac('sha256', 'di-catalogue
 $builder = static function ($game, $actor) { return array('game' => (string) $game, 'visitor' => $actor, 'click' => bin2hex(random_bytes(16))); };
 $before = DI_Catalogue_Clicks::report($two, 1);
 $before_week = DI_Catalogue_Clicks::report($two, 7);
+$previous_order = get_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, null);
+$previous_popularity = get_transient(DI_Catalogue_Clicks::POPULARITY_CACHE);
 try {
     $first = $builder($game_ids[0], $a);
     click_post($first, 204);
@@ -60,6 +62,30 @@ try {
     click_delta(DI_Catalogue_Clicks::report($two, 1), $before, 3, 2, 'Today excludes clicks from earlier dates');
     click_delta(DI_Catalogue_Clicks::report($two, 7), $before_week, 4, 2, 'The period deduplicates visitors across dates');
 
+    $local = '/vukov-vez/?lang=sr#igra';
+    $external = 'https://outside.example.invalid/igra?lang=sr&level=2&level=3&seed=a%2Bb&utm_source=staro&utm_medium=mail&utm_campaign=dnevna#pocetak';
+    $tagged = 'https://outside.example.invalid/igra?lang=sr&level=2&level=3&seed=a%2Bb&utm_campaign=dnevna&utm_source=dnevneigre.rs&utm_medium=referral#pocetak';
+    click_check(dnevne_igrice_game_link($local) === home_url($local), 'First-party game links keep their original query and fragment');
+    click_check(dnevne_igrice_game_link($external) === $tagged && dnevne_igrice_game_link($tagged) === $tagged, 'Outbound links carry source and medium once, with the original parameters and fragment');
+    click_check(dnevne_igrice_game_link($external, false) === $external, 'Editable links use the original destination');
+
+    for ($i = 0; $i < 3; $i++) { click_post($builder($game_ids[1], $a), 204); }
+    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'popular', false);
+    delete_transient(DI_Catalogue_Clicks::POPULARITY_CACHE);
+    $games = array_reverse(array_values($two));
+    $ordered = dnevne_igrice_sort_catalogue($games);
+    click_check((string) $ordered[0]['id'] === (string) $game_ids[0], 'Popularity prefers different browsers despite more repeat clicks elsewhere');
+    $popularity = get_transient(DI_Catalogue_Clicks::POPULARITY_CACHE);
+    click_check(is_array($popularity) && $popularity['day'] === DI_Game_Stats::today()->format('Y-m-d'), 'Popularity is cached for the current day');
+
+    $names = array(array('id'=>'wp-9001', 'name'=>'Žirafa'), array('id'=>'native-vukov-vez', 'name'=>'Vukov vez'), array('id'=>'wp-9002', 'name'=>'Anagram'));
+    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'asc', false);
+    click_check(array_column(dnevne_igrice_sort_catalogue($names), 'name') === array('Anagram', 'Vukov vez', 'Žirafa'), 'The selected ascending order applies to all catalogue entries');
+    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'desc', false);
+    click_check(array_column(dnevne_igrice_sort_catalogue($names), 'name') === array('Žirafa', 'Vukov vez', 'Anagram'), 'Descending order applies to all catalogue entries');
+    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'recommended', false);
+    click_check(dnevne_igrice_sort_catalogue($names)[0]['id'] === 'native-vukov-vez', 'Recommended layout puts the existing featured entries first');
+
     wp_set_current_user(0);
     ob_start(); DI_Game_Dashboard::render(); $public = ob_get_clean();
     click_check($public === '', 'The dashboard requires a site administrator');
@@ -70,7 +96,14 @@ try {
     ob_start(); DI_Game_Dashboard::render(); $admin_view = ob_get_clean();
     click_check(strpos($admin_view, 'Klikovi iz kataloga') !== false && strpos($admin_view, 'Različiti pregledači') !== false, 'The admin report explains the two metrics');
     click_check(strpos($admin_view, esc_html($two[$game_ids[0]]['name'])) !== false, 'The catalog search presents matching games');
+    $_GET = array('tab' => 'redosled');
+    ob_start(); DI_Game_Dashboard::render(); $settings = ob_get_clean();
+    click_check(strpos($settings, 'di_save_catalogue_order') !== false && strpos($settings, 'value="recommended" selected') !== false, 'The catalogue settings show the saved mode');
 } finally {
     foreach (array($a, $b) as $actor) { $wpdb->delete($table, array('visitor_key' => $actor_key($actor))); }
+    if ($previous_order === null) { delete_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION); }
+    else { update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, $previous_order, false); }
+    if ($previous_popularity === false) { delete_transient(DI_Catalogue_Clicks::POPULARITY_CACHE); }
+    else { set_transient(DI_Catalogue_Clicks::POPULARITY_CACHE, $previous_popularity, 10 * MINUTE_IN_SECONDS); }
 }
-echo "PASS catalogue analytics, repeat clicks, browser deduplication, periods, validation, privacy signals and restricted dashboard.\n";
+echo "PASS catalogue analytics, browser deduplication, periods, validation, privacy, outbound attribution and configured order.\n";

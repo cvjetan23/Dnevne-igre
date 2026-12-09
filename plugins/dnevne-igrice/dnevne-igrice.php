@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Dnevne igre
  * Description: Katalog dnevnih igara, kvizova i logičkih izazova.
- * Version: 3.1.5
+ * Version: 3.1.6
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Text Domain: dnevne-igrice
@@ -20,22 +20,41 @@ require_once __DIR__ . '/catalogue-clicks.php';
 require_once __DIR__ . '/daily-scores.php';
 require_once __DIR__ . '/game-dashboard.php';
 
-define('DNEVNE_IGRICE_VERSION', '3.1.5');
+define('DNEVNE_IGRICE_VERSION', '3.1.6');
 foreach (array('security','players','accounts','views','google-identity','admin') as $module) require_once __DIR__.'/accounts/'.$module.'.php';
 
 function dnevne_igrice_is_legacy_site() {
     return wp_parse_url(home_url('/'), PHP_URL_HOST) === 'cvjetan.dev';
 }
 
-function dnevne_igrice_game_link($url) {
+function dnevne_igrice_game_link($url, $attribution = true) {
     if (strpos($url, '/srbija-na-dlanu/') === 0) {
         $native = apply_filters('dnevne_igre_native_games', array());
-        if (!empty($native['srbija-na-dlanu']['url'])) {
-            return home_url($url);
-        }
-        return 'https://cvjetan.dev' . $url;
+        $url = !empty($native['srbija-na-dlanu']['url']) ? home_url($url) : 'https://cvjetan.dev' . $url;
+    } elseif (strpos($url, '/') === 0 && strpos($url, '//') !== 0) {
+        $url = home_url($url);
     }
-    return strpos($url, '/') === 0 ? home_url($url) : $url;
+    if (!$attribution || dnevne_igrice_is_legacy_site()) { return $url; }
+
+    $parts = wp_parse_url($url);
+    if (empty($parts['host']) || !in_array(strtolower($parts['scheme'] ?? ''), array('http', 'https'), true)) {
+        return $url;
+    }
+    $host = static function ($value) { return preg_replace('/^www\./', '', rtrim(strtolower($value), '.')); };
+    if ($host($parts['host']) === $host((string) wp_parse_url(home_url('/'), PHP_URL_HOST))) {
+        return $url;
+    }
+
+    // Preserve the destination's raw query fields, including repeated parameters and its fragment.
+    $destination = explode('#', $url, 2);
+    list($path, $query) = array_pad(explode('?', $destination[0], 2), 2, '');
+    $fields = array_filter(explode('&', $query), static function ($field) {
+        $name = strtolower(rawurldecode(explode('=', $field, 2)[0]));
+        return $field !== '' && !in_array($name, array('utm_source', 'utm_medium'), true);
+    });
+    $fields[] = 'utm_source=dnevneigre.rs';
+    $fields[] = 'utm_medium=referral';
+    return $path . '?' . implode('&', $fields) . (isset($destination[1]) ? '#' . $destination[1] : '');
 }
 
 function dnevne_igrice_page_id() {

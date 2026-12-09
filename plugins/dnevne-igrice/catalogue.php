@@ -1,6 +1,8 @@
 <?php
 defined('ABSPATH') || exit;
 
+const DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION = 'dnevne_igrice_catalogue_order';
+
 function dnevne_igrice_categories() {
     return array(
         'reci' => array('Reči i enigmatika', 'Aa'),
@@ -166,6 +168,51 @@ function dnevne_igrice_games() {
     return $games;
 }
 
+function dnevne_igrice_catalogue_orders() {
+    return array(
+        'popular' => 'Najpopularnije (poslednjih 7 dana)',
+        'asc' => 'Abecedno A–Ž',
+        'desc' => 'Abecedno Ž–A',
+        'recommended' => 'Preporučene igre prve',
+    );
+}
+
+function dnevne_igrice_catalogue_order() {
+    $order = get_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'popular');
+    return is_string($order) && isset(dnevne_igrice_catalogue_orders()[$order]) ? $order : 'popular';
+}
+
+function dnevne_igrice_sort_catalogue($games) {
+    if (count($games) < 2) { return $games; }
+
+    $order = dnevne_igrice_catalogue_order();
+    $recommended = array_flip(array('native-trag-krune', 'native-vukov-vez', 60, 'native-oko-kustosa', 6, 136, 24, 33, 28, 75, 134, 61));
+    $positions = array_flip(array_column($games, 'id'));
+    $metrics = $order === 'popular' ? DI_Catalogue_Clicks::popularity($games) : array();
+    $alphabetic = $order === 'asc' || $order === 'desc';
+    $collator = $alphabetic && class_exists('Collator') ? new Collator('sr_Latn_RS') : null;
+    if ($collator) {
+        $collator->setStrength(Collator::SECONDARY);
+        $collator->setAttribute(Collator::NUMERIC_COLLATION, Collator::ON);
+    }
+
+    usort($games, static function ($a, $b) use ($order, $alphabetic, $collator, $metrics, $recommended, $positions) {
+        $left = $a['id'];
+        $right = $b['id'];
+        $primary = 0;
+        if ($order === 'popular') {
+            $primary = ($metrics[$right]->visitors ?? 0) <=> ($metrics[$left]->visitors ?? 0);
+        } elseif ($alphabetic) {
+            $primary = $collator ? $collator->compare($a['name'], $b['name'])
+                : strnatcasecmp(remove_accents($a['name']), remove_accents($b['name']));
+            if ($order === 'desc') { $primary = -$primary; }
+        }
+        return $primary ?: (($recommended[$left] ?? PHP_INT_MAX) <=> ($recommended[$right] ?? PHP_INT_MAX))
+            ?: ($positions[$left] <=> $positions[$right]);
+    });
+    return $games;
+}
+
 add_action('add_meta_boxes_di_game', function () {
     add_meta_box('di-game-details', 'Podaci o igri', 'dnevne_igrice_game_editor', 'di_game', 'normal', 'high');
 });
@@ -261,7 +308,7 @@ add_action('manage_di_game_posts_custom_column', function ($column, $post_id) {
     }
     if ($column === 'di_url') {
         $url = $details['url'];
-        $link = dnevne_igrice_game_link($url);
+        $link = dnevne_igrice_game_link($url, false);
         printf('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url($link), esc_html($url));
     } elseif ($column === 'di_category') {
         echo esc_html(dnevne_igrice_categories()[$details['category']][0] ?? '');

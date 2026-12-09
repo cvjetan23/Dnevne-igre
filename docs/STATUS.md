@@ -6,7 +6,7 @@ Pregled dopunjen 7. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 
 | Dodatak | Verzija | Uključeni izvor |
 |---|---|---|
-| dnevne-igrice | 3.1.5 | portal, admin panel i statistika klikova iz kataloga po igri |
+| dnevne-igrice | 3.1.6 | portal, podrazumevani redosled kataloga, statistika klikova i atribucija spoljnih igara |
 | srbija-na-dlanu | 4.4.4 | ispravka dnevnog izazova Okruzi i pitanja o zastavama |
 | vukov-vez | 1.3.2 | zamena jedne reči u dnevnom izazovu i animacija konca između čvorova |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
