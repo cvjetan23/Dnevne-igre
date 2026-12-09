@@ -3,6 +3,13 @@ defined('ABSPATH') || exit;
 
 /** Author one detent per step. The same position, size and stroke drive the 3D rig. */
 final class PK_Recipe {
+    public static function concealed(array $puzzle, array $copy): array {
+        $puzzle['version']++;
+        $puzzle['construction']['enclosure'] = 'concealed';
+        $puzzle['reviewed_on'] = '2026-12-08';
+        return array_replace($puzzle, $copy);
+    }
+
     public static function part(
         string $id, string $sr, string $en, string $type, array $position, array $size,
         int $stops, string $axis, float $stroke, ?array $pivot = null

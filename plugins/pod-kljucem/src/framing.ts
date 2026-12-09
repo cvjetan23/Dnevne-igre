@@ -1,11 +1,12 @@
 import * as T from 'three';
 import type { WorkbenchShape } from './workbench';
 
-const workbenchViews: Record<WorkbenchShape,{ rest: number; radius: number; phi: number; y: number }> = {
+const workbenchViews: Record<WorkbenchShape,{ rest: number; radius: number; phi: number; y: number; restPhi?: number }> = {
     typecase: {rest:8.45,radius:8.4,phi:.76,y:-.1},
     signalbox: {rest:8.30,radius:8.5,phi:.68,y:.2},
     'survey-case': {rest:8.75,radius:9.3,phi:.71,y:.14},
     'rail-block': {rest:9.35,radius:8.8,phi:.78,y:-.05},
+    'covered-rail-block': {rest:9.65,radius:9.1,phi:.88,y:.12,restPhi:.84},
     'gauge-clamp': {rest:9.60,radius:9.4,phi:.73,y:-.06},
     'film-magazine': {rest:8.65,radius:8.5,phi:.69,y:-.06},
 };
@@ -13,6 +14,10 @@ const workbenchViews: Record<WorkbenchShape,{ rest: number; radius: number; phi:
 export function workbenchOpeningView(shape: WorkbenchShape) {
     const {radius,phi,y} = workbenchViews[shape];
     return {radius,phi,y};
+}
+
+export function inspectionTilt(shape: string | undefined) {
+    return workbenchViews[shape as WorkbenchShape]?.restPhi ?? 1.03;
 }
 
 export function inspectionRadius(shape: string, aspect: number) {

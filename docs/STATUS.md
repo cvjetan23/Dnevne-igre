@@ -11,7 +11,7 @@ Pregled dopunjen 7. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 | vukov-vez | 1.3.2 | zamena jedne reči u dnevnom izazovu i animacija konca između čvorova |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
-| pod-kljucem | 0.6.0 | 13 dnevnih kutija i tri vežbe, provereni hodovi i postepeno zatvaranje |
+| pod-kljucem | 0.7.0 | 13 dnevnih kutija i tri vežbe sa skrivenim mehanizmima |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type { Part, RenderState } from './renderer';
-import { workshopModels } from './workshop-models';
-import type { WorkshopShape } from './workshop-models';
+import { panelSections, workshopModels } from './workshop-models';
+import type { PanelSlot, WorkshopShape } from './workshop-models';
 
 export type WorkbenchShape = 'typecase' | 'signalbox' | 'survey-case' | WorkshopShape;
 export type XYZ = [number, number, number];
@@ -25,12 +25,15 @@ export class Workbench {
     readonly seat: T.Group;
     private readonly configs: Map<string, Part>;
     private readonly shape: WorkbenchShape;
+    private readonly concealed: boolean;
     private readonly rods = new Map<string, T.Group>();
     private readonly fixed: T.Group;
     private workshopPose?: (values: ReadonlyMap<string, number>) => void;
+    private surveyKey?: T.Group;
 
     constructor(private readonly m: Mounts, state: RenderState) {
         this.shape = state.construction!.shape as WorkbenchShape;
+        this.concealed = state.construction!.enclosure === 'concealed';
         this.configs = new Map(state.parts.map(part => [part.id, part]));
         this.fixed = this.group('housing');
         for (const part of state.parts) {
@@ -45,7 +48,7 @@ export class Workbench {
         else if (this.shape === 'survey-case') this.surveyCase();
         else {
             this.workshopPose = workshopModels[this.shape].build({
-                fixed: this.fixed, seat: this.seat, part: id => this.part(id), config: id => this.config(id),
+                concealed: this.concealed, fixed: this.fixed, seat: this.seat, part: id => this.part(id), config: id => this.config(id),
                 block: (...args) => this.block(...args), fixture: (...args) => this.fixture(...args),
                 drum: (...args) => this.drum(...args), mark: (...args) => this.mark(...args),
                 rivets: (...args) => this.rivets(...args), bar: (...args) => this.bar(...args),
@@ -88,6 +91,12 @@ export class Workbench {
 
     private fixture(size: XYZ, center: XYZ, material: Surfaces, owner = this.fixed) {
         this.m.box(size, center, this.m[material], owner, .012);
+    }
+
+    private hood(name: string, outline: PanelSlot, slots: PanelSlot[], y: number, depth: number) {
+        for (const {x,z} of panelSections(outline,slots)) {
+            this.block(name,[x[1]-x[0],depth,z[1]-z[0]],[(x[0]+x[1])/2,y,(z[0]+z[1])/2],'wood');
+        }
     }
 
     private drum(radius: number, height: number, center: XYZ, material: Surfaces, owner: T.Group, axis: 'y' | 'z' | 'x' = 'y', segments = 48) {
@@ -151,7 +160,7 @@ export class Workbench {
         for (const [lo,hi] of [[-1.55,-.336],[-.204,1.20]]) {
             this.block('tray keeper rail', [.126,.41,hi-lo], [-1.06,-.251,(hi+lo)/2-1.36], 'brass', tray);
         }
-        this.block('drawer handle', [.77,.095,.15], [0,-.12,.125], 'brass', tray);
+        this.block('drawer handle', [.77,.095,this.concealed ? .052 : .15], [0,-.12,this.concealed ? .076 : .125], this.concealed ? 'dark' : 'brass', tray);
         this.mark('CASSETTE  ·  I', [0,.15,.068], 1.01,.16,'front',tray);
         this.rivets([[-1.17,.15,.074],[1.17,.15,.074]],'z',tray);
         this.fixture([1.66,.06,1.09], [0,-.39,-.54], 'lining', tray);
@@ -161,8 +170,8 @@ export class Workbench {
         for (const [id, gap, mark] of [['near-type',-.34,'I'],['far-type',.68,'II']] as const) {
             const part = this.config(id), mount = this.part(id);
             this.bar('notched type bar: '+id, mount, -.96,.96, [[gap-.115,gap+.115]], part.size[1],part.size[2],0,0,'brass');
-            this.block('type bar thumb', [.25,.11,.125], [id==='near-type'?.60:-.48,.134,0], 'dark', mount);
-            this.mark(mark, [id==='near-type'?.60:-.48,.192,0], .16,.085,'top',mount);
+            this.block('type bar thumb', [.25,.11,.125], [id === 'near-type' ? .60 : -.48,.134,0], 'dark', mount);
+            this.mark(mark, [id === 'near-type' ? .60 : -.48,.192,0], .16,.085,'top',mount);
             for (const side of [-1, 1]) {
                 this.bar('interrupted cross guide', this.fixed, -1.72,1.72,[[-.122,.122]],.086,.046,.606,part.position[2]+side*.104,'steel');
             }
@@ -188,6 +197,31 @@ export class Workbench {
         this.drum(.169,.029,[0,.061,0],'lightWood',counter);
         this.mark('I  ·  II', [0,.078,0], .25,.10,'top',counter);
         this.mark('REGISTAR', [1.11,.553,-.56], .66,.14,'top');
+        if (this.concealed) {
+            this.hood('fitted typecase cover',{x:[-1.849,1.849],z:[-1.789,1.407]},[
+                {x:[.442,1.433],z:[.554,.697]},
+                {x:[-1.313,-.322],z:[.126,.268]},
+                {x:[.133,.303],z:[-.534,.926]},
+                {x:[-1.111,-.211],z:[-.371,-.169]},
+                {x:[.809,1.331],z:[-1.211,-.689]},
+            ],1.163,.066);
+            for (const x of [-1.79,1.79]) this.block('inlaid gallery cheek',[.104,.679,3.15],[x,.784,-.195],'wood');
+            for (const z of [-1.736,1.35]) this.block('gallery border',[3.47,.624,.084],[0,.818,z],'wood');
+            for (const [id,x] of [['near-type',.60],['far-type',-.48]] as const) {
+                const group=this.part(id);
+                this.block('through stem of type control',[.073,.287,.063],[x,.355,0],'steel',group);
+                this.block('inset type grip',[.287,.051,.121],[x,.49,0],'wood',group);
+                this.fixture([.212,.006,.013],[x,.518,0],'lightWood',group);
+            }
+            this.block('probe riser',[.07,.257,.062],[.218,.362,0],'steel',reader);
+            this.block('probe veneer grip',[.146,.052,.144],[.218,.49,0],'wood',reader);
+            this.block('bolt riser',[.086,.113,.081],[-.322,.170,0],'steel',latch);
+            this.block('bolt veneer grip',[.243,.047,.162],[-.322,.241,0],'wood',latch);
+            this.drum(.114,.398,[0,.227,0],'dark',counter);
+            this.drum(.214,.068,[0,.436,0],'lightWood',counter);
+            this.mark('I · II',[0,.472,0],.245,.087,'top',counter);
+            for(const x of [-1.66,1.66]) this.fixture([.018,.007,2.87],[x,1.198,-.171],'lightWood');
+        }
     }
 
     private signalBox() {
@@ -211,21 +245,23 @@ export class Workbench {
         this.block('lid grip', [.52,.116,.125],[0,.134,.46],'brass',lid);
         this.mark('SIGNAL', [0,.098,-.07], .91,.18,'top',lid);
         for (const x of [-.94,.94]) {
-            this.block('lid catch ear', [.141,.042,.18], [x,-.067,.755], 'brass', lid);
+            this.block('lid catch ear', [.141,.042,this.concealed ? .404 : .18], [x,-.067,this.concealed ? .885 : .755], 'brass', lid);
             this.fixture([.141,.052,.091], [x,-.085,.65], 'brass', lid);
         }
         for (const x of [-1.01,1.01]) this.hinge(lid,this.fixed,[x,.62,-1.425],[x,0,-.695]);
 
         const selector = this.part('selector');
         this.bar('selector throat',selector,-1.56,1.48,[[-1.27,-1.03],[-.331,-.169],[.19,.43]],.145,.15);
-        this.block('selector handle',[.215,.14,.17],[-.64,.128,0],'wood',selector);
-        this.mark('I — III', [-.64,.202,0], .16,.12,'top',selector);
+        this.block('selector handle',[.215,this.concealed ? .067 : .14,.17],[-.64,this.concealed ? .31 : .128,0],'wood',selector);
+        if (this.concealed) this.block('selector stem',[.084,.236,.073],[-.64,.158,0],'steel',selector);
+        this.mark('I — III', [-.64,this.concealed ? .346 : .202,0], .16,.12,'top',selector);
         for (const x of [-1.51,1.50]) {
             for (const z of [.331,.549]) this.block('selector carrier', [.19,.245,.046], [x,.6225,z], 'steel');
         }
         const stop = this.part('stop');
         this.block('selector stop nose', this.config('stop').size as XYZ,[0,0,0],'steel',stop);
-        this.block('stop thumb', [.15,.095,.119], [0,.078,.059], 'brass',stop);
+        this.block('stop thumb', [.15,.095,.119], [0,this.concealed ? .301 : .078,.059], this.concealed ? 'wood' : 'brass',stop);
+        if(this.concealed)this.block('stop stem',[.066,.249,.064],[0,.168,.059],'steel',stop);
         for (const side of [-1,1]) this.block('stop runner',[.057,.291,.43],[-.25+side*.101,.646,.735],'dark');
         this.mark('L  ·  I',[-1.28,.507,.16],.51,.12,'top');
         this.mark('III  ·  R',[1.29,.507,.16],.51,.12,'top');
@@ -245,16 +281,28 @@ export class Workbench {
             }
             // The disk sits above its yoke. Only its eccentric pin enters the horizontal slot.
             this.drum(.285,.116,[0,0,0],'brass',dial,'y',32);
-            this.drum(.212,.024,[0,.064,0],i===0?'dark':'wood',dial);
-            this.block('signal lever handle', [.112,.106,.123], [0,.101,.194], 'lightWood', dial);
+            this.drum(.212,this.concealed ? .150 : .024,[0,this.concealed ? .118 : .064,0],i === 0 ? 'dark' : 'wood',dial);
+            if (this.concealed) this.block('signal rim index',[.035,.027,.075],[0,.199,.167],'lightWood',dial);
+            else this.block('signal lever handle', [.112,.106,.123], [0,.101,.194], 'lightWood', dial);
             this.drum(.030,.185,[0,-.145,-.21],'steel',dial,'y',18);
             this.solids.push({name:'eccentric pin',owner:dial,center:[0,-.145,-.21],size:[.06,.185,.06]});
-            this.mark(i===0?'L':'R',[0,.079,-.086],.14,.118,'top',dial);
+            this.mark(i === 0 ? 'L' : 'R',[0,this.concealed ? .196 : .079,-.086],.14,.118,'top',dial);
             for (const side of [-1,1]) {
                 this.block('dial bearing column',[.09,.623,.136],[x+side*.385,.811,.98],'wood');
             }
-            this.block('dial bearing bridge',[.84,.072,.103],[x,1.136,.98],'steel');
-            this.drum(.054,.147,[x,1.04,.98],'dark',this.fixed);
+            if (!this.concealed) {
+                this.block('dial bearing bridge',[.84,.072,.103],[x,1.136,.98],'steel');
+                this.drum(.054,.147,[x,1.04,.98],'dark',this.fixed);
+            }
+        }
+        if (this.concealed) {
+            this.hood('signal console lid',{x:[-1.827,1.827],z:[.362,1.477]},[
+                {x:[-1.258,-.622],z:[.66,1.301]}, {x:[.622,1.258],z:[.66,1.301]},
+                {x:[-.764,.126],z:[.361,.538]}, {x:[-.342,-.157],z:[.604,1.025]},
+            ],1.025,.074);
+            this.block('console front apron',[3.53,.465,.121],[0,.765,1.426],'wood');
+            for(const x of [-1.77,1.77]) this.block('console side cheek',[.114,.52,.887],[x,.743,1.016],'wood');
+            for(const z of [1.378,1.415]) this.fixture([3.44,.007,.014],[0,1.065,z],'lightWood');
         }
     }
 
@@ -303,12 +351,12 @@ export class Workbench {
         this.mark('↑', [-.49,1.035,1.403], .34,.16,'front');
         this.mark('↓', [-.49,-.81,1.403], .34,.16,'front');
         const fork = this.part('fork');
-        this.block('fork spine',[.116,2.52,.11],[0,0,0],'brass',fork);
+        this.block('fork spine',[.116,2.52,.11],[0,0,0],this.concealed ? 'wood' : 'brass',fork);
         for (const side of [-1,1]) {
-            this.block('fork end',[1.34,.093,.110],[-.632,side*1.255,0],'brass',fork);
+            this.block('fork end',[1.34,.093,.110],[-.632,side*1.255,0],this.concealed ? 'wood' : 'brass',fork);
             this.fixture([.14,.11,.13],[.025,side*1.24,.014],'steel',fork);
         }
-        this.block('fork grip',[.18,.237,.165],[.056,0,.091],'dark',fork);
+        this.block('fork grip',[.18,.237,.165],[.056,0,.091],this.concealed ? 'lightWood' : 'dark',fork);
         // Shallow grooves at either end retain the fork without entering the pin travel.
         for (const y of [-.63,.85]) {
             this.block('fork guide bed',[.64,.126,.111],[1.325,y,1.482],'steel');
@@ -318,7 +366,7 @@ export class Workbench {
         for (const [i,id] of ['upper-pin','lower-pin'].entries()) {
             const direction=i===0?1:-1, mount=this.part(id), config=this.config(id);
             this.block('retained pin',config.size as XYZ,[0,0,0],'steel',mount);
-            this.block('pin grip',[.147,.09,.124],[0,direction*.046,.096],'dark',mount);
+            this.block('pin grip',[.147,.09,.124],[0,direction*.046,.096],this.concealed ? 'wood' : 'dark',mount);
             for (const side of [-1,1]) {
                 this.block('pin guide', [.049,.17,.15], [side*.104,.11+direction*1.096,1.59],'wood');
                 this.block('pin guide bracket', [.11,.09,.42], [side*.17,.11+direction*1.129,1.409],'wood');
@@ -339,6 +387,11 @@ export class Workbench {
             this.mark(side===-1?'◀':'▶',[side*.485,0,.086],.181,.124,'front',collar);
         }
         this.mark('◈', [0,.435,.086], .245,.202,'front',collar);
+        if (this.concealed) {
+            this.boredPlate(collar,.841,.207,.047,.167,'wood');
+            this.mark('◈',[0,.444,.215],.225,.185,'front',collar);
+            for (const x of [-.483,.483]) this.fixture([.11,.032,.014],[x,0,.219],'lightWood',collar);
+        }
 
         const carrier = this.part('carrier'), z = this.config('carrier').position[2];
         this.block('cartridge base',[1.39,.10,2.28],[0,-.725,-1.79],'steel',carrier);
@@ -353,12 +406,33 @@ export class Workbench {
         this.block('cartridge coupling bracket',[.255,.728,.112],[0,-.333,1.004-z],'steel',carrier);
         this.drum(.119,.737,[0,0,-.321],'steel',carrier,'z',28);
         this.block('pull handle',this.config('carrier').size as XYZ,[0,0,.056],'brass',carrier);
-        this.mark('PULL', [0,0,.164], .248,.099,'front',carrier);
+        if (this.concealed) {
+            this.fixture([.219,.031,.019],[0,-.018,.169],'dark',carrier);
+            // Two long shoulders stay beneath the fully withdrawn pins for the entire drawer travel.
+            this.block('upper cartridge shoulder',[.082,.010,1.482],[0,1.053,-.989],'steel',carrier);
+            this.block('lower cartridge shoulder',[.082,.024,1.482],[0,-1.075,-.989],'steel',carrier);
+            const key=new T.Group();
+            key.name='return key';
+            carrier.add(key);
+            this.block('collar return key',[.060,.014,.113],[.105,0,-.517],'brass',key,.004);
+            this.surveyKey=key;
+            for (const side of [-1,1]) this.fixture([.049,1.92,.054],[side*.143,0,-.280],'wood',carrier);
+        } else this.mark('PULL', [0,0,.164], .248,.099,'front',carrier);
         this.seat.position.set(0,.215,.63-z);
         carrier.add(this.seat);
         const cover = this.part('cover');
-        this.block('inner cover',this.config('cover').size as XYZ,[0,0,0],'wood',cover);
-        this.fixture([.93,.021,.57],[0,.06,0],'brass',cover);
+        const [width, depth, length] = this.config('cover').size;
+        if (this.concealed) {
+            // The slot lets the lid swing past the upper pin's continuous retaining shoulder.
+            const relief: PanelSlot = {x:[-.064,.064],z:[.066,length/2]};
+            for (const {x,z} of panelSections({x:[-width/2,width/2],z:[-length/2,length/2]},[relief])) {
+                this.block('inner cover',[x[1]-x[0],depth,z[1]-z[0]],[(x[0]+x[1])/2,0,(z[0]+z[1])/2],'wood',cover);
+            }
+            for (const x of [-.273,.273]) this.fixture([.369,.021,.57],[x,.06,0],'brass',cover);
+        } else {
+            this.block('inner cover',[width,depth,length],[0,0,0],'wood',cover);
+            this.fixture([.93,.021,.57],[0,.06,0],'brass',cover);
+        }
         this.block('inner cover grip',[.233,.091,.15],[.355,.091,.25],'dark',cover);
         for(const x of [-.40,.40]) this.hinge(cover,carrier,[x,.45,.20-z],[x,0,-.4]);
     }
@@ -389,6 +463,8 @@ export class Workbench {
             const offset = this.part('carrier').position.z - this.config('carrier').position[2];
             this.part('collar').position.z += offset;
             this.part('cover').position.z += offset;
+            // The shell holds the retaining spring up when fully home. The key lowers next to the lug on extraction.
+            if(this.surveyKey)this.surveyKey.position.y=1.053-.128*T.MathUtils.clamp(offset/.34,0,1);
         }
         this.workshopPose?.(values);
     }

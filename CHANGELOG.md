@@ -1,5 +1,11 @@
 # Beleške repozitorijuma
 
+## Pod ključem 0.7.0 — skriveni mehanizmi
+
+- Dvanaest dnevnih kutija i tri vežbe dobile su nove revizije sa oblogama, uvučenim hvatovima i tragovima u fugama, intarzijama i prorezima. Pokretni delovi postaju čitljivi dok igrač oslobađa sledeći sklop.
+- Signalna škrinja i Geometrov instrument imaju fizičke graničnike za sve blokirane poteze. Poklopac instrumenta prolazi oko vođice kroz usek, a uložak drži bajonet poravnat tokom izvlačenja.
+- Povezani mehanizmi pri resetu vraćaju se kroz potvrđene položaje. Ranije konfiguracije, partije i zaključani datumi ostaju sačuvani.
+
 ## Pod ključem 0.6.0 — Kolosečni blok, Merna stega i Filmski magazin
 
 - Pokretni most prenosi zadržani žeton do proreza za zasun bočne fioke. Navoj u stezi podiže čeljust, pa merna letva oslobađa uložak sa zasebnom koricom. Filmski magazin koristi obodni breg sa ravnim početkom i pokretnim pratiocem.

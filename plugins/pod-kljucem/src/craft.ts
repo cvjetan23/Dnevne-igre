@@ -12,6 +12,7 @@ export type Construction = {
     treasure: 'key' | 'compass' | 'star' | 'scroll' | 'film';
     marks: string[];
     assembly?: 'linked-v1' | 'workbench-v1';
+    enclosure?: 'concealed';
 };
 export type Visual = {
     face?: 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom';
@@ -46,17 +47,22 @@ export class CraftModel {
     private guides: T.Mesh[] = [];
     private treasureBase = -.43;
     private linked = false;
+    private concealed: boolean;
     private rig: MechanicalAssembly | null = null;
     readonly workbench?: Workbench;
     constructor(state: RenderState) {
         this.state = state;
         const c = state.construction!;
         this.shape = c.shape; this.linked = c.assembly === 'linked-v1';
+        this.concealed = c.enclosure === 'concealed';
         const colors = { walnut: 0x72503a, oak: 0xa87d49, ebony: 0x34312e, copper: 0x8f442a, steel: 0x3d5059, ivory: 0xb8ae8d };
-        this.wood = this.material(colors[c.finish], c.finish === 'steel' ? .8 : c.finish === 'copper' ? .7 : .03, .44, c.finish === 'steel' || c.finish === 'copper' ? 'metal' : 'wood');
-        this.lightWood = this.material(0xb19664, .02, .55, 'wood');
-        this.brass = this.material(0xa77936, .88, .29, 'metal');
-        this.steel = this.material(0x89999e, .92, .24, 'metal');
+        const coveredRailway = c.shape === 'covered-rail-block';
+        const finishColor = coveredRailway && c.finish === 'walnut' ? 0x56392b : colors[c.finish];
+        const metal = c.finish === 'steel' || c.finish === 'copper';
+        this.wood = this.material(finishColor, c.finish === 'steel' ? .8 : c.finish === 'copper' ? .7 : .03, coveredRailway ? .63 : this.concealed ? .62 : .44, metal ? 'metal' : 'wood');
+        this.lightWood = this.material(coveredRailway ? 0x9b734d : this.concealed ? 0x9b784f : 0xb19664, .02, .55, 'wood');
+        this.brass = this.material(this.concealed ? 0x957247 : 0xa77936, .88, this.concealed ? .43 : .29, 'metal');
+        this.steel = this.material(this.concealed ? 0x6c797d : 0x89999e, .92, this.concealed ? .39 : .24, 'metal');
         this.dark = this.material(0x181b19, .45, .48);
         this.lining = this.material(0x16382e, .01, .97, 'felt');
         if (c.assembly === 'workbench-v1') {
@@ -77,6 +83,7 @@ export class CraftModel {
             return;
         }
         this.body();
+        if (this.concealed) this.fittedHousing();
         this.interior(c.treasure);
         this.batch(this.root);
         for (const p of state.parts)
@@ -405,6 +412,59 @@ export class CraftModel {
         if (shape === 'labyrinth')
             this.mazeTrack();
     }
+
+    private fittedHousing() {
+        switch (this.shape) {
+            case 'astrolabe':
+                // The rack and the return follower sit in the lower apron. A slot shows only their engagement.
+                for (const x of [-.91,.79]) this.box([.71,.309,.069],[x,-.274,1.689]);
+                for (const y of [-.396,-.175]) this.box([.995,.059,.069],[-.06,y,1.689]);
+                this.box([2.32,.018,.017],[-.04,-.412,1.728],this.lightWood);
+                break;
+            case 'labyrinth':
+                // Side cheeks recess the upright guide and leave its slider in a narrow vertical way.
+                for (const x of [1.075,1.335]) this.box([.105,1.37,.118],[x,.095,1.29]);
+                for (const y of [-.548,.745]) this.box([.325,.083,.118],[1.205,y,1.29]);
+                break;
+            case 'reliquary':
+                for (const x of [-.361,.361]) {
+                    this.box([.177,.576,.15],[x,.53,1.47]);
+                    this.box([.139,.038,.019],[x,.674,1.551],this.lightWood);
+                }
+                break;
+            case 'toolchest':
+                // The cord lies behind two wooden bridges. Its middle is reachable through the notch.
+                for (const x of [-.52,.52]) this.box([.552,.164,.094],[x,.87,1.314]);
+                this.box([1.566,.063,.122],[0,.767,1.286],this.dark);
+                this.recessedScrew(.70,-1.316,.241);
+                break;
+            case 'cabinet':
+                this.recessedScrew(.48,-1.282,.223);
+                break;
+            case 'cylinder': {
+                const collar=this.torus(.153,.024,[0,.58,1.575],this.dark);
+                collar.rotation.z=Math.PI/8;
+                for (const x of [-.179,.179]) this.box([.101,.329,.126],[x,.58,1.455]);
+                break;
+            }
+        }
+    }
+
+    private recessedScrew(y: number, z: number, radius: number) {
+        const frame=new T.Shape(); frame.absarc(0,0,radius+.073,0,Math.PI*2,false);
+        const opening=new T.Path(); opening.absarc(0,0,radius,0,Math.PI*2,true); frame.holes.push(opening);
+        this.mesh(new T.ExtrudeGeometry(frame,{depth:.046,bevelEnabled:false,curveSegments:32}),this.wood,this.root,[0,y,z]);
+    }
+
+    private drawerInset(group: T.Group, width: number, height: number, depth: number) {
+        const opening=width*.33, slot=height*.28, thick=depth*.34, face=(depth-thick)/2;
+        this.box([width,height,depth-thick],[0,0,-thick*.5],this.wood,group);
+        for (const side of [-1,1]) {
+            this.box([(width-opening)*.5,height,thick],[side*(width+opening)*.25,0,face],this.wood,group);
+            this.box([opening,(height-slot)*.5,thick],[0,side*(height+slot)*.25,face],this.wood,group);
+        }
+        this.box([opening*.91,slot*.78,.009],[0,0,depth*.5-thick+.005],this.dark,group,.009);
+    }
     private mazeTrack() {
         if (this.linked) {
             // Slice the complement of the channel union: these are real recesses, not black lines over a solid face.
@@ -606,8 +666,15 @@ export class CraftModel {
             peg.rotation.x = Math.PI / 2;
             this.box([w * .5, .02, .01], [0, 0, this.linked ? .126 : d * 1.05], this.dark, g);
         }
-        else if (appearance === 'gear')
+        else if (appearance === 'gear') {
             this.gear(w / 2, g);
+            if (this.concealed) {
+                const face=this.cylinder(w*.423,.039,[0,0,.111],this.wood,g,46);
+                face.rotation.x=Math.PI/2;
+                this.torus(w*.31,.010,[0,0,.134],this.lightWood,g);
+                this.box([.031,.104,.019],[0,w*.29,.142],this.lightWood,g,.007);
+            }
+        }
         else if (appearance === 'rack') {
             this.box([w, h, d], [0, 0, 0], this.steel, g);
             const pitch = this.linked ? 2 * Math.PI * .30 / 16 : .13;
@@ -637,6 +704,12 @@ export class CraftModel {
                 }
                 const ring = this.mesh(new T.ExtrudeGeometry(outline, { depth: .06, bevelEnabled: false, curveSegments: 64 }), this.brass, drive, [0, .12, 0]); ring.rotation.x = -Math.PI / 2;
                 this.box([.08, .10, .10], [.95, .12, .95], this.steel, drive);
+                if (this.concealed) {
+                    const bezel = new T.Shape(); bezel.absarc(0,0,1.33,0,Math.PI*2,false);
+                    const opening = new T.Path(); opening.absarc(0,0,.94,0,Math.PI*2,true); bezel.holes.push(opening);
+                    this.mesh(new T.ExtrudeGeometry(bezel,{depth:.044,bevelEnabled:false,curveSegments:64}),this.wood,drive,[0,.263,0]).rotateX(-Math.PI/2);
+                    this.torus(1.232,.011,[0,.309,0],this.lightWood,drive).rotateX(Math.PI/2);
+                }
             } else { const ring = this.torus(w * .46, .075, [0, 0, 0], this.brass, drive); ring.rotation.x = Math.PI / 2; }
             for (let i = 0; i < 6; i++) {
                 const a = i * Math.PI / 3, leaf = new T.Group();
@@ -672,7 +745,7 @@ export class CraftModel {
                 const radius = w * .48, goal = p.id === 'moon' ? 1 : 2, gap = -Math.PI / 2 - goal * Math.PI / 2, s = new T.Shape();
                 s.absarc(0, 0, radius + .06, gap + .11, gap + Math.PI * 2 - .11, false);
                 s.absarc(0, 0, radius - .12, gap + Math.PI * 2 - .11, gap + .11, true); s.closePath();
-                const collar = this.mesh(new T.ExtrudeGeometry(s, { depth: .12, bevelEnabled: true, bevelSize: .008, bevelThickness: .004, bevelSegments: 1, steps: 1 }), this.brass, g); collar.rotation.x = -Math.PI / 2;
+                const collar = this.mesh(new T.ExtrudeGeometry(s, { depth: .12, bevelEnabled: true, bevelSize: .008, bevelThickness: .004, bevelSegments: 1, steps: 1 }), this.concealed ? this.wood : this.brass, g); collar.rotation.x = -Math.PI / 2;
                 this.engraving(p.visual.mark ?? '', [0, .125, radius - .02], .22, .18, 'top', g);
             }
             else if (p.visual?.face === 'top') {
@@ -687,21 +760,21 @@ export class CraftModel {
                 }
             }
             else {
-                const dial = this.cylinder(w * .5, d, [0, 0, 0], this.brass, g);
+                const dial = this.cylinder(w * .5, d, [0, 0, 0], this.concealed ? this.dark : this.brass, g);
                 dial.rotation.x = Math.PI / 2;
                 const canvas = document.createElement('canvas');
                 canvas.width = canvas.height = 512;
                 const x = canvas.getContext('2d')!;
-                x.fillStyle = '#b28c4f';
+                x.fillStyle = this.concealed ? '#323939' : '#b28c4f';
                 x.beginPath();
                 x.arc(256, 256, 250, 0, Math.PI * 2);
                 x.fill();
-                x.strokeStyle = '#66491f';
+                x.strokeStyle = this.concealed ? '#78807a' : '#66491f';
                 x.lineWidth = 4;
                 x.beginPath();
                 x.arc(256, 256, 241, 0, Math.PI * 2);
                 x.stroke();
-                x.fillStyle = '#231e16';
+                x.fillStyle = this.concealed ? '#f0e2c7' : '#231e16';
                 x.font = 'bold 80px Georgia';
                 x.textAlign = 'center';
                 x.textBaseline = 'middle';
@@ -712,7 +785,7 @@ export class CraftModel {
                 const tex = new T.CanvasTexture(canvas);
                 tex.colorSpace = T.SRGBColorSpace;
                 this.textures.push(tex);
-                const mat = new T.MeshStandardMaterial({ map: tex, metalness: .7, roughness: .4 });
+                const mat = new T.MeshStandardMaterial({ map: tex, metalness: this.concealed ? .32 : .7, roughness: this.concealed ? .58 : .4 });
                 this.materials.push(mat);
                 this.mesh(new T.CircleGeometry(w * .49, 48), mat, g, [0, 0, d * .52]);
                 const pointerShape = new T.Shape();
@@ -727,15 +800,21 @@ export class CraftModel {
             }
         }
         else if (appearance === 'wheel') {
-            this.torus(w * .42, .032, [0, 0, 0], this.brass, g);
-            for (let i = 0; i < 3; i++) {
-                const spoke = this.box([w * .8, .04, .06], [0, 0, 0], this.steel, g);
-                spoke.rotation.z = i * Math.PI / 3;
+            if (this.concealed) {
+                this.cylinder(w*.421,.07,[0,0,0],this.wood,g,36).rotateX(Math.PI/2);
+                this.box([w*.67,.042,.045],[0,0,.043],this.lightWood,g,.014);
+            } else {
+                this.torus(w * .42, .032, [0, 0, 0], this.brass, g);
+                for (let i = 0; i < 3; i++) {
+                    const spoke = this.box([w * .8, .04, .06], [0, 0, 0], this.steel, g);
+                    spoke.rotation.z = i * Math.PI / 3;
+                }
             }
             this.bolt([0, 0, .055], 'front', g);
         }
         else if (appearance === 'drawer') {
-            this.box([w, h, d], [0, 0, 0], this.wood, g);
+            if (this.concealed) this.drawerInset(g,w,h,d);
+            else this.box([w, h, d], [0, 0, 0], this.wood, g);
             const depth = this.linked ? 1.5 : .8;
             this.box([w * .8, .06, depth], [0, -h * .42, -depth / 2], this.lightWood, g);
             for (const x of [-w * .44, w * .44])
@@ -749,9 +828,15 @@ export class CraftModel {
                 // A shallow apron conceals the body-mounted cable wheel without intersecting it.
                 this.box([.58, .30, .05], [.90, -.335, .13], this.wood, g);
                 for (const x of [.64, 1.16]) this.box([.045, .20, .16], [x, -.235, .07], this.wood, g);
+                if (this.concealed) {
+                    for (const x of [-.694,.694]) this.box([.985,.125,.054],[x,-.019,.202],this.wood,g);
+                    this.box([1.98,.032,.080],[0,-.084,.184],this.lightWood,g);
+                }
             }
-            const handle = this.torus(.12, .025, [0, 0, d * .65], this.brass, g);
-            handle.scale.y = .55;
+            if (!this.concealed) {
+                const handle = this.torus(.12, .025, [0, 0, d * .65], this.brass, g);
+                handle.scale.y = .55;
+            }
             if (this.linked) {
                 for (const x of [-w * .38, w * .38]) this.box([.08, .06, 1.45], [x, -h * .52, -.74], this.steel, g);
                 // Retaining blocks meet the fixed runners before the drawer can leave the case.
@@ -791,12 +876,17 @@ export class CraftModel {
                     }
                     if (!this.linked) { const cam = new T.Group(); cam.position.z = -d * .78; cam.rotation.y = Math.PI;
                     cam.userData.innerCam = true; g.add(cam); this.gear(.18, cam); this.batch(cam); }
-                    this.box([w * .86, h * .83, .035], [0, 0, d * .56], this.dark, g);
+                    this.box([w * .86, h * .83, .035], [0, 0, d * .56], this.concealed ? this.wood : this.dark, g);
                     for (const x of [-w * .4, w * .4])
                         for (const y of [-h * .35, h * .35])
                             this.bolt([x, y, d * .6], 'front', g);
-                    const pull = this.torus(.14, .024, [w * .32, 0, d * .7], this.brass, g);
-                    pull.scale.y = 1.45;
+                    if (this.concealed) {
+                        this.box([.383,.047,.029],[w*.304,-h*.225,d*.70],this.dark,g,.012);
+                        if (this.shape==='vault') for (const x of [-.80,0,.80]) this.torus(.274,.025,[x,.23,d*.66],this.wood,g);
+                    } else {
+                        const pull = this.torus(.14, .024, [w * .32, 0, d * .7], this.brass, g);
+                        pull.scale.y = 1.45;
+                    }
                 }
                 else {
                     for (const x of [-w * .44, w * .44])
@@ -827,7 +917,7 @@ export class CraftModel {
                 knob.rotation.x = Math.PI / 2;
             }
             else {
-                this.box([w * .65, .025, d * .2], [0, 0, d * .55], this.brass, g);
+                this.box([w * .65, .025, d * .2], [0, 0, d * .55], this.concealed ? this.lightWood : this.brass, g);
                 // Undercut shoulders and fixed runners give panels an actual captive track.
                 if (!this.linked) for (const y of [-h * .48, h * .48])
                     this.box([w * 1.12, .045, d * .45], [0, y, -d * .55], this.dark, g);
@@ -838,6 +928,14 @@ export class CraftModel {
             const right = this.box([.385, .07, .035], [.6575, -.20, .14], this.brass, g); right.name = 'comb-right'; right.userData.dynamic = true;
             this.box([.07, .07, .26], [.49, -.20, .24], this.steel, g);
             this.box([.07, .16, .06], [.49, -.145, .10], this.brass, g);
+            if (this.concealed) {
+                this.box([w,.407,.051],[0,-.029,.176],this.wood,g);
+                for (const y of [-.131,.071]) this.box([w*.86,.022,.012],[0,y,.207],this.lightWood,g,.005);
+            }
+        }
+        if (this.concealed && this.shape==='book' && p.id==='slide') {
+            this.box([w,h+.104,.044],[0,.043,.133],this.wood,g,.014);
+            this.box([w*.83,.032,.017],[0,.063,.162],this.lightWood,g,.007);
         }
         if (p.visual?.mark && !['ring', 'iris'].includes(appearance))
             this.engraving(p.visual.mark, [0, h * .12, d * .57], Math.min(w * .5, .4), Math.min(h * .45, .18), 'front', g);
