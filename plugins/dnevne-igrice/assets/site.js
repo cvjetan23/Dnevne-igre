@@ -37,6 +37,7 @@
         return {
             node,
             link,
+            popularityRank: Number(node.dataset.popularityRank),
             sortName: (node.querySelector('h3')?.textContent || '').trim().toLowerCase()
                 .replace(/[а-шђјљњћџ]/g, char => char === 'ђ' ? 'đ' : (latin[alphabet.indexOf(char)] ?? char)),
             search: normalize(node.dataset.search),
@@ -83,12 +84,13 @@
     const order = document.getElementById('redosled');
     const collator = new Intl.Collator('sr-Latn', {sensitivity: 'base', numeric: true});
     const alphabetical = [...cards].sort((a, b) => collator.compare(a.sortName, b.sortName));
+    const popular = [...cards].sort((a, b) => a.popularityRank - b.popularityRank);
     const shuffled = [...cards];
     for (let index = shuffled.length - 1; index > 0; --index) {
         const pick = Math.floor(Math.random() * (index + 1));
         [shuffled[index], shuffled[pick]] = [shuffled[pick], shuffled[index]];
     }
-    const orders = {default: cards, random: shuffled, asc: alphabetical, desc: [...alphabetical].reverse()};
+    const orders = {default: cards, popular, random: shuffled, asc: alphabetical, desc: [...alphabetical].reverse()};
     let orderedCards = orders.default;
     const buttons = Array.from(document.querySelectorAll('[data-category]')).filter(node => node.tagName === 'BUTTON');
     const random = document.getElementById('nasumicno');

@@ -11,6 +11,10 @@ final class DI_Game_Dashboard {
         $screen = add_submenu_page('edit.php?post_type=di_game', 'Naše igre', 'Naše igre', 'manage_options', self::SLUG, array(__CLASS__, 'render'));
         add_action('load-' . $screen, static function () {
             wp_enqueue_style('di-game-dashboard', plugins_url('assets/game-dashboard.css', __FILE__), array(), DNEVNE_IGRICE_VERSION);
+            if (($_GET['tab'] ?? '') === 'redosled') {
+                wp_enqueue_script('di-catalogue-order', plugins_url('assets/catalogue-order.js', __FILE__),
+                    array('jquery-ui-sortable', 'jquery-touch-punch'), DNEVNE_IGRICE_VERSION, true);
+            }
         });
     }
 
@@ -47,19 +51,40 @@ final class DI_Game_Dashboard {
             wp_die('Nedovoljne dozvole.', '', array('response'=>403));
         }
         check_admin_referer('di_save_catalogue_order');
-        $order = is_string($_POST['catalogue_order'] ?? null) ? wp_unslash($_POST['catalogue_order']) : '';
-        if (!isset(dnevne_igrice_catalogue_orders()[$order])) {
-            wp_die('Nepoznat redosled kataloga.', '', array('response'=>400));
+        $input = is_string($_POST['catalogue_order'] ?? null) ? wp_unslash($_POST['catalogue_order']) : '';
+        $submitted = json_decode($input);
+        if (!is_array($submitted) || !$submitted || array_filter($submitted, 'is_string') !== $submitted) {
+            wp_die('Neispravan raspored igara.', '', array('response'=>400));
         }
-        if (dnevne_igrice_catalogue_order() !== $order) {
-            $updated = update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, $order, false);
-            if (!$updated && dnevne_igrice_catalogue_order() !== $order) {
-                wp_die('Redosled nije sačuvan. Pokušaj ponovo.', '', array('response'=>500));
+        $key = 'di_catalogue_order_lock';
+        $lease = DI_Account_Lock::acquire($key);
+        $result = 'busy';
+        if ($lease) {
+            try {
+                $saved = dnevne_igrice_catalogue_order();
+                $visible = array_map('strval', array_column(dnevne_igrice_sort_catalogue(dnevne_igrice_games(), $saved), 'id'));
+                $next = dnevne_igrice_merge_catalogue_order($saved, $submitted, $visible);
+                $revision = $_POST['order_revision'] ?? '';
+                if (!array_intersect($submitted, $visible) || ($next !== $saved && $revision !== self::order_revision($saved))) {
+                    $result = 'stale';
+                } elseif ($saved === $next) {
+                    $result = 'saved';
+                } elseif (update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, $next, false)) {
+                    clean_post_cache(dnevne_igrice_page_id());
+                    $result = 'saved';
+                } else {
+                    $result = 'error';
+                }
+            } finally {
+                DI_Account_Lock::release($key, $lease);
             }
-            clean_post_cache(dnevne_igrice_page_id());
         }
-        wp_safe_redirect(self::url(array('tab'=>'redosled', 'saved'=>'1')));
+        wp_safe_redirect(self::url(array('tab'=>'redosled', 'result'=>$result)));
         exit;
+    }
+
+    private static function order_revision($order) {
+        return hash('sha256', wp_json_encode($order));
     }
 
     private static function percent($finished, $started) {
@@ -103,26 +128,59 @@ final class DI_Game_Dashboard {
     }
 
     private static function render_catalogue_order() {
-        $order = dnevne_igrice_catalogue_order();
+        $saved = dnevne_igrice_catalogue_order();
+        $games = dnevne_igrice_sort_catalogue(dnevne_igrice_games(), $saved);
+        $ids = array_map('strval', array_column($games, 'id'));
+        $result = is_string($_GET['result'] ?? null) ? $_GET['result'] : '';
+        $errors = array(
+            'stale' => 'Raspored se promenio dok si ga uređivao. Prikazan je trenutno sačuvani raspored.',
+            'busy' => 'Drugi prozor upravo čuva raspored. Pokušaj ponovo.',
+            'error' => 'WordPress nije uspeo da sačuva raspored. Pokušaj ponovo.',
+        );
         ?>
-        <?php if (($_GET['saved'] ?? '') === '1') : ?>
-            <p class="di-admin-notice" role="status">Redosled kataloga je sačuvan.</p>
+        <?php if ($result === 'saved') : ?>
+            <p class="di-admin-notice" role="status">Raspored kataloga je sačuvan.</p>
+        <?php elseif (isset($errors[$result])) : ?>
+            <div class="notice notice-error" role="alert"><p><?php echo esc_html($errors[$result]); ?></p></div>
         <?php endif; ?>
         <div class="di-admin-details">
             <section aria-labelledby="di-catalogue-order-title">
                 <h2 id="di-catalogue-order-title">Podrazumevani redosled kataloga</h2>
-                <form class="di-admin-filter" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
-                    <input type="hidden" name="action" value="di_save_catalogue_order">
-                    <?php wp_nonce_field('di_save_catalogue_order'); ?>
-                    <label for="di-catalogue-order">Redosled na početnoj strani</label>
-                    <select id="di-catalogue-order" name="catalogue_order" aria-describedby="di-catalogue-order-help">
-                        <?php foreach (dnevne_igrice_catalogue_orders() as $value=>$label) : ?>
-                            <option value="<?php echo esc_attr($value); ?>"<?php selected($order, $value); ?>><?php echo esc_html($label); ?></option>
+                <?php if ($games) : ?>
+                    <p>Prevuci igre ili upiši poziciju i potvrdi Enterom. Sačuvani raspored važi za „Podrazumevano“ u katalogu.</p>
+                    <form class="di-catalogue-order" data-di-catalogue-order action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
+                        <input type="hidden" name="action" value="di_save_catalogue_order">
+                        <input type="hidden" name="catalogue_order" value="<?php echo esc_attr(wp_json_encode($ids)); ?>">
+                        <input type="hidden" name="order_revision" value="<?php echo esc_attr(self::order_revision($saved)); ?>">
+                        <?php wp_nonce_field('di_save_catalogue_order'); ?>
+                        <div class="di-order-toolbar">
+                            <label for="di-order-search">Pronađi igru</label>
+                            <input id="di-order-search" type="search" autocomplete="off" data-order-search disabled>
+                            <button class="button" type="button" data-order-find disabled>Pronađi</button>
+                            <button class="button di-order-save" type="submit" data-order-save disabled>Sačuvaj raspored</button>
+                        </div>
+                        <p class="di-order-status" role="status" data-order-status></p>
+                        <ol class="di-order-list" aria-label="Raspored igara" data-order-list>
+                        <?php foreach ($games as $index=>$game) : ?>
+                            <li class="di-order-item" data-order-id="<?php echo esc_attr($game['id']); ?>">
+                                <span class="dashicons dashicons-menu di-order-handle" title="Prevuci igru" aria-hidden="true"></span>
+                                <div class="di-order-game">
+                                    <strong data-order-name><?php echo esc_html($game['name']); ?></strong>
+                                    <?php if (($game['provider'] ?? '') && $game['provider'] !== $game['name']) : ?>
+                                        <small><?php echo esc_html($game['provider']); ?></small>
+                                    <?php endif; ?>
+                                </div>
+                                <input type="number" min="1" max="<?php echo esc_attr(count($games)); ?>" step="1"
+                                    value="<?php echo esc_attr($index + 1); ?>" inputmode="numeric" enterkeyhint="done" data-order-position
+                                    aria-label="<?php echo esc_attr('Pozicija igre ' . $game['name']); ?>" disabled>
+                            </li>
                         <?php endforeach; ?>
-                    </select>
-                    <button class="button" type="submit">Sačuvaj redosled</button>
-                </form>
-                <p id="di-catalogue-order-help">Popularnost se računa po broju različitih pregledača koji su kliknuli na igru u poslednjih sedam dana. Redosled se osvežava na svakih deset minuta.</p>
+                        </ol>
+                        <noscript><p>Uključi JavaScript da bi menjao raspored.</p></noscript>
+                    </form>
+                <?php else : ?>
+                    <p>Katalog je prazan. Igre možeš dodati pod „Sve igre“.</p>
+                <?php endif; ?>
             </section>
         </div>
         <?php

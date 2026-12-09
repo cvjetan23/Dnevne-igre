@@ -122,7 +122,7 @@ final class DI_Catalogue_Clicks {
         return $summary;
     }
 
-    public static function popularity($games) {
+    private static function popularity($games) {
         if (!self::ready()) { return array(); }
 
         $day = DI_Game_Stats::today()->format('Y-m-d');
@@ -134,6 +134,18 @@ final class DI_Catalogue_Clicks {
         $metrics = self::report(array_column($games, null, 'id'), 7)['games'];
         set_transient(self::POPULARITY_CACHE, array('day' => $day, 'games' => $metrics), 10 * MINUTE_IN_SECONDS);
         return $metrics;
+    }
+
+    public static function ranks($games) {
+        if (!$games) { return array(); }
+        $metrics = self::popularity($games);
+        $ids = array_column($games, 'id');
+        $positions = array_flip($ids);
+        usort($ids, static function ($a, $b) use ($metrics, $positions) {
+            return (($metrics[$b]->visitors ?? 0) <=> ($metrics[$a]->visitors ?? 0))
+                ?: ($positions[$a] <=> $positions[$b]);
+        });
+        return array_flip($ids);
     }
 
     public static function cleanup() {

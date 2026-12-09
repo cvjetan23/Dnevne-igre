@@ -47,6 +47,7 @@ $featured_labels = array(
 );
 $games_by_id = array_column($games, null, 'id');
 $catalogue = dnevne_igrice_sort_catalogue($games);
+$popular_ranks = DI_Catalogue_Clicks::ranks($catalogue);
 ?>
 <!doctype html>
 <html lang="sr-Latn">
@@ -250,6 +251,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     <span class="sr-only">Redosled igara</span>
                     <select id="redosled">
                         <option value="default" selected>Podrazumevano</option>
+                        <option value="popular">Najpopularnije</option>
                         <option value="random">Nasumičan redosled</option>
                         <option value="asc">Abecedno A–Ž</option>
                         <option value="desc">Abecedno Ž–A</option>
@@ -269,7 +271,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 ?>
                 <article class="game-card tone-<?php echo esc_attr($game['category']); ?>"
                     data-game data-game-id="<?php echo esc_attr($game['id']); ?>" data-category="<?php echo esc_attr($game['category']); ?>"
-                    data-platform="<?php echo esc_attr($game['platform']); ?>"
+                    data-platform="<?php echo esc_attr($game['platform']); ?>" data-popularity-rank="<?php echo esc_attr($popular_ranks[$game['id']]); ?>"
                     data-status="<?php echo esc_attr($game['status']); ?>"
                     data-search="<?php echo esc_attr($game['name'] . ' ' . $game['provider'] . ' ' . $game['description'] . ' ' . $category[0]); ?>">
                     <div class="card-top">

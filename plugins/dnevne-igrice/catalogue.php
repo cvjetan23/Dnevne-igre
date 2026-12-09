@@ -168,49 +168,40 @@ function dnevne_igrice_games() {
     return $games;
 }
 
-function dnevne_igrice_catalogue_orders() {
-    return array(
-        'popular' => 'Najpopularnije (poslednjih 7 dana)',
-        'asc' => 'Abecedno A–Ž',
-        'desc' => 'Abecedno Ž–A',
-        'recommended' => 'Preporučene igre prve',
-    );
-}
-
 function dnevne_igrice_catalogue_order() {
-    $order = get_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'popular');
-    return is_string($order) && isset(dnevne_igrice_catalogue_orders()[$order]) ? $order : 'popular';
+    $saved = get_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, array());
+    if (!is_array($saved)) { return array(); }
+    $ids = array_filter($saved, static function ($id) { return is_string($id) || is_int($id); });
+    return array_values(array_unique(array_map('strval', $ids)));
 }
 
-function dnevne_igrice_sort_catalogue($games) {
-    if (count($games) < 2) { return $games; }
-
-    $order = dnevne_igrice_catalogue_order();
-    $recommended = array_flip(array('native-trag-krune', 'native-vukov-vez', 60, 'native-oko-kustosa', 6, 136, 24, 33, 28, 75, 134, 61));
-    $positions = array_flip(array_column($games, 'id'));
-    $metrics = $order === 'popular' ? DI_Catalogue_Clicks::popularity($games) : array();
-    $alphabetic = $order === 'asc' || $order === 'desc';
-    $collator = $alphabetic && class_exists('Collator') ? new Collator('sr_Latn_RS') : null;
-    if ($collator) {
-        $collator->setStrength(Collator::SECONDARY);
-        $collator->setAttribute(Collator::NUMERIC_COLLATION, Collator::ON);
+function dnevne_igrice_sort_catalogue($games, $saved = null) {
+    $order = $saved ?? dnevne_igrice_catalogue_order();
+    if (!$order) {
+        $order = array('native-trag-krune', 'native-vukov-vez', 60, 'native-oko-kustosa', 6, 136, 24, 33, 28, 75, 134, 61);
     }
-
-    usort($games, static function ($a, $b) use ($order, $alphabetic, $collator, $metrics, $recommended, $positions) {
-        $left = $a['id'];
-        $right = $b['id'];
-        $primary = 0;
-        if ($order === 'popular') {
-            $primary = ($metrics[$right]->visitors ?? 0) <=> ($metrics[$left]->visitors ?? 0);
-        } elseif ($alphabetic) {
-            $primary = $collator ? $collator->compare($a['name'], $b['name'])
-                : strnatcasecmp(remove_accents($a['name']), remove_accents($b['name']));
-            if ($order === 'desc') { $primary = -$primary; }
+    $remaining = array_column($games, null, 'id');
+    $ordered = array();
+    foreach ($order as $id) {
+        if (isset($remaining[$id])) {
+            $ordered[] = $remaining[$id];
+            unset($remaining[$id]);
         }
-        return $primary ?: (($recommended[$left] ?? PHP_INT_MAX) <=> ($recommended[$right] ?? PHP_INT_MAX))
-            ?: ($positions[$left] <=> $positions[$right]);
-    });
-    return $games;
+    }
+    return array_merge($ordered, array_values($remaining));
+}
+
+function dnevne_igrice_merge_catalogue_order($saved, $submitted, $visible) {
+    $chosen = array_values(array_intersect(array_unique($submitted), $visible));
+    $ordered = array_merge($chosen, array_diff($visible, $chosen));
+    $visible_ids = array_fill_keys($visible, true);
+    $position = 0;
+    $result = array();
+    foreach ($saved as $id) {
+        // Reordering active games also preserves the slots of hidden games.
+        $result[] = isset($visible_ids[$id]) ? $ordered[$position++] : $id;
+    }
+    return array_merge($result, array_slice($ordered, $position));
 }
 
 add_action('add_meta_boxes_di_game', function () {

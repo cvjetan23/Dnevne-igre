@@ -70,21 +70,26 @@ try {
     click_check(dnevne_igrice_game_link($external, false) === $external, 'Editable links use the original destination');
 
     for ($i = 0; $i < 3; $i++) { click_post($builder($game_ids[1], $a), 204); }
-    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'popular', false);
     delete_transient(DI_Catalogue_Clicks::POPULARITY_CACHE);
-    $games = array_reverse(array_values($two));
-    $ordered = dnevne_igrice_sort_catalogue($games);
-    click_check((string) $ordered[0]['id'] === (string) $game_ids[0], 'Popularity prefers different browsers despite more repeat clicks elsewhere');
+    $manual = array_map('strval', array_reverse($game_ids));
+    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, $manual, false);
+    $ordered = dnevne_igrice_sort_catalogue(array_values($two));
+    click_check(array_map('strval', array_column($ordered, 'id')) === $manual, 'The manually ordered games keep their saved position');
+    $popular = DI_Catalogue_Clicks::ranks($ordered);
+    click_check($popular[$game_ids[0]] === 0 && $popular[$game_ids[1]] === 1, 'Popularity uses different browsers independently of the manual order and repeat clicks');
     $popularity = get_transient(DI_Catalogue_Clicks::POPULARITY_CACHE);
     click_check(is_array($popularity) && $popularity['day'] === DI_Game_Stats::today()->format('Y-m-d'), 'Popularity is cached for the current day');
 
     $names = array(array('id'=>'wp-9001', 'name'=>'Žirafa'), array('id'=>'native-vukov-vez', 'name'=>'Vukov vez'), array('id'=>'wp-9002', 'name'=>'Anagram'));
-    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'asc', false);
-    click_check(array_column(dnevne_igrice_sort_catalogue($names), 'name') === array('Anagram', 'Vukov vez', 'Žirafa'), 'The selected ascending order applies to all catalogue entries');
-    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'desc', false);
-    click_check(array_column(dnevne_igrice_sort_catalogue($names), 'name') === array('Žirafa', 'Vukov vez', 'Anagram'), 'Descending order applies to all catalogue entries');
-    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'recommended', false);
-    click_check(dnevne_igrice_sort_catalogue($names)[0]['id'] === 'native-vukov-vez', 'Recommended layout puts the existing featured entries first');
+    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, 'popular', false);
+    click_check(dnevne_igrice_sort_catalogue($names)[0]['id'] === 'native-vukov-vez', 'Previous order settings use the editorial arrangement until a manual order is saved');
+    $saved_with_hidden = array('wp-9001', 'hidden-game', 'wp-9002');
+    $visible = array('wp-9001', 'wp-9002', 'native-vukov-vez');
+    $new_order = dnevne_igrice_merge_catalogue_order($saved_with_hidden, array('wp-9002', 'wp-9001', 'wp-9002', 'unknown-game'), $visible);
+    click_check($new_order === array('wp-9002', 'hidden-game', 'wp-9001', 'native-vukov-vez'), 'Hidden positions survive a reorder and new games are appended');
+    $ordered_names = array_column(dnevne_igrice_sort_catalogue($names, $new_order), 'name');
+    click_check($ordered_names === array('Anagram', 'Žirafa', 'Vukov vez'), 'Only visible games appear in the saved order');
+    update_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, $manual, false);
 
     wp_set_current_user(0);
     ob_start(); DI_Game_Dashboard::render(); $public = ob_get_clean();
@@ -98,7 +103,10 @@ try {
     click_check(strpos($admin_view, esc_html($two[$game_ids[0]]['name'])) !== false, 'The catalog search presents matching games');
     $_GET = array('tab' => 'redosled');
     ob_start(); DI_Game_Dashboard::render(); $settings = ob_get_clean();
-    click_check(strpos($settings, 'di_save_catalogue_order') !== false && strpos($settings, 'value="recommended" selected') !== false, 'The catalogue settings show the saved mode');
+    click_check(strpos($settings, 'di_save_catalogue_order') !== false && strpos($settings, 'data-order-list') !== false, 'The catalogue settings offer manual reordering');
+    $first_row = strpos($settings, 'data-order-id="' . esc_attr($manual[0]) . '"');
+    $second_row = strpos($settings, 'data-order-id="' . esc_attr($manual[1]) . '"');
+    click_check($first_row !== false && $second_row !== false && $first_row < $second_row, 'The admin and public catalogue use the same saved order');
 } finally {
     foreach (array($a, $b) as $actor) { $wpdb->delete($table, array('visitor_key' => $actor_key($actor))); }
     if ($previous_order === null) { delete_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION); }
