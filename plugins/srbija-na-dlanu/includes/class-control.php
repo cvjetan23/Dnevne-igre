@@ -15,10 +15,17 @@ final class SND_Control {
         if(strpos($hook,'snd-')!==false){wp_enqueue_style('snd-control',SND_URL.'assets/control.css',array(),SND_VERSION);}
     }
     private static function url($page,$args=array()) {return add_query_arg(array_merge(array('page'=>'snd-'.$page),$args),admin_url('admin.php'));}
+    private static function platform_statuses() {
+        return class_exists('DI_Game_Admin') && !dnevne_igrice_is_legacy_site()
+            && get_option(DI_Game_Hub::STATUS_OPTION, null) !== null;
+    }
     private static function begin($title) {
-        self::guard();echo '<div class="wrap snd-control"><h1>'.esc_html($title).'</h1><nav class="snd-admin-nav">';
-        foreach(array('analytics'=>'Analitika','players'=>'Igrači','games'=>'Partije','settings'=>'Podešavanja','translations'=>'Prevodi') as $key=>$label){echo '<a class="button" href="'.esc_url(self::url($key)).'">'.esc_html($label).'</a> ';}
-        echo '<a class="button" href="'.esc_url(admin_url('admin.php?page=srbija-na-dlanu')).'">Teritorije i slike</a></nav>';
+        self::guard();echo '<div class="wrap snd-control"><h1>'.esc_html($title).'</h1>';
+        if (!class_exists('DI_Game_Admin') || !DI_Game_Admin::current_tool()) {
+            echo '<nav class="snd-admin-nav">';
+            foreach(array('analytics'=>'Analitika','players'=>'Igrači','games'=>'Partije','settings'=>'Podešavanja','translations'=>'Prevodi') as $key=>$label){echo '<a class="button" href="'.esc_url(self::url($key)).'">'.esc_html($label).'</a> ';}
+            echo '<a class="button" href="'.esc_url(admin_url('admin.php?page=srbija-na-dlanu')).'">Teritorije i slike</a></nav>';
+        }
         if(isset($_GET['saved'])){echo '<div class="notice notice-success"><p>Izmene su sačuvane.</p></div>';}
     }
     private static function form($action) {echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';wp_nonce_field($action);echo '<input type="hidden" name="action" value="'.esc_attr($action).'">';}
@@ -35,12 +42,21 @@ final class SND_Control {
         foreach(SND_Settings::color_fields() as $key=>$label){echo '<tr><th><label for="snd-color-'.esc_attr($key).'">'.esc_html($label).'</label></th><td><input id="snd-color-'.esc_attr($key).'" type="color" name="settings['.esc_attr($key).']" value="'.esc_attr($s[$key]).'"> <code>'.esc_html($s[$key]).'</code></td></tr>';}
         echo '<tr><th>Pozadina reka</th><td>';self::checkbox('river_background','Diskretna SVG pozadina sa rekama Srbije',$s['river_background']);echo '</td></tr>';
         echo '<tr><th>Veličina teksta</th><td><input type="number" name="settings[font_scale]" min="90" max="140" value="'.(int)$s['font_scale'].'"> % (90–140)</td></tr></table><h2>Pravila i sadržaj</h2><p>Promene pravila važe za nove partije vežbanja i buduće dnevne izazove. Već započete partije zadržavaju svoja pravila.</p><fieldset>';
-        foreach(array('district_enabled'=>'Igra za okruge','municipality_enabled'=>'Igra za opštine i gradove','city_enabled'=>'Gradovi i naselja','river_enabled'=>'Reke','mountain_enabled'=>'Planine','daily_only'=>'Samo dnevne igre i sezonska rang lista (preporučeno)','daily_enabled'=>'Dnevni izazov','practice_enabled'=>'Vežbanje (ne ulazi u dnevnu rang listu)') as $key=>$label){self::checkbox($key,$label,$s[$key]);}
+        if (self::platform_statuses()) {
+            echo '<p>Status svake geografske igre podešava se u odeljku „Naše igre“.</p><p>';
+            foreach (DI_Game_Hub::geographic_games() as list($slug, $label)) {
+                echo '<a class="button" href="' . esc_url(DI_Game_Dashboard::game_url($slug) . '#di-game-settings') . '">' . esc_html($label) . '</a> ';
+            }
+            echo '</p>';
+        } else {
+            foreach (SND_Kinds::labels() as $kind=>$label) { self::checkbox($kind . '_enabled', $label, $s[$kind . '_enabled']); }
+        }
+        foreach(array('daily_only'=>'Samo dnevne igre i sezonska rang lista (preporučeno)','daily_enabled'=>'Dnevni izazov','practice_enabled'=>'Vežbanje (ne ulazi u dnevnu rang listu)') as $key=>$label){self::checkbox($key,$label,$s[$key]);}
         echo '</fieldset><table class="form-table"><tr><th>Broj pokušaja</th><td><input type="number" name="settings[max_guesses]" min="2" max="12" value="'.(int)$s['max_guesses'].'"></td></tr><tr><th>Pomoć pri pogađanju</th><td>';self::checkbox('hint_enabled','Omogući pomoć',$s['hint_enabled']);
         echo '<label>Posle <input type="number" name="settings[hint_after]" min="1" max="11" value="'.(int)$s['hint_after'].'"> promašaja</label></td></tr><tr><th>Dodatne runde</th><td>';
         foreach(array('population'=>'Stanovništvo / položaj','administration'=>'Administrativna geografija','flag'=>'Zastava / geografska zamena','landmark'=>'Znamenitost / geografska zamena') as $key=>$label){echo '<label class="snd-check"><input type="checkbox" name="settings[rounds][]" value="'.$key.'" '.checked(in_array($key,$s['rounds'],true),true,false).'> '.esc_html($label).'</label>';}
         echo '</td></tr><tr><th>Runde novih igara</th><td>' ;foreach(array(0=>'Prvo pitanje (okrug / ušće / vrh)',1=>'Drugo pitanje (stanovništvo / morski sliv / visina)',2=>'Treće pitanje (geografija / dužina / površina)',3=>'Fotografije') as $key=>$label){echo '<label class="snd-check"><input type="checkbox" name="settings[explore_rounds][]" value="'.$key.'" '.checked(in_array($key,$s['explore_rounds'],true),true,false).'> '.esc_html($label).'</label>';}echo '<p class="description">Fotografije i izvori menjaju se kroz Geografske kataloge. Površina se koristi samo uz dokumentovan obuhvat; inače se pita geografski položaj.</p></td></tr><tr><th>Slike i izvori</th><td>';
-        foreach(array('source_help_enabled'=>'Izvor fotografije kao označena pomoć pre odgovora','media_fallback'=>'Zamensko pitanje kada slika nije učitana','show_sources'=>'Dugme „Obuhvat i izvori“','flag_fallback'=>'Kada nema lokalne zastave, ponudi potvrđenu zastavu sedišta ili drugog jasno imenovanog mesta') as $key=>$label){self::checkbox($key,$label,$s[$key]);}
+        foreach(array('source_help_enabled'=>'Izvor fotografije kao označena pomoć pre odgovora','media_fallback'=>'Zamensko pitanje kada slika nije učitana','show_sources'=>'Dugme „Obuhvat i izvori“','flag_fallback'=>'U igri Opštine, kad nema lokalne zastave, ponudi potvrđenu zastavu sedišta ili drugog imenovanog mesta') as $key=>$label){self::checkbox($key,$label,$s[$key]);}
         echo '<p class="description">Autor, licenca i izvori uz odgovor ostaju prikazani zbog pripisivanja i provere podataka.</p></td></tr></table>';
         self::scoring_settings($s);
         echo '<h2>Nalozi igrača</h2><p>';
@@ -66,6 +82,10 @@ final class SND_Control {
             foreach(SND_Settings::color_fields() as $key=>$label){$s[$key]=$defaults[$key];}$s['palette_version']=$defaults['palette_version'];
         }else{
             $input=wp_unslash($_POST['settings']??array());$s=SND_Settings::validate($input);
+            if (self::platform_statuses()) {
+                $previous = SND_Settings::all();
+                foreach (SND_Kinds::ALL as $kind) { $s[$kind . '_enabled'] = $previous[$kind . '_enabled']; }
+            }
         }
         update_option('snd_settings',$s,false);SND_Settings::reset();
         wp_safe_redirect(self::url('settings',array('saved'=>1)));exit;

@@ -99,11 +99,12 @@ final class PK_Store {
         }elseif($command==='undo'){
             if(!$s['undo'])return new WP_Error('pk_undo','Nema prethodnog poteza.',array('status'=>422));$s['values']=array_pop($s['undo']);$s['moves']++;
         }elseif($command==='reset'){
-            if (($p['construction']['assembly'] ?? '') === 'workbench-v1') {
+            $workbench = ($p['construction']['assembly'] ?? '') === 'workbench-v1';
+            if ($workbench || ($p['construction']['enclosure'] ?? '') === 'concealed') {
                 try {
                     $motion_path = PK_Engine::reset_path($p, $s['values']);
                 } catch (InvalidArgumentException $e) {
-                    return new WP_Error('pk_blocked','Mehanizam ne može da se vrati u početni položaj.',array('status'=>422));
+                    if ($workbench) return new WP_Error('pk_blocked','Mehanizam ne može da se vrati u početni položaj.',array('status'=>422));
                 }
             }
             $s['values']=PK_Engine::initial($p);$s['undo']=array();$s['resets']++;
@@ -122,6 +123,10 @@ final class PK_Store {
         if($saved!==1){$wpdb->query('ROLLBACK');$receipt=$wpdb->get_row($wpdb->prepare("SELECT * FROM $receipts WHERE round_id=%s AND request_id=%s",$id,$request),ARRAY_A);if($receipt&&hash_equals($receipt['request_hash'],$fingerprint))return json_decode($receipt['response'],true);return new WP_Error('pk_conflict','Učitaj potvrđeno stanje.',array('status'=>409));}
         if(!$wpdb->insert($receipts,array('round_id'=>$id,'request_id'=>$request,'request_hash'=>$fingerprint,'response'=>wp_json_encode($result)))){$wpdb->query('ROLLBACK');return new WP_Error('pk_save','Potez nije potvrđen. Pokušaj ponovo.',array('status'=>503));}
         if($wpdb->query('COMMIT')===false){$wpdb->query('ROLLBACK');return new WP_Error('pk_save','Proveri potvrđeno stanje.',array('status'=>503));}
+        if ($row['scope'] === 'daily' && $command === 'move') {
+            $finished = $s['status'] === 'completed';
+            do_action('dnevne_igre_daily_round_activity', PK_SLUG, $id, $row['day_key'], $finished, $finished ? $s['score'] : null);
+        }
         self::sync($next);return $result;
     }
     public static function sync(array $row): void {

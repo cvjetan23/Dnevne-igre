@@ -1,6 +1,8 @@
 <?php
 defined('ABSPATH') || exit;
 
+const DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION = 'dnevne_igrice_catalogue_order';
+
 function dnevne_igrice_categories() {
     return array(
         'reci' => array('Reči i enigmatika', 'Aa'),
@@ -33,7 +35,7 @@ function dnevne_igrice_register_games() {
             'add_new' => 'Dodaj igru',
             'add_new_item' => 'Dodaj dnevnu igru',
             'edit_item' => 'Izmeni igru',
-            'all_items' => 'Sve igre',
+            'all_items' => 'Katalog igara',
             'search_items' => 'Pretraži igre',
             'not_found' => 'Nema pronađenih igara.',
             'not_found_in_trash' => 'Korpa je prazna.',
@@ -166,6 +168,42 @@ function dnevne_igrice_games() {
     return $games;
 }
 
+function dnevne_igrice_catalogue_order() {
+    $saved = get_option(DNEVNE_IGRICE_CATALOGUE_ORDER_OPTION, array());
+    if (!is_array($saved)) { return array(); }
+    $ids = array_filter($saved, static function ($id) { return is_string($id) || is_int($id); });
+    return array_values(array_unique(array_map('strval', $ids)));
+}
+
+function dnevne_igrice_sort_catalogue($games, $saved = null) {
+    $order = $saved ?? dnevne_igrice_catalogue_order();
+    if (!$order) {
+        $order = array('native-trag-krune', 'native-vukov-vez', 60, 'native-oko-kustosa', 6, 136, 24, 33, 28, 75, 134, 61);
+    }
+    $remaining = array_column($games, null, 'id');
+    $ordered = array();
+    foreach ($order as $id) {
+        if (isset($remaining[$id])) {
+            $ordered[] = $remaining[$id];
+            unset($remaining[$id]);
+        }
+    }
+    return array_merge($ordered, array_values($remaining));
+}
+
+function dnevne_igrice_merge_catalogue_order($saved, $submitted, $visible) {
+    $chosen = array_values(array_intersect(array_unique($submitted), $visible));
+    $ordered = array_merge($chosen, array_diff($visible, $chosen));
+    $visible_ids = array_fill_keys($visible, true);
+    $position = 0;
+    $result = array();
+    foreach ($saved as $id) {
+        // Reordering active games also preserves the slots of hidden games.
+        $result[] = isset($visible_ids[$id]) ? $ordered[$position++] : $id;
+    }
+    return array_merge($result, array_slice($ordered, $position));
+}
+
 add_action('add_meta_boxes_di_game', function () {
     add_meta_box('di-game-details', 'Podaci o igri', 'dnevne_igrice_game_editor', 'di_game', 'normal', 'high');
 });
@@ -261,7 +299,7 @@ add_action('manage_di_game_posts_custom_column', function ($column, $post_id) {
     }
     if ($column === 'di_url') {
         $url = $details['url'];
-        $link = dnevne_igrice_game_link($url);
+        $link = dnevne_igrice_game_link($url, false);
         printf('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url($link), esc_html($url));
     } elseif ($column === 'di_category') {
         echo esc_html(dnevne_igrice_categories()[$details['category']][0] ?? '');

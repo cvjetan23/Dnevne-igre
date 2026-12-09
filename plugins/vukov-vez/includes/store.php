@@ -3,6 +3,7 @@ defined('ABSPATH') || exit;
 
 final class VV_Store {
     const HARDER_DATE = '2026-11-27';
+    const REPLACEMENT_DATE = '2026-12-08';
     const DEFINITION = 'definition_sr_latn';
     const STATUSES = array('draft_review_required', 'approved', 'hidden');
 
@@ -281,13 +282,43 @@ final class VV_Store {
         return get_option($option, array());
     }
 
+    public static function replacement_snapshot($date, $publish = false) {
+        if ($date !== self::REPLACEMENT_DATE) {
+            return array();
+        }
+        $option = 'vv_daily_replacement_' . $date;
+        $saved = get_option($option, array());
+        if ($saved || !$publish) {
+            return $saved;
+        }
+        $words = self::snapshot($date);
+        $index = array_search('vr_0106', array_column($words, 'id'), true);
+        if (count($words) !== 10 || $index === false) {
+            return array();
+        }
+        $others = array_diff_key($words, array($index => true));
+        $clues = array_map(array(__CLASS__, 'normal'), array_map(array(__CLASS__, 'clue'), $others));
+        $approved = array_column(self::words('approved'), null, 'id');
+        foreach (array('vr_0090', 'vr_0095', 'vr_0093') as $id) {
+            $word = $approved[$id] ?? null;
+            if ($word && self::compatible($word, $others) && !in_array(self::normal(self::clue($word)), $clues, true)) {
+                // Started rounds keep the original snapshot and its token signatures.
+                $words[$index] = $word;
+                add_option($option, $words, '', false);
+                return get_option($option, array());
+            }
+        }
+        return array();
+    }
+
     public static function recent($date) {
         global $wpdb;
         $table = self::table('daily');
         $from = self::date($date)->modify('-14 days')->format('Y-m-d');
         $seen = array();
-        foreach ($wpdb->get_col($wpdb->prepare("SELECT snapshot FROM $table WHERE day >= %s AND day < %s ORDER BY day", $from, $date)) as $index => $raw) {
-            foreach (json_decode($raw, true) as $word) {
+        foreach ($wpdb->get_results($wpdb->prepare("SELECT day,snapshot FROM $table WHERE day >= %s AND day < %s ORDER BY day", $from, $date), ARRAY_A) as $index => $row) {
+            $words = array_merge(json_decode($row['snapshot'], true) ?: array(), self::replacement_snapshot($row['day']));
+            foreach ($words as $word) {
                 $seen[$word['id']] = $index + 1;
             }
         }

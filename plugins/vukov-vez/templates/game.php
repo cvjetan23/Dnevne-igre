@@ -5,7 +5,7 @@ $config = array(
     'daily' => rest_url(VV_Game::NS . '/daily'), 'match' => rest_url(VV_Game::NS . '/match'),
     'labels' => $labels, 'url' => vv_url(),
     'nonce' => is_user_logged_in() ? wp_create_nonce('wp_rest') : '',
-    'three' => vv_asset('threads-3d.mjs') . '?ver=' . VV_VERSION, 'animation' => (bool) get_option('vv_3d', true),
+    'animation' => (bool) get_option('vv_3d', true),
 );
 $brand = '<a class="vv-home vv-brand" href="' . esc_url(vv_url()) . '"><img src="' .
     esc_url(vv_asset('favicon.png')) . '" alt="" width="32" height="32"> Vukov vez</a>';

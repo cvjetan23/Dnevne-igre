@@ -37,6 +37,7 @@
         return {
             node,
             link,
+            popularityRank: Number(node.dataset.popularityRank),
             sortName: (node.querySelector('h3')?.textContent || '').trim().toLowerCase()
                 .replace(/[а-шђјљњћџ]/g, char => char === 'ђ' ? 'đ' : (latin[alphabet.indexOf(char)] ?? char)),
             search: normalize(node.dataset.search),
@@ -44,15 +45,27 @@
         };
     });
     const grid = document.getElementById('igre');
+    function recordClick(game) {
+        window.diCatalogueClick?.(grid.dataset.clickApi, game);
+    }
+
+    function trackCardClick(event) {
+        if (!event.isTrusted || event.defaultPrevented || event.button !== (event.type === 'auxclick' ? 1 : 0)) return;
+        const card = event.target.closest('h3 a[href]')?.closest('[data-game-id]');
+        if (card) recordClick(card.dataset.gameId);
+    }
+    grid.addEventListener('click', trackCardClick);
+    grid.addEventListener('auxclick', trackCardClick);
     const order = document.getElementById('redosled');
     const collator = new Intl.Collator('sr-Latn', {sensitivity: 'base', numeric: true});
     const alphabetical = [...cards].sort((a, b) => collator.compare(a.sortName, b.sortName));
+    const popular = [...cards].sort((a, b) => a.popularityRank - b.popularityRank);
     const shuffled = [...cards];
     for (let index = shuffled.length - 1; index > 0; --index) {
         const pick = Math.floor(Math.random() * (index + 1));
         [shuffled[index], shuffled[pick]] = [shuffled[pick], shuffled[index]];
     }
-    const orders = {default: cards, random: shuffled, asc: alphabetical, desc: [...alphabetical].reverse()};
+    const orders = {default: cards, popular, random: shuffled, asc: alphabetical, desc: [...alphabetical].reverse()};
     let orderedCards = orders.default;
     const buttons = Array.from(document.querySelectorAll('[data-category]')).filter(node => node.tagName === 'BUTTON');
     const random = document.getElementById('nasumicno');
@@ -78,7 +91,7 @@
                 && query.every(token => text.includes(token));
             if (matching) {
                 matches += 1;
-                if (url) destinations.push(url);
+                if (url) destinations.push({url, id: meta.gameId});
             }
             const hide = !matching || matches > limit;
             if (!hide && node.hidden && !firstNew) firstNew = node;
@@ -115,10 +128,11 @@
         grid.append(...orderedCards.map(card => card.node));
         filter();
     });
-    random.addEventListener('click', () => {
+    random.addEventListener('click', event => {
         if (!destinations.length) return;
-        const choice = Math.floor(Math.random() * destinations.length);
-        window.open(destinations[choice], '_blank', 'noopener');
+        const game = destinations[Math.floor(Math.random() * destinations.length)];
+        window.open(game.url, '_blank', 'noopener');
+        if (event.isTrusted) recordClick(game.id);
     });
     document.getElementById('ponisti').addEventListener('click', () => {
         changeCategory('sve');

@@ -4,6 +4,7 @@ defined('ABSPATH') || exit;
 final class SND_Game {
     const MAX_GUESSES = 6;
     const RULESET = 4;
+    const DISTRICT_REPLACEMENTS = array('2026-12-08' => array('rs-27', 'rs-19'));
 
     public static function date() { return (new DateTimeImmutable('now', new DateTimeZone('Europe/Belgrade')))->format('Y-m-d'); }
 
@@ -154,10 +155,35 @@ final class SND_Game {
         return $q;
     }
 
-    public static function challenge($kind, $mode) {
+    private static function complete_district($target) {
+        if (!$target || empty($target['seat']) || empty($target['population']) || empty($target['population_source'])) {
+            return false;
+        }
+        $landmark = $target['landmark'] ?? array();
+        return !empty($landmark['name']) && !empty($landmark['image']) && !empty($landmark['source_url'])
+            && !empty($landmark['credit']) && !empty($landmark['license']) && SND_Flags::for_territory($target);
+    }
+
+    public static function challenge($kind, $mode, $date = null) {
         $data = SND_Data::get(); $pool = SND_Data::pool($kind); $districts = SND_Data::pool('district');$targets=SND_Kinds::is_explore($kind)?SND_Explore::targets($kind):$pool;
         if (count($targets) < 4 || count($districts) < 4) { return new WP_Error('snd_empty', 'Nema dovoljno aktivnih teritorija. Obratite se administratoru.', array('status' => 503)); }
-        $date = self::date(); $key = 'snd_day_v'.self::RULESET.'_' . str_replace('-', '', $date) . '_' . $kind;
+        $date = $date ?? self::date();
+        $key = 'snd_day_v'.self::RULESET.'_' . str_replace('-', '', $date) . '_' . $kind;
+        $replacement = null;
+        if ($mode === 'daily' && $kind === 'district' && isset(self::DISTRICT_REPLACEMENTS[$date])) {
+            list($original_id, $id) = self::DISTRICT_REPLACEMENTS[$date];
+            $original = get_option($key);
+            if (!$original || ($original['target']['id'] ?? '') === $original_id) {
+                $replacement_key = $key . '_' . $id;
+                $saved = get_option($replacement_key);
+                if ($saved) { return $saved; }
+                if (self::complete_district($targets[$id] ?? null)) {
+                    // Existing sessions still load the original day's storage key.
+                    $key = $replacement_key;
+                    $replacement = $targets[$id];
+                }
+            }
+        }
         if ($mode === 'daily') { $saved = get_option($key); if ($saved) { return $saved; } }
         $lock=$mode==='daily'?'snd_challenge_lock_'.$key:'';$lease=$lock?SND_Lock::acquire($lock):true;
         if(!$lease){return new WP_Error('snd_busy','Dnevni izazov se priprema. Pokušaj ponovo.',array('status'=>409));}
@@ -166,7 +192,7 @@ final class SND_Game {
         $days = (int) (new DateTimeImmutable('2026-01-01'))->diff(new DateTimeImmutable($date))->format('%r%a');
         $cycle = (int) floor($days / count($targets));
         $order = self::ordered($targets, $kind . ':' . $cycle);
-        $target = $mode === 'daily' ? $order[(($days % count($targets)) + count($targets)) % count($targets)] : $order[random_int(0, count($targets) - 1)];
+        $target = $replacement ?? ($mode === 'daily' ? $order[(($days % count($targets)) + count($targets)) % count($targets)] : $order[random_int(0, count($targets) - 1)]);
         $seed = $mode === 'daily' ? $date . ':' . $kind : bin2hex(random_bytes(16));
         $catalog = array();
         foreach ($pool as $t) { $catalog[$t['id']] = array_intersect_key($t, array_flip(array('id', 'kind', 'name', 'center', 'aliases', 'map_path','point','labels','display_name','district_name'))); }

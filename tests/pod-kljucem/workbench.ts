@@ -8,7 +8,7 @@ import type { Puzzle, State } from '../../plugins/pod-kljucem/src/engine';
 import type { Construction } from '../../plugins/pod-kljucem/src/craft';
 import type { Part, RenderState } from '../../plugins/pod-kljucem/src/renderer';
 import { motionSteps } from '../../plugins/pod-kljucem/src/motion';
-import { fitAssembly, inspectionRadius, workbenchOpeningView } from '../../plugins/pod-kljucem/src/framing';
+import { fitAssembly, inspectionRadius, inspectionTilt, workbenchOpeningView } from '../../plugins/pod-kljucem/src/framing';
 import type { WorkbenchShape } from '../../plugins/pod-kljucem/src/workbench';
 import { retrace, routesFrom, stateGraph } from './workbench-graph';
 
@@ -23,8 +23,14 @@ const references: Record<string,{moves:number; required:number; optional:string[
     'signalna-skrinja@1': { moves:11, required:5, optional:[] },
     'geometrov-instrument@1': { moves:10, required:6, optional:[] },
     'kolosecni-blok@1': { moves:10, required:5, optional:[], allStops:true },
+    'kolosecni-blok@2': { moves:10, required:5, optional:[], allStops:true },
     'merna-stega@1': { moves:11, required:5, optional:[], allStops:true },
     'filmski-magazin@1': { moves:10, required:5, optional:[], allStops:true },
+    'slovoslagaceva-kaseta@2': { moves:9, required:5, optional:['counter'], allStops:true },
+    'signalna-skrinja@2': { moves:11, required:5, optional:[], allStops:true },
+    'geometrov-instrument@2': { moves:10, required:6, optional:[], allStops:true },
+    'merna-stega@2': { moves:11, required:5, optional:[], allStops:true },
+    'filmski-magazin@2': { moves:10, required:5, optional:[], allStops:true },
 };
 const recipeName = (puzzle: Recipe) => `${puzzle.id}@${puzzle.version}`;
 const all = (JSON.parse(readFileSync(0,'utf8')) as Vector[]).filter(v => v.puzzle.construction?.assembly === 'workbench-v1');
@@ -147,7 +153,7 @@ for (const vector of puzzles) {
             assert.equal(overlap(values),undefined);
             const open = values === finish;
             const opening = workbenchOpeningView(p.construction.shape as WorkbenchShape);
-            const phi = open ? opening.phi : 1.03;
+            const phi = open ? opening.phi : inspectionTilt(p.construction.shape);
             const radius = inspectionRadius(p.construction.shape,aspect);
             const frame = open ? fitAssembly(model.root,phi,.72,aspect,opening.radius) : {look:new T.Vector3(0,.1,0),radius};
             const camera = new T.PerspectiveCamera(38,aspect,.1,50);

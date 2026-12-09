@@ -7,7 +7,11 @@ const origin = process.env.PK_BASE_URL || 'http://127.0.0.1:8788';
 if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) throw Error('Local test origin required');
 const T = require(path.resolve('plugins/pod-kljucem/node_modules/three/build/three.cjs'));
 const auth = JSON.parse(fs.readFileSync(process.env.PK_ADMIN_JSON));
-const vectors = JSON.parse(fs.readFileSync(process.env.PK_VECTORS)).filter(v => v.puzzle.construction?.assembly === 'workbench-v1');
+const recipes = new Map();
+for (const vector of JSON.parse(fs.readFileSync(process.env.PK_VECTORS))) {
+    const {id,version,construction} = vector.puzzle;
+    if (construction?.assembly === 'workbench-v1' && version > (recipes.get(id)?.puzzle.version ?? 0)) recipes.set(id,vector);
+}
 const out = process.env.PK_ARTIFACTS || '/tmp';
 const idle = p => p.waitForFunction(() => document.querySelector('#pk-app')?.getAttribute('aria-busy') === 'false');
 const snapshot = state => Object.fromEntries(state.parts.map(part => [part.id, part.value]));
@@ -51,14 +55,22 @@ async function motion(page, target) {
 async function reply(page, command, trigger) {
     const response = page.waitForResponse(r => r.url().includes('/pod-kljucem/v1/'+(command==='start'?'start':'action')) &&
         r.request().method() === 'POST' && (command === 'start' || r.request().postDataJSON()?.command === command));
-    await trigger();
-    const sent = await response;
+    const [sent] = await Promise.all([response,trigger()]);
     const data = await sent.json();
     await idle(page);
     return {status:sent.status(), data};
 }
 
-function contactPoint(id, part, values) {
+function contactPoint(id, part, values, shape) {
+    if (shape === 'covered-rail-block') {
+        return {
+            'bridge-pin':[.065+.53*values['bridge-pin'],1.267,.865],
+            bridge:[-.453,1.157,.865-.27*values.bridge],
+            token:[-.64+.32*values.token,.893,.16],
+            interlock:[1.241,.827,1.346+.61*values.interlock],
+            drawer:[2.151+.48*values.drawer,-.366,0],
+        }[part];
+    }
     if (id === 'slovoslagaceva-kaseta') {
         return {
             'near-type': [.6+.34*values['near-type'],.893,.625], 'far-type': [-.48-.34*values['far-type'],.893,.197],
@@ -101,14 +113,23 @@ function contactPoint(id, part, values) {
     }[part];
 }
 
-async function tap(page, xyz, touch, part) {
+async function screenPoint(page, xyz) {
     if (await page.locator('#pk-bubble').isVisible()) await page.locator('#pk-bubble-close').click();
     await page.locator('canvas').evaluate(canvas => canvas.scrollIntoView({block:'center'}));
     await page.waitForTimeout(160);
     const rect = await page.locator('canvas').boundingBox();
     const camera = await page.evaluate(() => window.__pkView);
     const point = new T.Vector3(...xyz).applyMatrix4(new T.Matrix4().fromArray(camera.inverse)).applyMatrix4(new T.Matrix4().fromArray(camera.projection));
-    const x = rect.x + (point.x+1)*rect.width/2, y = rect.y + (1-point.y)*rect.height/2;
+    return {x:rect.x+(point.x+1)*rect.width/2, y:rect.y+(1-point.y)*rect.height/2};
+}
+
+async function hitAt(page, xyz) {
+    const {x,y} = await screenPoint(page,xyz);
+    return page.evaluate(({x,y})=>window.__pkRenderer.hit({clientX:x,clientY:y}).id,{x,y});
+}
+
+async function tap(page, xyz, touch, part) {
+    const {x,y} = await screenPoint(page,xyz);
     const where = await page.evaluate(({x,y,part}) => {
         const offsets = part ? [0,4,-4,8,-8,12,-12] : [0];
         for (const dx of offsets) for (const dy of offsets) {
@@ -155,10 +176,10 @@ async function tapDuringHeartbeat(page, xyz) {
         await page.goto(origin+'/wp-admin/admin.php?page=pod-kljucem');
         const rows = await page.locator('table.widefat tbody tr').evaluateAll(rs => rs.map(r => ({title:r.cells[0].textContent, url:[...r.querySelectorAll('a')].find(a=>a.textContent.includes('3D pregled')).href})));
         const storageState = await admin.storageState();
-        for (const v of vectors) {
-            const id = v.puzzle.id;
+        for (const v of recipes.values()) {
+            const {id,version,construction:{shape}} = v.puzzle;
             if (process.env.PK_ONLY_MODELS && !process.env.PK_ONLY_MODELS.split(',').includes(id)) continue;
-            const touch = id === 'geometrov-instrument' || id === 'filmski-magazin';
+            const touch = process.env.PK_TOUCH === '1' || id === 'geometrov-instrument' || id === 'filmski-magazin';
             const context = await browser.newContext({storageState,viewport:touch?{width:390,height:844}:{width:1200,height:960},isMobile:touch,hasTouch:touch,colorScheme:'dark',reducedMotion:'no-preference'});
             const game = await context.newPage();
             const exceptions=[];
@@ -183,8 +204,13 @@ async function tapDuringHeartbeat(page, xyz) {
                 let state = started.data;
                 assert.equal(started.status,200);
                 assert.equal(state.moves,0);
-                assert.equal(state.puzzleVersion,1);
+                assert.equal(state.puzzleVersion,version);
                 assert.equal(state.construction.assembly,'workbench-v1');
+                if (shape === 'covered-rail-block') {
+                    stage = 'concealed starting position';
+                    assert.notEqual(await hitAt(game,contactPoint(id,'bridge',snapshot(state),shape)),'bridge','Inlay covers the tab');
+                    assert.notEqual(await hitAt(game,contactPoint(id,'token',snapshot(state),shape)),'token','Shutter covers the token');
+                }
                 if (id==='slovoslagaceva-kaseta') {
                     stage='counter has no connection to the latch';
                     const record = await reply(game,'move',()=>tap(game,contactPoint(id,'counter',snapshot(state)),false));
@@ -205,7 +231,7 @@ async function tapDuringHeartbeat(page, xyz) {
                     }
                     const current=snapshot(state);
                     const frameStart=await game.evaluate(()=>window.__pkTrace.length);
-                    const point=contactPoint(id,part,current);
+                    const point=contactPoint(id,part,current,shape);
                     const duringHeartbeat=id==='signalna-skrinja'&&part==='west-signal'&&to===2;
                     const intended = ['kolosecni-blok','merna-stega','filmski-magazin'].includes(id) ? part : undefined;
                     const result=await reply(game,'move',()=>duringHeartbeat?tapDuringHeartbeat(game,point):tap(game,point,touch,intended));
@@ -217,6 +243,10 @@ async function tapDuringHeartbeat(page, xyz) {
                     assert(distance<=15,'Camera keeps a usable inspection distance');
                     const poses=await game.evaluate(from=>window.__pkTrace.slice(from),frameStart);
                     assert(poses.some(p=>p[part]>Math.min(current[part],to)&&p[part]<Math.max(current[part],to)), 'Intermediate pose rendered for '+stage);
+                    if (shape === 'covered-rail-block' && part === 'bridge' && to === 2) {
+                        if (await game.locator('#pk-bubble').isVisible()) await game.locator('#pk-bubble-close').click();
+                        await game.locator('canvas').screenshot({path:path.join(out,id+'-revealed.png')});
+                    }
                 }
                 assert.equal(state.status,'completed');
                 assert.equal(state.score,100);

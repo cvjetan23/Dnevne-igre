@@ -2,14 +2,14 @@
 /**
  * Plugin Name: Pod ključem
  * Description: Dnevna 3D mehanička zagonetka. Svakog dana nova tajna.
- * Version: 0.6.0
+ * Version: 0.7.1
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: Đorđe Cvjetan
  * Text Domain: pod-kljucem
  */
 defined('ABSPATH') || exit;
-const PK_VERSION='0.6.0';
+const PK_VERSION='0.7.1';
 const PK_SLUG='pod-kljucem';
 foreach(array('engine','content','store','api','admin','privacy','seo') as $module)require_once __DIR__.'/includes/'.$module.'.php';
 function pk_asset(string $file): string {return plugins_url('assets/'.$file,__FILE__);}
@@ -30,7 +30,17 @@ function pk_install(): void {
 register_activation_hook(__FILE__,'pk_install');
 register_deactivation_hook(__FILE__,static function(){wp_clear_scheduled_hook('pk_maintenance');if(pk_page()&&get_post_status(pk_page())==='publish'){update_post_meta(pk_page(),'_pk_deactivated',1);wp_update_post(array('ID'=>pk_page(),'post_status'=>'draft'));}});
 add_action('admin_init',static function(){if(current_user_can('manage_options')){PK_Store::install();PK_Content::upgrade();}});
-add_filter('dnevne_igre_native_games',static function($games){$id=pk_page();if($id&&get_post_status($id)==='publish')$games[PK_SLUG]=array('name'=>'Pod ključem','description'=>'Istraži misteriozni 3D predmet i otključaj novu mehaničku zagonetku svakog dana.','url'=>get_permalink($id),'page_id'=>$id,'category'=>'logika','rest_namespace'=>PK_Store::NS);return $games;});
+add_filter('dnevne_igre_native_games', static function ($games) {
+    $id = pk_page();
+    if ($id && get_post_status($id) === 'publish') {
+        $games[PK_SLUG] = array(
+            'name'=>'Pod ključem', 'description'=>'Istraži misteriozni 3D predmet i otključaj novu mehaničku zagonetku svakog dana.',
+            'url'=>get_permalink($id), 'page_id'=>$id, 'category'=>'logika', 'rest_namespace'=>PK_Store::NS,
+            'admin_pages'=>array('pod-kljucem'=>'Kutije, raspored i 3D pregled'),
+        );
+    }
+    return $games;
+});
 add_filter('dnevne_igre_native_page',static function($managed){return $managed||pk_is_page();});
 add_action('template_redirect',static function(){if(!pk_is_page())return;if(!defined('DONOTCACHEPAGE'))define('DONOTCACHEPAGE',true);nocache_headers();
     if(!pk_allowed()&&!pk_preview()){$GLOBALS['wp_query']->set_404();status_header(404);header('X-Robots-Tag: noindex, nofollow');return;}

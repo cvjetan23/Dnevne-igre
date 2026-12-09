@@ -51,6 +51,7 @@ final class DI_Game_Hub {
                 'category'=>$game['category'], 'page_id'=>$page_id,
                 'rest_namespace'=>is_string($namespace) ? trim($namespace, '/') : '',
                 'source'=>$slug === 'vukov-vez' ? 'vukov-vez' : 'hub',
+                'admin_pages'=>(array) ($game['admin_pages'] ?? array()),
             );
         }
         if (isset($registered['srbija-na-dlanu']) && class_exists('SND_Site')) {
@@ -63,6 +64,7 @@ final class DI_Game_Hub {
                     'name'=>$name, 'description'=>$description, 'category'=>'geografija',
                     'url'=>get_permalink($pages[$kind]), 'page_id'=>(int) $pages[$kind],
                     'rest_namespace'=>'', 'source'=>'geografija', 'kind'=>$kind,
+                    'admin_pages'=>(array) ($registered['srbija-na-dlanu']['admin_pages'] ?? array()),
                 );
             }
         }
@@ -121,6 +123,8 @@ final class DI_Game_Hub {
         }
         add_option(self::STATUS_OPTION, $upgrade ? self::legacy_statuses() : array(), '', false);
         DI_Game_Stats::install();
+        DI_Catalogue_Clicks::install();
+        DI_Game_Analytics::install();
         if (self::public_directory_exists()) {
             wp_update_post(array('ID'=>self::retired_page_id(), 'post_status'=>'draft'));
         }

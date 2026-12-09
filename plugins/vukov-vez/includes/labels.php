@@ -45,6 +45,7 @@ return array(
 'retry' => 'Pokušaj ponovo',
 'network' => 'Veza nije dostupna. Pokušaj ponovo.',
 'expired' => 'Novi dan je počeo. Učitaj novi vez.',
+'edition' => 'Učitaj današnji izazov ponovo da nastaviš.',
 'rate' => 'Sačekaj malo pre sledećeg pokušaja.',
 'js' => 'Uključi JavaScript za igranje.',
 'source' => 'Izvor',

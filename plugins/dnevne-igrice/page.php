@@ -46,17 +46,8 @@ $featured_labels = array(
         '<path d="m2.7 19.6 7-11 2.5 4 3.5-7.9 5.7 14.9Z"/><path d="m6.4 13.8 3.4 1.6 2.4-2.8m1.7-3.9 2 1.6 1.7-1.2M4.7 6.2h3m-1.5-1.5v3"/>'),
 );
 $games_by_id = array_column($games, null, 'id');
-$recommended_ids = array('native-trag-krune', 'native-vukov-vez', 60, 'native-oko-kustosa', 6, 136, 24, 33, 28, 75, 134, 61);
-$first_cards = array_fill_keys($recommended_ids, null);
-$remaining_cards = array();
-foreach ($games as $game) {
-    if (array_key_exists($game['id'], $first_cards)) {
-        $first_cards[$game['id']] = $game;
-    } else {
-        $remaining_cards[] = $game;
-    }
-}
-$catalogue = array_merge(array_filter(array_values($first_cards)), $remaining_cards);
+$catalogue = dnevne_igrice_sort_catalogue($games);
+$popular_ranks = DI_Catalogue_Clicks::ranks($catalogue);
 ?>
 <!doctype html>
 <html lang="sr-Latn">
@@ -260,6 +251,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     <span class="sr-only">Redosled igara</span>
                     <select id="redosled">
                         <option value="default" selected>Podrazumevano</option>
+                        <option value="popular">Najpopularnije</option>
                         <option value="random">Nasumičan redosled</option>
                         <option value="asc">Abecedno A–Ž</option>
                         <option value="desc">Abecedno Ž–A</option>
@@ -269,7 +261,8 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             </div>
             <p class="results" id="rezultati" role="status"></p>
         </div>
-        <div class="game-grid" id="igre" data-nosnippet>
+        <div class="game-grid" id="igre" data-nosnippet<?php if (DI_Catalogue_Clicks::ready() && !dnevne_igrice_is_legacy_site()) : ?>
+            data-click-api="<?php echo esc_url(rest_url(DI_Catalogue_Clicks::ROUTE)); ?>"<?php endif; ?>>
             <?php foreach ($catalogue as $game) :
                 $category = $categories[$game['category']];
                 $link = dnevne_igrice_game_link($game['url']);
@@ -277,7 +270,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 ?>
                 <article class="game-card tone-<?php echo esc_attr($game['category']); ?>"
                     data-game data-game-id="<?php echo esc_attr($game['id']); ?>" data-category="<?php echo esc_attr($game['category']); ?>"
-                    data-platform="<?php echo esc_attr($game['platform']); ?>"
+                    data-platform="<?php echo esc_attr($game['platform']); ?>" data-popularity-rank="<?php echo esc_attr($popular_ranks[$game['id']]); ?>"
                     data-status="<?php echo esc_attr($game['status']); ?>"
                     data-search="<?php echo esc_attr($game['name'] . ' ' . $game['provider'] . ' ' . $game['description'] . ' ' . $category[0]); ?>">
                     <div class="card-top">

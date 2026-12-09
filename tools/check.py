@@ -47,6 +47,9 @@ def main():
         run([PHP, ROOT / 'tests/pod-kljucem/integration.php'])
         run([PHP, ROOT / 'tests/wordpress-fixture.php', 'enable'])
         try:
+            run([PHP, ROOT / 'tests/daily-replacements.php'])
+            run([PHP, ROOT / 'tests/catalogue-clicks.php'])
+            run([PHP, ROOT / 'tests/game-analytics.php'])
             for file in SERVER:
                 print(f'WordPress: {file}', flush=True)
                 run([PHP, ROOT / 'tests/srbija-na-dlanu' / f'{file}.php'])

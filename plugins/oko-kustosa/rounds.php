@@ -36,9 +36,10 @@ final class OKO_Rounds {
     public static function row($actor,$day) {global $wpdb;return $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}oko_rounds WHERE day_key=%s AND identity_key=%s",$day,$actor),ARRAY_A);}
     public static function round($actor,$date) {$row=self::row($actor,$date->format('Y-m-d'));return $row?json_decode($row['payload'],true):OKO_Game::round($date);}
     public static function record($actor,$day,$round,$answers) {
-        if (!class_exists('DI_Players')) return;
-        $points=0;foreach ($answers as $i=>$value) {$g=OKO_Game::grade($round,$i,$value);if(is_wp_error($g))return;$points+=$g['points'];}
-        DI_Players::record('oko-kustosa',$actor,$day,count($answers),4,count($answers)===4?$points:null);
+        $points=0;foreach ($answers as $i=>$value) {$g=OKO_Game::grade($round,$i,$value);if(is_wp_error($g))return null;$points+=$g['points'];}
+        $result = count($answers) === 4 ? $points : null;
+        if (class_exists('DI_Players')) DI_Players::record('oko-kustosa',$actor,$day,count($answers),4,$result);
+        return $result;
     }
     public static function sync() { $actor=self::identity();$day=OKO_Game::today()->format('Y-m-d');$row=self::row($actor,$day);if($row)self::record($actor,$day,json_decode($row['payload'],true),json_decode($row['answers'],true)); }
     public static function state($request) {
@@ -69,7 +70,11 @@ final class OKO_Rounds {
             if($step!==count($answers))return new WP_Error('oko_order','Najpre odgovori na prethodno pitanje.',array('status'=>409));
             $answers[]=$feedback['value'];$saved=$wpdb->update($table,array('answers'=>wp_json_encode($answers),'revision'=>(int)$row['revision']+1),array('day_key'=>$day,'identity_key'=>$actor,'revision'=>$row['revision']));
             if($saved===false)break;
-            if($saved) {self::record($actor,$day,$round,$answers);return new WP_REST_Response($feedback,200,array('Cache-Control'=>'private, no-store, max-age=0'));}
+            if ($saved) {
+                $score = self::record($actor, $day, $round, $answers);
+                do_action('dnevne_igre_daily_round_activity', 'oko-kustosa', $actor, $day, count($answers) === 4, $score);
+                return new WP_REST_Response($feedback, 200, array('Cache-Control'=>'private, no-store, max-age=0'));
+            }
         }
         return new WP_Error('oko_save','Odgovor još nije sačuvan. Pokušaj ponovo.',array('status'=>503));
     }

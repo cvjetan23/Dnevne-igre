@@ -60,7 +60,7 @@ final class VV_Game {
             return self::error('session', 403);
         }
         if (!$actor || !VV_Store::date_valid($date) || !$request->is_json_content_type()
-            || !in_array($edition, array('', 'harder'), true)
+            || !in_array($edition, array('', 'harder', 'replacement'), true)
             || !hash_equals(self::csrf($actor, $date, $edition), $request->get_header('X-VV-Token'))) {
             return self::error('session', 403);
         }
@@ -144,6 +144,20 @@ final class VV_Game {
         return $data;
     }
 
+    private static function current_edition($date) {
+        if (count(VV_Store::replacement_snapshot($date, true)) === 10) {
+            return 'replacement';
+        }
+        return count(VV_Store::harder_snapshot($date, true)) === 10 ? 'harder' : '';
+    }
+
+    private static function edition_words($date, $edition) {
+        if ($edition === 'replacement') {
+            return VV_Store::replacement_snapshot($date);
+        }
+        return $edition === 'harder' ? VV_Store::harder_snapshot($date) : VV_Store::snapshot($date);
+    }
+
     public static function daily($request) {
         $now = VV_Store::date();
         $date = $now->format('Y-m-d');
@@ -151,15 +165,9 @@ final class VV_Game {
         $words = VV_Store::daily($date);
         $actor = self::actor(true);
         $player = self::player($date, $actor);
-        $edition = self::history($player)['edition'];
-        if (!$player || $edition === 'harder') {
-            $harder = VV_Store::harder_snapshot($date, true);
-            if (count($harder) === 10) {
-                $edition = 'harder';
-                $words = $harder;
-            } elseif ($edition === 'harder') {
-                $words = array();
-            }
+        $edition = $player ? self::history($player)['edition'] : self::current_edition($date);
+        if ($edition !== '') {
+            $words = self::edition_words($date, $edition);
         }
         if (count($words) !== 10) {
             return self::response(array('available' => false, 'date' => $date, 'next' => $next));
@@ -190,7 +198,11 @@ final class VV_Game {
         if ($date !== $today && !($date === $yesterday && $now->format('H:i') < '00:10' && $player)) {
             return self::error('expired', 409);
         }
-        $words = $edition === 'harder' ? VV_Store::harder_snapshot($date) : VV_Store::snapshot($date);
+        $expected = $player ? self::history($player)['edition'] : self::current_edition($date);
+        if ($expected !== $edition) {
+            return self::error('edition', 409);
+        }
+        $words = self::edition_words($date, $edition);
         if (count($words) !== 10) {
             return self::error('expired', 409);
         }
@@ -258,6 +270,7 @@ final class VV_Game {
                 break;
             }
             if ($written) {
+                do_action('dnevne_igre_daily_round_activity', 'vukov-vez', $actor, $date, $solved === 10, $solved === 10 ? $update['score'] : null);
                 return self::response(array('correct' => $correct) + self::summary($update + $player, $columns, $words));
             }
         }

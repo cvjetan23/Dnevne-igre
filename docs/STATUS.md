@@ -6,18 +6,20 @@ Pregled dopunjen 7. decembra 2026. Ovo je paket izvornog koda; Git izdanje ne pr
 
 | Dodatak | Verzija | Uključeni izvor |
 |---|---|---|
-| dnevne-igrice | 3.1.4 | poslednji raspoloživi lokalni izvor portala, admin panela, mejlova i statistike |
-| srbija-na-dlanu | 4.4.3 | poslednji lokalni izvor; stable tag usklađen sa zaglavljem |
-| vukov-vez | 1.3.1 | lokalni backend, uz javno dostupne produkcione `assets/game.js`, `assets/game.css` i `templates/game.php` vraćene u izvor |
+| dnevne-igrice | 3.1.7 | portal, ručni raspored u katalogu, prikaz najpopularnijih i atribucija spoljnih igara |
+| srbija-na-dlanu | 4.4.4 | ispravka dnevnog izazova Okruzi i pitanja o zastavama |
+| vukov-vez | 1.3.2 | zamena jedne reči u dnevnom izazovu i animacija konca između čvorova |
 | oko-kustosa | 1.3.1 | lokalni izvor sa tamnom temom i prelazom tema |
 | trag-krune | 1.4.1 | lokalni izvor sa bankom vladara i pitanjima u adminu |
-| pod-kljucem | 0.6.0 | 13 dnevnih kutija i tri vežbe, provereni hodovi i postepeno zatvaranje |
+| pod-kljucem | 0.7.0 | 13 dnevnih kutija i tri vežbe sa skrivenim mehanizmima |
 | dnevne-igre-prenos | 1.0.2 | opciona alatka za selidbu |
 | dnevne-igre-preusmerenja | 1.0.4 | opcioni stari preusmerivač |
 
 Prethodna istorija i grane repozitorijuma su očuvane. Stari ZIP-ovi i ranije verzije ostaju u istoriji. Novi paketi dolaze iz manifesta i objavljuju se u Releases.
 
 Zaseban dodatak za prečicu uklonjen je iz aktuelnog izvora i novih paketa. Ostaje u istoriji prethodnog izdanja. Zajednički site-wide snippet za stiker pripremljen je u `tools/site-snippets`; GitHub ZIP igre ga ne instalira automatski. Produkciona ugradnja se proverava zasebno.
+
+Ispravke dnevnog sadržaja važe 8. decembra 2026. po vremenu u Srbiji. Započete partije zadržavaju svoju verziju sadržaja i bodove. Kada u Okruzima nema potvrđene lokalne zastave, postavlja se geografsko pitanje o istom okrugu. U Vukovom vezu konac se iscrtava od izabranog čvora posle potvrde tačnog spoja. Sačuvani spojevi se prikazuju odmah pri nastavku, a smanjeni pokret važi i za nove spojeve.
 
 ## Šta proveravamo
 

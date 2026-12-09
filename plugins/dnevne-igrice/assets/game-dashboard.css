@@ -29,6 +29,8 @@
 .di-admin-path{font-size:.75rem;color:var(--di-board-muted);font-weight:400;white-space:nowrap;margin:.25rem 0}
 .di-admin-game-description{display:block;color:var(--di-board-muted);font-weight:400}
 .di-admin-table tbody>tr th a{font-weight:400}
+.di-catalogue-table thead th:not(:first-child),.di-catalogue-table tbody td{text-align:right}
+.di-admin-pager{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin-block-start:.8rem}
 .di-admin-status{min-width:12rem}
 .di-admin-status select[data-status=active]{background-color:#ecf9d5}
 .di-admin-status select[data-status=test]{background-color:#fff0d0}
@@ -36,6 +38,23 @@
 .di-admin-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:.8rem;margin-top:1rem}
 .di-admin-details h2{margin:.1rem 0 .35rem;color:var(--di-board-ink)}
 .di-admin-details p{margin:0}
+.di-order-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.9rem 0 .35rem}
+.di-order-toolbar label{font-weight:650}
+.di-order-toolbar input{width:min(100%,16rem);box-sizing:border-box}
+.di-order-toolbar .di-order-save{margin-inline-start:auto;background:#e3fb8d;border-color:#8ea649;color:#271741;font-weight:650}
+.di-order-toolbar .di-order-save:disabled{background:#f4f3f5;border-color:#ded9e4;color:#625b69}
+.di-order-status{min-height:1.5em}
+.di-order-list{max-height:min(58vh,35rem);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;margin:.35rem 0 0;padding:0;list-style:none;border:1px solid var(--di-board-line);border-radius:12px}
+.di-order-item{box-sizing:border-box;display:grid;grid-template-columns:2rem minmax(0,1fr) 4.2rem;align-items:center;gap:.55rem;min-height:3.25rem;padding:.35rem .6rem;margin:0;background:#fff;border-bottom:1px solid var(--di-board-line)}
+.di-order-item:last-child{border-bottom:0}
+.di-order-item:focus-within{background:var(--di-board-bg)}
+.di-order-item.ui-sortable-helper{border:1px solid #ae95d1;border-radius:8px;background:var(--di-board-bg);box-shadow:0 3px 14px #27174124}
+.di-order-placeholder{box-sizing:border-box;margin:0;background:#f3edf9;border:1px dashed #9978c5}
+.di-order-handle{display:grid;place-items:center;width:2rem;height:2.4rem;color:var(--di-board-purple);cursor:grab;touch-action:none}
+.di-order-handle:active{cursor:grabbing}
+.di-order-game{overflow-wrap:anywhere}
+.di-order-game small{display:block;color:var(--di-board-muted)}
+.di-order-item input{width:100%;box-sizing:border-box;text-align:center;font-variant-numeric:tabular-nums}
 .di-admin-guide{max-width:52rem}
 .di-admin-guide h2{font-size:1.4rem}
 .di-admin-guide p,.di-admin-guide li{color:var(--di-board-muted);line-height:1.55}
@@ -43,3 +62,43 @@
 .di-admin-guide summary{color:var(--di-board-ink);font-weight:700;cursor:pointer}
 .di-admin-guide ul{list-style:disc;padding-inline-start:1.35rem}
 .di-admin-guide summary:focus-visible{outline:2px solid #592cc5;outline-offset:4px}
+.di-analytics-table{min-width:43rem}
+.di-admin-table tbody>tr th .di-admin-game-name{font-weight:650}
+.di-game-status{display:inline-block;width:max-content;padding:.25rem .55rem;border-radius:6px;background:#f2edf9;color:#462768;font-size:.78rem;font-weight:650;white-space:nowrap}
+.di-game-status[data-status=active]{background:#edf8d8;color:#2e4e14}
+.di-game-status[data-status=test]{background:#fff1d7;color:#6a4800}
+.di-game-summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.65rem;margin:1rem 0}
+.di-game-summary>div{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.di-game-summary h2,.di-game-settings h2{margin:0;color:var(--di-board-ink);font-size:1.3rem}
+.di-game-summary nav,.di-game-tool-links{display:flex;flex-wrap:wrap;gap:.45rem}
+.di-game-timeline,.di-game-settings{padding:1rem;margin:1.05rem 0;background:#fff;border:1px solid var(--di-board-line);border-radius:14px}
+.di-game-timeline>.di-game-summary{margin-top:0}
+.di-game-timeline .di-report-details{margin-bottom:0}
+.di-report-details{margin:1rem 0;padding:.7rem .8rem;border:1px solid var(--di-board-line);border-radius:10px;background:#fff}
+.di-report-details summary{color:var(--di-board-ink);font-weight:650;cursor:pointer}
+.di-report-details[open] summary{margin-bottom:.65rem}
+.di-timeline-chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(11px,1fr);gap:.2rem;height:8rem;padding:.6rem;overflow:auto;background:var(--di-board-bg);border:1px solid var(--di-board-line);border-radius:8px}
+.di-timeline-column{display:flex;align-items:end;justify-content:center;gap:2px}
+.di-timeline-column span{display:block;width:42%;max-width:14px;height:var(--di-bar);background:#9773d3;border-radius:3px 3px 0 0}
+.di-timeline-column span+span{background:#456324}
+.di-timeline-legend{display:flex;gap:1rem;margin:.6rem 0;color:var(--di-board-muted)}
+.di-timeline-period{display:flex;justify-content:space-between;margin:.35rem 0;color:var(--di-board-muted);font-variant-numeric:tabular-nums}
+.di-timeline-legend span::before{content:'';display:inline-block;width:.6rem;height:.6rem;margin-inline-end:.35rem;background:#9773d3;border-radius:2px}
+.di-timeline-legend span+span::before{background:#456324}
+.di-game-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:.85rem;margin:1rem 0}
+.di-game-settings-grid>div{padding:.8rem;background:var(--di-board-bg);border:1px solid var(--di-board-line);border-radius:10px}
+.di-game-settings h3{margin:.25rem 0 .6rem;color:var(--di-board-ink)}
+.di-game-settings .description{margin:.55rem 0 0}
+.di-admin-hub .button-primary{background:#592cc5;border-color:#592cc5;color:#fff}
+.di-admin-hub .button-primary:hover,.di-admin-hub .button-primary:focus{background:#45249b;border-color:#45249b;color:#fff}
+.di-game-tool-heading{display:flex;align-items:center;gap:.8rem;margin:.75rem 0 .55rem}
+.di-game-tool-links .di-tool-current{background:#e3fb8d;border-color:#8ea649;color:#271741}
+.di-workspace-tools{padding-bottom:.85rem;border-bottom:1px solid var(--di-board-line)}
+.di-filter-field{display:flex;align-items:center;gap:.45rem;min-width:0}
+@media(max-width:600px){
+    .di-admin-filter{align-items:end}
+    .di-filter-field{flex:1;min-width:8.5rem;flex-direction:column;align-items:stretch;gap:.25rem}
+    .di-filter-field select,.di-filter-field input{width:100%;min-width:0}
+    .di-analytics-table :is(thead th:first-child,th[scope=row]){position:sticky;inset-inline-start:0;z-index:1;background:#fff;border-inline-end:1px solid var(--di-board-line)}
+    .di-analytics-table thead th:first-child{background:var(--di-board-bg)}
+}
