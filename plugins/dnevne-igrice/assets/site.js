@@ -45,33 +45,8 @@
         };
     });
     const grid = document.getElementById('igre');
-    const clickApi = grid.dataset.clickApi && new URL(grid.dataset.clickApi, location.href);
-    const clickStorageKey = 'dnevne-igre-katalog-posetilac';
-    const clickLifetime = Number(grid.dataset.clickDays) * 86400000;
-    const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
-    let visitor;
-
-    function browserId() {
-        const now = Date.now();
-        if (!visitor) {
-            try { visitor = JSON.parse(localStorage.getItem(clickStorageKey)); } catch {}
-        }
-        if (!visitor || typeof visitor.id !== 'string' || !/^[a-f0-9]{32}$/.test(visitor.id) || !(visitor.expires > now)) {
-            visitor = {id: randomId()};
-        }
-        visitor.expires = now + clickLifetime;
-        try { localStorage.setItem(clickStorageKey, JSON.stringify(visitor)); } catch {}
-        return visitor.id;
-    }
-
     function recordClick(game) {
-        if (clickApi?.origin !== location.origin || !game || !window.crypto?.getRandomValues || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
-        const data = JSON.stringify({game, visitor: browserId(), click: randomId()});
-        const body = new Blob([data], {type: 'application/json'});
-        try {
-            if (navigator.sendBeacon?.(clickApi, body)) return;
-        } catch {}
-        fetch(clickApi, {method: 'POST', body, keepalive: true, credentials: 'same-origin'}).catch(() => {});
+        window.diCatalogueClick?.(grid.dataset.clickApi, game);
     }
 
     function trackCardClick(event) {

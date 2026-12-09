@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Srbija na dlanu
  * Description: Dnevna geografska igra i vežbanje za okruge, opštine, naselja, reke i planine. Shortcode: [srbija_na_dlanu]
- * Version: 4.4.4
+ * Version: 4.4.5
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Srbija na dlanu
@@ -11,7 +11,7 @@
  */
 
 defined('ABSPATH') || exit;
-define('SND_VERSION', '4.4.4');
+define('SND_VERSION', '4.4.5');
 define('SND_DIR', plugin_dir_path(__FILE__));
 define('SND_URL', plugin_dir_url(__FILE__));
 
@@ -158,6 +158,11 @@ add_filter('dnevne_igre_native_games', static function ($games) {
         $games['srbija-na-dlanu'] = array(
             'name' => SND_Settings::get('app_name'),
             'url' => get_permalink($pages['home']),
+            'admin_pages' => array(
+                'snd-settings'=>'Pravila i izgled', 'srbija-na-dlanu'=>'Teritorije i slike', 'snd-explore'=>'Geografski katalozi',
+                'snd-games'=>'Istorija partija', 'snd-players'=>'Igrači i progres', 'snd-analytics'=>'Napredna geografska analitika',
+                'snd-translations'=>'Prevodi', 'snd-google-identity'=>'Google veza Srbije na dlanu',
+            ),
         );
     }
     return $games;

@@ -11,12 +11,14 @@ try{
  update_option('dnevne_igrice_native_game_status_'.PK_SLUG,'inactive',false);$actor=pk_guest();pk_check(pk_call('bootstrap')->get_status()===404,'Inactive API forbidden');
  update_option('dnevne_igrice_native_game_status_'.PK_SLUG,'test',false);pk_check(pk_call('bootstrap')->get_status()===404,'Test API forbidden to guest');
  update_option('dnevne_igrice_native_game_status_'.PK_SLUG,'active',false);
+ $unified_before = DI_Game_Analytics::report(1, PK_SLUG)[PK_SLUG] ?? array();
  $p=PK_Content::get('prvi-kljuc',1);$key=$wpdb->get_var('SELECT puzzle_key FROM '.PK_Content::table('puzzles')." WHERE puzzle_id='prvi-kljuc' AND revision=1");$wpdb->replace($schedule,array('day_key'=>$day,'puzzle_key'=>$key,'fallback'=>0));
  $page=pk_page();pk_install();pk_check(pk_page()===$page,'Reinstall preserves page');pk_check(pk_active(),'Reinstall preserves status');pk_check(count(PK_Content::all())>=13&&count(PK_Content::all(true))>=3,'Thirteen daily puzzles and three exercises');
  pk_check(PK_Content::day($day)['version'] === 1,'Upgrade retains a locked schedule entry');
  $boot=pk_call('bootstrap');pk_check($boot->get_data()['preview']['status']==='not_started','Read-only scene preview');pk_check(!isset($boot->get_data()['preview']['parts'][0]['tool'],$boot->get_data()['preview']['parts'][0]['actions']),'Preview does not leak rules');pk_check(pk_call('bootstrap?preview=bad')->get_status()===403,'Guest cannot request admin preview');pk_check($boot->get_status()===200,'Bootstrap');pk_check(!PK_Store::native($actor,$day),'Loading not a round start');
  $start=pk_call('start','POST',array('mode'=>'daily'));pk_check($start->get_status()===200,'Start');$r=$start->get_data();$ids[]=$r['id'];$r0=$r;
  pk_check(pk_call('start','POST',array('mode'=>'daily'))->get_data()['id']===$r['id'],'Start idempotent');pk_check(!isset($r['win'],$r['solution'],$r['snapshot']),'Private rules hidden');pk_check(count($r['parts'])===2,'Hidden pin absent');
+ pk_check((DI_Game_Analytics::report(1, PK_SLUG)[PK_SLUG] ?? array()) === $unified_before, 'Opening the box scene and initializing the round do not count a first move');
  $blocked=pk_call('action','POST',pk_cmd($r,'move',array('part'=>'lid','target'=>1)));pk_check($blocked->get_status()===422,'Blocked move');pk_check(PK_Store::view(PK_Store::row($r['id']))['moves']===0,'Blocked not counted');
  $cmd=pk_cmd($r,'move',array('part'=>'slide','target'=>1));$reply=pk_call('action','POST',$cmd);pk_check($reply->get_status()===200,'Valid move');$r=$reply->get_data();pk_check(count($r['parts'])===3,'Hidden pin revealed');pk_check(pk_call('action','POST',$cmd)->get_data()===$r,'Receipt replay exact');
  pk_check(pk_call('action','POST',pk_cmd($r0,'heartbeat'))->get_status()===409,'Stale second tab');
@@ -75,12 +77,22 @@ try{
  pk_check(end($closed['motionPath'])===PK_Engine::initial($puzzle),'Closing ends at initial pose');
  pk_check(pk_call('action','POST',$closing)->get_data()===$closed,'Closing animation receipt is idempotent');
  pk_check(!isset(pk_call('state?id='.$test['id'])->get_data()['motionPath']),'No old motion sequence when reading state');
+ $unified = DI_Game_Analytics::report(1, PK_SLUG)[PK_SLUG];
+ pk_check($unified['started'] - ($unified_before['started'] ?? 0) === 1
+     && $unified['finished'] - ($unified_before['finished'] ?? 0) === 1
+     && $unified['points'] - ($unified_before['points'] ?? 0) === 65, 'Only the persisted moves and score of the official round enter the unified report');
  $bad=PK_API::permit(new WP_REST_Request('POST','/pod-kljucem/v1/start'));pk_check(is_wp_error($bad),'CSRF refused');
  // DST day boundary is based on the configured IANA zone, not a fixed24h offset.
  foreach(array('2026-03-29'=>23,'2026-10-25'=>25) as $d=>$hours){$a=new DateTimeImmutable($d,new DateTimeZone('Europe/Belgrade'));pk_check(($a->modify('+1 day')->getTimestamp()-$a->getTimestamp())/3600===$hours,'DST'.$d);}
  echo "PASS $checks WordPress/REST checks; analytics2started/1completed/50%.\n";
 }finally{
  update_option('dnevne_igrice_native_game_status_'.PK_SLUG,$oldStatus,false);if($oldSchedule)$wpdb->replace($schedule,$oldSchedule);else $wpdb->delete($schedule,array('day_key'=>$day));
- foreach($ids as $id){$wpdb->delete(PK_Content::table('receipts'),array('round_id'=>$id));$wpdb->delete($table,array('round_id'=>$id));$wpdb->delete(DI_Game_Stats::table(),array('game_key'=>PK_SLUG,'round_key'=>DI_Game_Stats::round_key(PK_SLUG,$id,$day)));}
+ foreach ($ids as $id) {
+     $wpdb->delete(PK_Content::table('receipts'), array('round_id'=>$id));
+     $wpdb->delete($table, array('round_id'=>$id));
+     $wpdb->delete(DI_Game_Stats::table(), array('game_key'=>PK_SLUG, 'round_key'=>DI_Game_Stats::round_key(PK_SLUG, $id, $day)));
+     $key = hash_hmac('sha256', 'di-game-play:' . PK_SLUG . ':' . $day . ':' . $id, wp_salt('auth'));
+     $wpdb->delete($wpdb->prefix . 'di_game_play', array('game_key'=>PK_SLUG, 'round_key'=>$key));
+ }
  if($user){require_once ABSPATH.'wp-admin/includes/user.php';wp_delete_user($user);}wp_set_current_user(0);
 }

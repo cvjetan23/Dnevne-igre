@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Vukov vez
  * Description: Dnevna igra spojnica sa starim srpskim rečima. Putanja: /vukov-vez/.
- * Version: 1.3.2
+ * Version: 1.3.3
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Đorđe Cvjetan
@@ -10,7 +10,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('VV_VERSION', '1.3.2');
+define('VV_VERSION', '1.3.3');
 define('VV_DIR', plugin_dir_path(__FILE__));
 require VV_DIR . 'includes/store.php';
 require VV_DIR . 'includes/game.php';
@@ -83,7 +83,7 @@ add_filter('dnevne_igre_native_games', static function ($games) {
     if ($id && get_post_status($id) === 'publish') {
         $games['vukov-vez'] = array('name' => 'Vukov vez', 'url' => get_permalink($id),
             'description' => 'Otkrij stare srpske reči i poveži ih sa njihovim značenjima.',
-            'category' => 'reci', 'symbol' => '◇');
+            'category' => 'reci', 'symbol' => '◇', 'admin_pages'=>array('vukov-vez'=>'Banka reči i dnevni setovi'));
     }
     return $games;
 });

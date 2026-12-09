@@ -8,9 +8,9 @@ final class DI_Game_Dashboard {
         if (dnevne_igrice_is_legacy_site()) {
             return;
         }
-        $screen = add_submenu_page('edit.php?post_type=di_game', 'Naše igre', 'Naše igre', 'manage_options', self::SLUG, array(__CLASS__, 'render'));
+        $screen = add_submenu_page(DI_Game_Admin::PARENT, 'Naše igre', 'Naše igre', 'manage_options', self::SLUG, array(__CLASS__, 'render'), 0);
         add_action('load-' . $screen, static function () {
-            wp_enqueue_style('di-game-dashboard', plugins_url('assets/game-dashboard.css', __FILE__), array(), DNEVNE_IGRICE_VERSION);
+            self::styles();
             if (($_GET['tab'] ?? '') === 'redosled') {
                 wp_enqueue_script('di-catalogue-order', plugins_url('assets/catalogue-order.js', __FILE__),
                     array('jquery-ui-sortable', 'jquery-touch-punch'), DNEVNE_IGRICE_VERSION, true);
@@ -18,11 +18,19 @@ final class DI_Game_Dashboard {
         });
     }
 
+    public static function styles() {
+        wp_enqueue_style('di-game-dashboard', plugins_url('assets/game-dashboard.css', __FILE__), array(), DNEVNE_IGRICE_VERSION);
+    }
+
     private static function url($args = array()) {
         return add_query_arg(array('post_type'=>'di_game', 'page'=>self::SLUG) + $args, admin_url('edit.php'));
     }
 
-    private static function period($value) {
+    public static function game_url($slug, $days = 7, $args = array()) {
+        return self::url(array('tab'=>'igra', 'game'=>$slug, 'days'=>$days) + $args);
+    }
+
+    public static function period($value) {
         return is_scalar($value) && in_array((string) $value, array('1','7','30','90'), true) ? (int) $value : 7;
     }
 
@@ -42,7 +50,7 @@ final class DI_Game_Dashboard {
             clean_post_cache($games[$game]['page_id']);
             do_action('dnevne_igrice_game_status_changed', $game, $status);
         }
-        wp_safe_redirect(self::url(array('days'=>self::period($_POST['days'] ?? null), 'saved'=>$game)));
+        wp_safe_redirect(self::game_url($game, self::period($_POST['days'] ?? null), array('saved'=>$game)) . '#di-game-settings');
         exit;
     }
 
@@ -87,38 +95,41 @@ final class DI_Game_Dashboard {
         return hash('sha256', wp_json_encode($order));
     }
 
-    private static function percent($finished, $started) {
-        return $started ? number_format_i18n(100 * $finished / $started, 1) . '%' : '—';
+    public static function navigation($tab) {
+        $links = array(
+            'igra'=>array('Igre i analitika', self::url()),
+            'klikovi'=>array('Klikovi iz kataloga', self::url(array('tab'=>'klikovi'))),
+            'redosled'=>array('Redosled kataloga', self::url(array('tab'=>'redosled'))),
+            'obrazac'=>array('Obrazac za novu igru', self::url(array('tab'=>'obrazac'))),
+        );
+        $accounts = DI_Game_Admin::page_url(DI_Game_Admin::ACCOUNTS);
+        if ($accounts) { $links['nalozi'] = array('Nalozi', $accounts); }
+        echo '<nav class="di-admin-tabs" aria-label="Dnevne igre">';
+        foreach ($links as $key=>list($label, $url)) {
+            printf('<a href="%s"%s>%s</a>', esc_url($url), $key === $tab ? ' aria-current="page"' : '', esc_html($label));
+        }
+        echo '</nav>';
     }
 
     public static function render() {
-        if (!current_user_can('manage_options')) {
-            return;
-        }
-        $tab = $_GET['tab'] ?? '';
-        $guide = $tab === 'obrazac';
-        $catalogue = $tab === 'klikovi';
-        $order = $tab === 'redosled';
+        if (!current_user_can('manage_options')) { return; }
+        $tab = is_string($_GET['tab'] ?? null) ? sanitize_key(wp_unslash($_GET['tab'])) : '';
         ?>
         <div class="wrap di-admin-hub">
             <header class="di-admin-hero">
                 <div class="di-admin-heading">
                     <img src="<?php echo esc_url(plugins_url('assets/favicon.png', __FILE__)); ?>" alt="" width="46" height="46">
-                    <div><h1>Naše igre</h1><p>Statusi igara, partije i klikovi iz kataloga.</p></div>
+                    <div><h1>Naše igre</h1><p>Analitika, sadržaj i podešavanja igara.</p></div>
                 </div>
             </header>
             <hr class="wp-header-end">
-            <nav class="di-admin-tabs" aria-label="Naše igre">
-                <a href="<?php echo esc_url(self::url()); ?>"<?php if (!$guide && !$catalogue && !$order) : ?> aria-current="page"<?php endif; ?>>Igre i analitika</a>
-                <a href="<?php echo esc_url(self::url(array('tab'=>'klikovi'))); ?>"<?php if ($catalogue) : ?> aria-current="page"<?php endif; ?>>Klikovi iz kataloga</a>
-                <a href="<?php echo esc_url(self::url(array('tab'=>'redosled'))); ?>"<?php if ($order) : ?> aria-current="page"<?php endif; ?>>Redosled kataloga</a>
-                <a href="<?php echo esc_url(self::url(array('tab'=>'obrazac'))); ?>"<?php if ($guide) : ?> aria-current="page"<?php endif; ?>>Obrazac za novu igru</a>
-            </nav>
-            <?php if ($guide) {
+            <?php
+            self::navigation(in_array($tab, array('klikovi', 'redosled', 'obrazac'), true) ? $tab : 'igra');
+            if ($tab === 'obrazac') {
                 require __DIR__ . '/game-guide.php';
-            } elseif ($catalogue) {
+            } elseif ($tab === 'klikovi') {
                 self::render_catalogue();
-            } elseif ($order) {
+            } elseif ($tab === 'redosled') {
                 self::render_catalogue_order();
             } else {
                 self::render_games();
@@ -186,7 +197,7 @@ final class DI_Game_Dashboard {
         <?php
     }
 
-    private static function render_filter($days, $search = null) {
+    private static function render_filter($days, $search = null, $slug = null, $games = array()) {
         $catalogue = $search !== null;
         $periods = array(1=>'Danas', 7=>'Poslednjih 7 dana', 30=>'Poslednjih 30 dana');
         if (!$catalogue) { $periods[90] = 'Poslednjih 90 dana'; }
@@ -198,6 +209,16 @@ final class DI_Game_Dashboard {
                 <input type="hidden" name="tab" value="klikovi">
                 <label for="di-catalogue-search">Igra ili autor</label>
                 <input id="di-catalogue-search" type="search" name="igra" value="<?php echo esc_attr($search); ?>">
+            <?php endif; ?>
+            <?php if ($slug !== null) : ?>
+                <input type="hidden" name="tab" value="igra">
+                <label for="di-report-game">Igra</label>
+                <select id="di-report-game" name="game">
+                    <option value="">Sve naše igre</option>
+                    <?php foreach ($games as $key=>$game) : ?>
+                        <option value="<?php echo esc_attr($key); ?>"<?php selected($slug, $key); ?>><?php echo esc_html($game['name']); ?></option>
+                    <?php endforeach; ?>
+                </select>
             <?php endif; ?>
             <label for="di-stats-days">Period</label>
             <select id="di-stats-days" name="days">
@@ -243,7 +264,7 @@ final class DI_Game_Dashboard {
             <div><dt>Ukupno klikova</dt><dd><?php echo esc_html(number_format_i18n($report['clicks'])); ?></dd></div>
             <div><dt>Različiti pregledači</dt><dd><?php echo esc_html(number_format_i18n($report['visitors'])); ?></dd></div>
         </dl>
-        <p class="di-admin-explainer">Ponavljanja ulaze u ukupne klikove. Za svaku igru pregledač se broji jednom u izabranom periodu. Obuhvaćene su kartice kataloga i dugme „Zaigraj nasumično“. Broj odigranih partija autorskih igara je u kartici „Igre i analitika“.</p>
+        <p class="di-admin-explainer">Ponavljanja ulaze u ukupne klikove. Za svaku igru pregledač se broji jednom u izabranom periodu. Obuhvaćene su kartice kataloga i dugme „Zaigraj nasumično“. Za otvaranja i partije naših igara pogledaj karticu „Igre i analitika“.</p>
         <div class="di-admin-table-wrap" tabindex="0" role="region" aria-label="Klikovi po igri">
             <table class="di-admin-table di-catalogue-table">
                 <caption class="screen-reader-text">Klikovi iz kataloga po igri</caption>
@@ -273,72 +294,22 @@ final class DI_Game_Dashboard {
     private static function render_games() {
         $games = DI_Game_Hub::games();
         $days = self::period($_GET['days'] ?? null);
-        $stats = DI_Game_Stats::all($days);
-        $started = $finished = 0;
-        foreach ($games as $slug=>$game) {
-            $started += (int) ($stats[$slug]->started ?? 0);
-            $finished += (int) ($stats[$slug]->finished ?? 0);
+        $slug = is_string($_GET['game'] ?? null) ? sanitize_key(wp_unslash($_GET['game'])) : '';
+        $game = $games[$slug] ?? null;
+        $saved = is_string($_GET['saved'] ?? null) ? sanitize_key(wp_unslash($_GET['saved'])) : '';
+        if ($game && $saved === $slug) {
+            $label = DI_Game_Hub::STATUSES[DI_Game_Hub::status($slug)];
+            echo '<p class="di-admin-notice" role="status">' . esc_html(sprintf('Status igre „%s“ je sačuvan. Trenutno je „%s“.', $game['name'], $label)) . '</p>';
         }
-        $last_saved = isset($_GET['saved']) && is_string($_GET['saved']) ? sanitize_key(wp_unslash($_GET['saved'])) : '';
-        ?>
-        <?php if (isset($games[$last_saved])) : ?>
-            <p class="di-admin-notice" role="status"><?php echo esc_html('Status igre „' . $games[$last_saved]['name'] . '“ je sačuvan.'); ?></p>
-        <?php endif; ?>
-        <?php self::render_filter($days); ?>
-        <dl class="di-admin-totals">
-            <div><dt>Započete partije</dt><dd><?php echo esc_html(number_format_i18n($started)); ?></dd></div>
-            <div><dt>Završene partije</dt><dd><?php echo esc_html(number_format_i18n($finished)); ?></dd></div>
-            <div><dt>Stopa završavanja</dt><dd><?php echo esc_html(self::percent($finished, $started)); ?></dd></div>
-        </dl>
-        <p class="di-admin-explainer">Završene partije se računaju među partijama započetim u izabranom periodu. Vremenska zona je Europe/Belgrade.</p>
-        <div class="di-admin-table-wrap" tabindex="0" role="region" aria-label="Statusi i statistika igara">
-            <table class="di-admin-table">
-                <caption class="screen-reader-text">Autorske igre i broj partija</caption>
-                <thead><tr><th scope="col">Igra</th><th scope="col">Započete</th><th scope="col">Završene</th><th scope="col">Nezavršene</th><th scope="col">Stopa završavanja</th><th scope="col">Status objave</th></tr></thead>
-                <tbody>
-                <?php foreach ($games as $slug=>$game) :
-                    $status = DI_Game_Hub::status($slug);
-                    $start = (int) ($stats[$slug]->started ?? 0);
-                    $done = (int) ($stats[$slug]->finished ?? 0);
-                    $id = 'di-game-status-' . $slug; ?>
-                    <tr>
-                        <th scope="row">
-                            <span class="di-admin-game-name"><?php echo esc_html($game['name']); ?></span>
-                            <span class="di-admin-path"><?php echo esc_html(wp_parse_url($game['url'], PHP_URL_PATH)); ?></span>
-                            <?php if ($status === 'active') : ?><a href="<?php echo esc_url($game['url']); ?>" target="_blank" rel="noopener">Otvori stranicu ↗</a><?php endif; ?>
-                            <?php if ($status === 'test' && $game['description']) : ?><span class="di-admin-game-description"><?php echo esc_html($game['description']); ?></span><?php endif; ?>
-                        </th>
-                        <td><?php echo esc_html(number_format_i18n($start)); ?></td>
-                        <td><?php echo esc_html(number_format_i18n($done)); ?></td>
-                        <td><?php echo esc_html(number_format_i18n(max(0, $start - $done))); ?></td>
-                        <td><?php echo esc_html(self::percent($done, $start)); ?></td>
-                        <td>
-                            <form class="di-admin-status" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
-                                <input type="hidden" name="action" value="di_save_game_status">
-                                <input type="hidden" name="game" value="<?php echo esc_attr($slug); ?>">
-                                <input type="hidden" name="days" value="<?php echo esc_attr($days); ?>">
-                                <?php wp_nonce_field('di_save_game_status_' . $slug); ?>
-                                <label class="screen-reader-text" for="<?php echo esc_attr($id); ?>"><?php echo esc_html('Status igre ' . $game['name']); ?></label>
-                                <select name="status" id="<?php echo esc_attr($id); ?>" data-status="<?php echo esc_attr($status); ?>">
-                                    <?php foreach (DI_Game_Hub::STATUSES as $value=>$label) : ?>
-                                        <option value="<?php echo esc_attr($value); ?>"<?php selected($status, $value); ?>><?php echo esc_html($label); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <button type="submit" class="button">Sačuvaj</button>
-                            </form>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                <?php if (!$games) : ?><tr><td colspan="6">Nema registrovanih autorskih igara.</td></tr><?php endif; ?>
-                </tbody>
-            </table>
-        </div>
-        <div class="di-admin-details">
-            <section><h2>Statusi</h2><p>Aktivna igra je dostupna za igranje. Igre u testiranju i neaktivne igre vidljive su ovde administratorima. Nove igre se instaliraju kao neaktivne.</p></section>
-            <section><h2>Obuhvat analitike</h2><p>Srbija na dlanu i Vukov vez koriste postojeću istoriju i njene rokove čuvanja. Za Oko kustosa i buduće igre koje koriste zajedničko beleženje brojevi počinju od uključivanja analitike. Broj partija meri aktivnost u igri. Za igre drugih autora dostupne su samo veze iz kataloga.</p></section>
-        </div>
-        <?php
+        self::render_filter($days, null, $game ? $slug : '', $games);
+        if ($game) {
+            DI_Game_Reports::game($slug, $game, $days);
+            DI_Game_Admin::settings($slug, $game, $days);
+        } else {
+            DI_Game_Reports::overview($games, $days);
+        }
     }
+
 }
 
 add_action('admin_menu', array('DI_Game_Dashboard','register'));
@@ -347,7 +318,8 @@ add_action('admin_post_di_save_catalogue_order', array('DI_Game_Dashboard','save
 // Initialize the management page and tables after updating an already active plugin.
 add_action('admin_init', static function () {
     if (current_user_can('manage_options') && !dnevne_igrice_is_legacy_site()
-        && (DI_Game_Hub::public_directory_exists() || !DI_Catalogue_Clicks::ready() || (int) get_option(DI_Game_Stats::SCHEMA) < DI_Game_Stats::VERSION
+        && (DI_Game_Hub::public_directory_exists() || !DI_Catalogue_Clicks::ready() || !DI_Game_Analytics::ready()
+            || (int) get_option(DI_Game_Stats::SCHEMA) < DI_Game_Stats::VERSION
             || get_option(DI_Game_Hub::STATUS_OPTION, null) === null)) {
         DI_Game_Hub::install((bool) dnevne_igrice_page_id());
     }

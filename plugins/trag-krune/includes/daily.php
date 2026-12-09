@@ -369,6 +369,7 @@ final class TK_Daily {
             }
         }
 
+        $previous_revision = (int) $row->revision;
         if ($change) {
             $row = self::update_round($table, $lookup, $row, array('day_key'=>$date, 'identity_key'=>$actor), $command, $requested, $choice);
             if (is_wp_error($row)) {
@@ -378,6 +379,9 @@ final class TK_Daily {
 
         $state = self::state($id, $date, $row, $edition);
         $finished = $state['answered'] === self::TOTAL;
+        if (!$preview && (int) $row->revision > $previous_revision && ($command === 'answer' || $finished)) {
+            do_action('dnevne_igre_daily_round_activity', TK_SLUG, $id, $date, $finished, $finished ? $state['score'] : null);
+        }
         if (!$preview && ($starting || !$change || $finished) && function_exists('dnevne_igrice_record_round')) {
             dnevne_igrice_record_round(TK_SLUG, $id, $date, $finished, $finished ? $state['score'] : null);
         }

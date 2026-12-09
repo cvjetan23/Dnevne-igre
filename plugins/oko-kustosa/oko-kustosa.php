@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Oko kustosa
  * Description: Dnevni kviz o srpskom slikarstvu. Putanja: /oko-kustosa/.
- * Version: 1.3.1
+ * Version: 1.3.2
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Đorđe Cvjetan
@@ -10,7 +10,7 @@
  */
 
 defined('ABSPATH') || exit;
-define('OKO_VERSION', '1.3.1');
+define('OKO_VERSION', '1.3.2');
 require_once __DIR__ . '/game.php';
 require_once __DIR__ . '/rounds.php';
 require_once __DIR__ . '/seo.php';

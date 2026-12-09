@@ -109,10 +109,21 @@ final class SND_API {
         try {
             $s = SND_Game::load($token); if (is_wp_error($s)) { return $s; }
             if (!is_numeric($request->get_param('revision')) || (int) $request->get_param('revision') !== $s['revision']) { return new WP_Error('snd_stale', 'Partija je promenjena u drugom prozoru. Prikaz će biti osvežen.', array('status' => 409)); }
-            $r = SND_Game::act($s, $request->get_param('action'), $request->get_param('value'));
+            $action = $request->get_param('action');
+            $r = SND_Game::act($s, $action, $request->get_param('value'));
             if (is_wp_error($r)) { return $r; }
             $record = SND_Progress::record($s); if (is_wp_error($record)) { return $record; }
             SND_Game::persist($token, $s);
+            $challenge = $s['challenge'];
+            $finished = $s['stage'] === 'complete';
+            if (class_exists('DI_Game_Hub') && $challenge['mode'] === 'daily' && SND_Analytics::enabled((int) ($s['owner'] ?? 0))
+                && ($finished || in_array($action, array('guess', 'giveup', 'answer', 'skip'), true))) {
+                $slug = DI_Game_Hub::geographic_games()[$challenge['kind']][0] ?? '';
+                if ($slug) {
+                    $score = $finished ? SND_Scoring::calculate($s) : null;
+                    do_action('dnevne_igre_daily_round_activity', $slug, $s['game_id'], $challenge['date'], $finished, $score['total'] ?? null);
+                }
+            }
             return self::game_response($token, $s);
         } finally { SND_Lock::release($key,$lease); }
     }

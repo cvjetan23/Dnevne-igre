@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Dnevne igre
  * Description: Katalog dnevnih igara, kvizova i logičkih izazova.
- * Version: 3.1.7
+ * Version: 3.2.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Text Domain: dnevne-igrice
@@ -17,10 +17,13 @@ require_once __DIR__ . '/mail.php';
 require_once __DIR__ . '/game-hub.php';
 require_once __DIR__ . '/game-stats.php';
 require_once __DIR__ . '/catalogue-clicks.php';
+require_once __DIR__ . '/game-analytics.php';
 require_once __DIR__ . '/daily-scores.php';
+require_once __DIR__ . '/game-reports.php';
+require_once __DIR__ . '/game-admin.php';
 require_once __DIR__ . '/game-dashboard.php';
 
-define('DNEVNE_IGRICE_VERSION', '3.1.7');
+define('DNEVNE_IGRICE_VERSION', '3.2.0');
 foreach (array('security','players','accounts','views','google-identity','admin') as $module) require_once __DIR__.'/accounts/'.$module.'.php';
 
 function dnevne_igrice_is_legacy_site() {

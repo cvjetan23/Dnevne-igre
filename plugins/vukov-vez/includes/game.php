@@ -270,6 +270,7 @@ final class VV_Game {
                 break;
             }
             if ($written) {
+                do_action('dnevne_igre_daily_round_activity', 'vukov-vez', $actor, $date, $solved === 10, $solved === 10 ? $update['score'] : null);
                 return self::response(array('correct' => $correct) + self::summary($update + $player, $columns, $words));
             }
         }

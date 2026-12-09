@@ -262,8 +262,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             <p class="results" id="rezultati" role="status"></p>
         </div>
         <div class="game-grid" id="igre" data-nosnippet<?php if (DI_Catalogue_Clicks::ready() && !dnevne_igrice_is_legacy_site()) : ?>
-            data-click-api="<?php echo esc_url(rest_url(DI_Catalogue_Clicks::ROUTE)); ?>"
-            data-click-days="<?php echo esc_attr(DI_Catalogue_Clicks::RETENTION_DAYS); ?>"<?php endif; ?>>
+            data-click-api="<?php echo esc_url(rest_url(DI_Catalogue_Clicks::ROUTE)); ?>"<?php endif; ?>>
             <?php foreach ($catalogue as $game) :
                 $category = $categories[$game['category']];
                 $link = dnevne_igrice_game_link($game['url']);

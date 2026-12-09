@@ -56,7 +56,7 @@ final class DI_Catalogue_Clicks {
         $site = (string) $request->get_header('sec-fetch-site');
         if (($site !== '' && $site !== 'same-origin') ||
             ($origin === '' ? $site !== 'same-origin' : $origin !== DI_Google_Identity::origin())) {
-            return new WP_Error('di_catalogue_origin', 'Zahtev mora da potiče sa kataloga.', array('status' => 403));
+            return new WP_Error('di_catalogue_origin', 'Zahtev mora da potiče sa ovog sajta.', array('status' => 403));
         }
         return true;
     }
@@ -159,7 +159,7 @@ final class DI_Catalogue_Clicks {
     public static function privacy_notice($content) {
         if (!self::ready() || !is_privacy_policy() || !in_the_loop() || !is_main_query()) { return $content; }
         return $content . '<h2>Statistika klikova u katalogu</h2><p>Za statistiku otvaranja igara koristimo nasumičnu '
-            . 'oznaku pregledača iz lokalne memorije koja važi 30 dana od poslednjeg klika. Čuvamo datum, oznaku igre i heširane oznake klika '
+            . 'oznaku pregledača iz lokalne memorije koja važi 30 dana od poslednje merene aktivnosti. Čuvamo datum, oznaku igre i heširane oznake klika '
             . 'i pregledača do 30 dana. Brojevi se prikazuju zbirno u administraciji. Pregledači sa uključenim '
             . 'Global Privacy Control ili Do Not Track signalom preskaču ovo beleženje.</p>';
     }

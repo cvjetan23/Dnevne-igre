@@ -10,6 +10,7 @@ Kopiraj ovaj obrazac u issue/PR nove igre. Uz svaku stavku upiši odgovor, link 
 - [ ] Formula bodovanja na skali 0–100. Koliko vredi tačan odgovor, greška i trag? Objasniti granice i zaokruživanje.
 - [ ] Jedan dnevni izazov, isti za sve, datum po Europe/Belgrade. Šta se događa sa otvorenom partijom u ponoć i tokom promene letnjeg vremena?
 - [ ] Jasno odvojen režim vežbe ako postoji; vežba i admin test ne ulaze u dnevnu statistiku.
+- [ ] Posle čuvanja prihvaćenog poteza javne dnevne partije pozvati WordPress akciju `dnevne_igre_daily_round_activity` sa ključem igre, stabilnim ID-jem partije, datumom izazova, indikatorom završetka i potvrđenim poenima. Pregled i inicijalizacija bez poteza ne emituju ovaj događaj. Postojeće administratorske alate navesti kroz `admin_pages` u registraciji igre.
 - [ ] Rezultat posle osvežavanja, zatvaranja taba i ponovne posete. Nema druge dnevne partije za isti identitet običnim osvežavanjem.
 
 ## Pitanja i izvori

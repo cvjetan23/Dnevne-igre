@@ -35,7 +35,7 @@ function dnevne_igrice_register_games() {
             'add_new' => 'Dodaj igru',
             'add_new_item' => 'Dodaj dnevnu igru',
             'edit_item' => 'Izmeni igru',
-            'all_items' => 'Sve igre',
+            'all_items' => 'Katalog igara',
             'search_items' => 'Pretraži igre',
             'not_found' => 'Nema pronađenih igara.',
             'not_found_in_trash' => 'Korpa je prazna.',

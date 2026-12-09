@@ -1,5 +1,11 @@
 # Beleške repozitorijuma
 
+## Portal 3.2.0 — objedinjena analitika i administracija igara
+
+- Zajedničko merenje otvaranja, prihvaćenih poteza i završetaka dnevnih partija. Pregled po igri, dnevni grafikon i CSV nalaze se u „Naše igre“.
+- Statusi i postojeći urednički alati dostupni su iz istog WordPress menija. Prethodni izveštaji ostaju dostupni.
+- Događaje igre šalju Srbija na dlanu 4.4.5, Vukov vez 1.3.3, Oko kustosa 1.3.2, Trag krune 1.4.2 i Pod ključem 0.7.1.
+
 ## Pod ključem 0.7.0 — skriveni mehanizmi
 
 - Dvanaest dnevnih kutija i tri vežbe dobile su nove revizije sa oblogama, uvučenim hvatovima i tragovima u fugama, intarzijama i prorezima. Pokretni delovi postaju čitljivi dok igrač oslobađa sledeći sklop.
