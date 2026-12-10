@@ -38,6 +38,22 @@ verify_suite(count(DI_Game_Hub::geographic_games()) === 5, 'Five geography games
 verify_suite(isset(DI_Game_Hub::games()['trag-krune']), 'Trag krune registered with the hub');
 verify_suite(isset(DI_Game_Hub::games()['oko-kustosa']), 'Oko kustosa registered with the hub');
 verify_suite(isset(DI_Game_Hub::games()['vukov-vez']), 'Vukov vez registered with the hub');
+$catalogue = dnevne_igrice_page_id();
+$uses_slim = defined('SLIM_SEO_VER') && !defined('WPSEO_VERSION');
+$description_field = $uses_slim ? 'slim_seo' : '_yoast_wpseo_metadesc';
+$saved_description = get_post_meta($catalogue, $description_field, true);
+$had_description = metadata_exists('post', $catalogue, $description_field);
+$editor_description = 'Igraj sudoku i kvizove na srpskom svakog dana.';
+try {
+    update_post_meta($catalogue, $description_field, $uses_slim ? array('description'=>$editor_description) : $editor_description);
+    verify_suite(dnevne_igrice_catalogue_description() === $editor_description, 'The homepage uses the saved SEO description');
+} finally {
+    if ($had_description) {
+        update_post_meta($catalogue, $description_field, $saved_description);
+    } else {
+        delete_post_meta($catalogue, $description_field);
+    }
+}
 verify_suite(TK_Daily::ready(), 'Trag krune tables installed');
 TK_Content::install();
 $records = TK_Content::records();

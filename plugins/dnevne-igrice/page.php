@@ -174,7 +174,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     <section class="hero" aria-labelledby="naslov">
         <div class="hero-copy">
             <h1 id="naslov">Dnevne<br>igre<span aria-hidden="true">.</span></h1>
-            <p>Pronađi svoju sledeću dnevnu igru.<br>Od reči i mapa do kvizova i logičkih izazova.</p>
+            <p><?php echo esc_html($description); ?></p>
             <a class="hero-button" href="#katalog">Istraži igre</a>
         </div>
         <picture class="hero-art">
@@ -229,7 +229,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     </div>
     <p class="sr-only" id="status-omiljenih" role="status"></p>
 
-    <section class="catalogue" id="katalog" tabindex="-1" aria-labelledby="naslov-katalog">
+    <section class="catalogue" id="katalog" tabindex="-1" aria-labelledby="naslov-katalog" data-nosnippet>
         <div class="section-heading catalogue-heading">
             <h2 id="naslov-katalog">Katalog igara</h2>
             <p>Dnevni kvizovi, igre reči, sudoku i geografski izazovi na jednom mestu. Otvori igru na izvornom sajtu.</p>
@@ -261,7 +261,7 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             </div>
             <p class="results" id="rezultati" role="status"></p>
         </div>
-        <div class="game-grid" id="igre" data-nosnippet<?php if (DI_Catalogue_Clicks::ready() && !dnevne_igrice_is_legacy_site()) : ?>
+        <div class="game-grid" id="igre"<?php if (DI_Catalogue_Clicks::ready() && !dnevne_igrice_is_legacy_site()) : ?>
             data-click-api="<?php echo esc_url(rest_url(DI_Catalogue_Clicks::ROUTE)); ?>"<?php endif; ?>>
             <?php foreach ($catalogue as $game) :
                 $category = $categories[$game['category']];

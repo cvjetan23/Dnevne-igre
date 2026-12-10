@@ -1,12 +1,30 @@
 <?php
 defined('ABSPATH') || exit;
 
+function dnevne_igrice_catalogue_description() {
+    $page_id = dnevne_igrice_page_id();
+    if (defined('SLIM_SEO_VER') && !defined('WPSEO_VERSION')) {
+        $settings = get_post_meta($page_id, 'slim_seo', true);
+        $description = is_array($settings) ? ($settings['description'] ?? '') : '';
+        if (is_string($description) && strpos($description, '{{') !== false) {
+            $description = \SlimSEO\MetaTags\Helper::render($description, $page_id);
+        }
+    } else {
+        $description = get_post_meta($page_id, '_yoast_wpseo_metadesc', true);
+        if (is_string($description) && strpos($description, '%%') !== false) {
+            $description = function_exists('wpseo_replace_vars') ? wpseo_replace_vars($description, get_post($page_id)) : '';
+        }
+    }
+    $description = is_string($description) ? trim(wp_strip_all_tags($description, true)) : '';
+    return $description !== '' ? $description : 'Svaki dan te čeka nova zagonetka. Pogodi reč, reši sudoku ili isprobaj kviz iz geografije i umetnosti. Izaberi igru i zaigraj u pregledaču.';
+}
+
 function dnevne_igrice_seo_defaults() {
     if (is_page(dnevne_igrice_page_id())) {
         return array(
             'title' => 'Dnevne igre – novi kvizovi, sudoku i igre reči',
             'social_title' => 'Dnevne igre – novi izazov svaki dan',
-            'description' => 'Svaki dan te čeka nova zagonetka. Pogodi reč, reši sudoku ili isprobaj kviz iz geografije i umetnosti. Izaberi igru i zaigraj u pregledaču.',
+            'description' => dnevne_igrice_catalogue_description(),
             'image' => 'share-dnevne-igre.jpg',
         );
     }
@@ -150,14 +168,20 @@ add_filter('wpseo_schema_graph', function ($graph) {
     }
     $defaults = dnevne_igrice_seo_defaults();
     $canonical = wp_get_canonical_url();
+    $catalogue = is_page(dnevne_igrice_page_id());
     foreach ($graph as &$node) {
         if (isset($node['inLanguage'])) {
             $node['inLanguage'] = 'sr-Latn';
         }
-        if ($defaults && $canonical && ($node['url'] ?? '') === $canonical
-            && array_intersect((array) $node['@type'], array('WebPage', 'CollectionPage'))) {
+        if (!$defaults || !$canonical || ($node['url'] ?? '') !== $canonical) {
+            continue;
+        }
+        $types = (array) ($node['@type'] ?? array());
+        if (array_intersect($types, array('WebPage', 'CollectionPage'))) {
             $node['name'] = html_entity_decode(wp_get_document_title(), ENT_QUOTES, 'UTF-8');
-            $node['description'] = is_page(dnevne_igrice_page_id()) ? $defaults['description'] : ($node['description'] ?? $defaults['description']);
+            $node['description'] = $catalogue ? $defaults['description'] : ($node['description'] ?? $defaults['description']);
+        } elseif ($catalogue && in_array('WebSite', $types, true)) {
+            $node['description'] = $defaults['description'];
         }
     }
     return $graph;

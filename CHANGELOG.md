@@ -1,5 +1,9 @@
 # Beleške repozitorijuma
 
+## Portal 3.2.1 — opis početne strane
+
+- Početna koristi opis upisan u SEO podešavanjima za javne metapodatke i vidljiv uvod. Ceo katalog ima oznaku data-nosnippet za rezultate pretrage.
+
 ## Portal 3.2.0 — objedinjena analitika i administracija igara
 
 - Zajedničko merenje otvaranja, prihvaćenih poteza i završetaka dnevnih partija. Pregled po igri, dnevni grafikon i CSV nalaze se u „Naše igre“.
